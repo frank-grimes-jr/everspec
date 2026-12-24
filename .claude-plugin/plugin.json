@@ -1,0 +1,20 @@
+{
+  "name": "everspec",
+  "version": "0.11.0",
+  "description": "Map your codebase or sketch a blueprint from a spec. Explore how components connect, review recent changes and follow requirements through implementation and testing.",
+  "author": {
+    "name": "Everspec contributors"
+  },
+  "homepage": "https://github.com/frank-grimes-jr/everspec",
+  "repository": "https://github.com/frank-grimes-jr/everspec",
+  "license": "MIT",
+  "keywords": [
+    "codebase",
+    "architecture",
+    "map",
+    "visualization",
+    "onboarding",
+    "diagram",
+    "documentation"
+  ]
+}

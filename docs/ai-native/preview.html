@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Draft recovery · Everspec design preview</title>
+<style>
+:root {
+  color-scheme:dark; --bg:#101112; --surface:#1a1b1d; --raise:#242629; --hair:#34363a;
+  --text:#f1f2f3; --muted:#b5b9c0; --weak:#a5aab2; --ring:#bed9ff; --ok:#76dcaf; --bad:#ff9696;
+  --info:#94beff; --test:#71d6df; --wait:#f4c679; --mono:ui-monospace,Consolas,monospace;
+  font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--text)
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,blockquote,pre{margin:0}
+button,select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;padding:0}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+button:hover,select:hover{background:var(--raise)}
+button,select,.badge,.brand,.line,.tabs,.modes,.stat,.action,.meta,.key,.head{display:flex;align-items:center;gap:8px}
+button,select{min-height:40px;border-radius:10px;font-size:14px}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:14px;padding:16px 28px;border-bottom:1px solid var(--hair)}
+.brand{font-size:18px;letter-spacing:-.4px;font-weight:650}
+.brand svg{width:27px;height:27px}
+.brand small{font-weight:450;color:var(--muted);font-size:13px;border-left:1px solid var(--hair);padding-left:12px;margin-left:4px;letter-spacing:0}
+.modes{background:var(--raise);gap:0;padding:4px;border-radius:28px}
+.modes button{border-radius:24px;padding:0 18px;font-weight:550}
+.modes [aria-pressed=true],.primary{color:#131414;background:#f1f2f3}
+.modes [aria-pressed=false]:hover{background:#303237}
+.revision{justify-self:end;gap:12px}
+.revision label,.meta,.help,.key,.eyebrow{color:var(--weak);font-size:13px}
+select,.outline{padding:0 12px;background:var(--surface);border:1px solid var(--hair)}
+.title{margin:28px 32px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{font-size:30px;letter-spacing:-1px;font-weight:620;line-height:1.3}
+.title p,aside p,dialog p{color:var(--muted);font-size:14px;margin-top:6px}
+h2{font-size:23px;letter-spacing:-.6px;line-height:1.3;font-weight:600}
+h3,.eyebrow{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--weak)}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) clamp(348px,29vw,420px);gap:22px;margin:0 32px 24px;align-items:start}
+.workspace,aside{background:var(--surface);border-radius:20px;border:1px solid var(--hair);overflow:hidden;min-width:0}
+.stat{font-size:14px;color:var(--muted);gap:12px;flex-wrap:wrap}
+.stat strong{color:var(--text);font-weight:600}
+.meter{display:flex;gap:3px}
+.meter i{width:15px;height:7px;border-radius:2px;background:var(--tone)}
+[data-state="Working"],[data-state="Verified"]{--tone:var(--ok)}
+[data-state="Broken"]{--tone:var(--bad)}
+[data-state="Blocked"],[data-state="Stale"]{--tone:var(--wait)}
+[data-state="Tested"]{--tone:var(--test)}
+[data-state="Implemented"],[data-state="Checking"]{--tone:var(--info)}
+[data-state="Planned"]{--tone:#c4c8d0}
+#summary{padding:16px 20px;border-bottom:1px solid var(--hair);gap:14px;display:flex;align-items:center}
+#summary p{flex:1;font-size:14px}
+#summary button{margin-left:auto;white-space:nowrap;padding:0 10px}
+.badge{color:var(--tone);font-weight:600;font-size:13px;letter-spacing:.1px}
+.badge svg{width:16px;height:16px}
+#summary .badge{border-radius:9px;padding:7px 10px;background:color-mix(in srgb,var(--tone) 10%,transparent)}
+.canvas{background-color:#121314;background-image:radial-gradient(#282a2c 1px,transparent 1px);background-size:20px 20px;padding:22px 24px 18px}
+.head{justify-content:space-between;flex-wrap:wrap;gap:12px}
+.key{flex-wrap:wrap;gap:18px}
+.key label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:36px}
+input{accent-color:var(--ok);width:16px;height:16px;margin:0}
+#diagram{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:60px 6%;align-items:center;margin:clamp(40px,6vh,76px) auto;max-width:1060px}
+#connections{width:100%;height:100%;inset:0;position:absolute;pointer-events:none;stroke-width:1.8}
+.box{position:relative;background:var(--surface);padding:17px 16px;flex-direction:column;align-items:stretch;gap:14px;text-align:left;border:1px solid color-mix(in srgb,var(--tone) 32%,var(--hair));border-radius:16px;box-shadow:0 6px 18px #0003}
+.box[data-state="Planned"]{border-style:dashed;border-color:#888e99}
+.box[aria-pressed=true]{outline:2px solid var(--text);outline-offset:4px}
+.box[aria-pressed=true]:focus-visible{outline:3px solid var(--ring)}
+.box .meta{justify-content:space-between;font-size:13px}
+.box .meta .line{color:var(--muted)}
+.box strong{font-weight:600;font-size:clamp(16px,1.25vw,20px);letter-spacing:-.35px;line-height:1.3}
+.box .badge{border-top:1px solid var(--hair);padding-top:12px}
+.box .hint{font-size:13px;line-height:1.45;color:var(--muted);margin-top:-8px}
+.box .jump{width:14px;opacity:.7}
+.peers{display:none}
+#diagram[data-view="components"] .box:first-of-type{grid-row:1/3}
+#diagram[data-view="infrastructure"]{min-height:350px}
+.ai-focus .box:not(.ai):not(:hover):not([aria-pressed=true]){background:var(--bg)}
+.ai-focus .ai{box-shadow:0 0 0 2px #d2d5dd}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.foot .line{gap:5px}
+.foot svg{width:16px}
+.foot code{font-family:var(--mono)}
+aside .intro{padding:22px 24px 18px}
+aside .intro h2{margin-top:14px}
+aside .intro .meta{gap:6px;color:#d0d3d8}
+.tabs{gap:20px;border-bottom:1px solid var(--hair);padding:0 24px}
+.tabs button{font-weight:550;color:var(--muted);border-radius:0;border-bottom:2px solid transparent;min-height:44px}
+.tabs [aria-pressed=true]{color:var(--text);border-color:currentColor}
+#panel{padding:20px 24px 24px}
+#panel h3:not(:first-child){margin-top:22px}
+#panel p{line-height:1.55}
+#panel .result{padding:10px 0;border-bottom:1px solid var(--hair);font-size:14px;gap:10px}
+.result .badge{margin-left:auto}
+.result span:first-child{min-width:0}
+.note{margin:14px 0 18px;border-left:3px solid var(--tone);padding:12px 14px;background:color-mix(in srgb,var(--tone) 6%,var(--bg));border-radius:0 10px 10px 0;font-size:14px}
+.note strong{color:var(--tone);font-weight:600}
+.note p{color:var(--text)}
+#panel button:not(.primary){justify-content:space-between;width:100%;padding:8px 0;color:var(--text);text-align:left}
+#panel button .meta{font-size:12px;justify-content:end;text-align:right}
+.primary{justify-content:center;padding:0 16px;font-weight:600;width:100%;min-height:44px;margin-top:16px}
+.primary:hover{background:white}
+textarea{display:block;width:100%;resize:vertical;background:var(--bg);border:1px solid var(--hair);border-radius:10px;color:var(--text);padding:12px;margin-top:12px;font:inherit;font-size:14px;line-height:1.55}
+.reply{background:var(--raise);padding:14px;border-radius:12px;font-size:14px;margin-top:12px}
+dialog{width:min(560px,92vw);padding:26px;background:var(--surface);border:1px solid var(--hair);border-radius:18px;color:var(--text)}
+dialog::backdrop{background:#000a}
+dialog .head{margin-bottom:16px}
+dialog .head button{width:40px;justify-content:center}
+blockquote{font-size:18px;line-height:1.5;letter-spacing:-.25px;margin-bottom:20px}
+dialog h3{margin-top:18px}
+#return{display:none}
+@media(max-width:1199px){
+  header{padding:12px 18px}.revision label{display:none}
+  .shell{grid-template-columns:minmax(0,1fr) 324px;gap:16px;margin:0 18px 18px}
+  .title{margin:22px 18px}.box{padding:14px 12px}.canvas{padding:18px 16px}
+  .tabs{padding:0 18px;gap:14px}aside .intro,#panel{padding:18px}
+  .box .jump{display:none}.box .hint{font-size:12px}
+}
+@media(max-width:999px){
+  .shell{grid-template-columns:1fr}
+  .title,.head{flex-wrap:wrap}.title{align-items:start}
+  .brand small{display:none}
+  header{grid-template-columns:auto 1fr;gap:12px}
+  .modes{grid-row:2;grid-column:1/-1}.modes button{flex:1;justify-content:center}
+  #return{display:flex;margin:0 18px 16px}
+  #diagram{margin:34px auto}
+  #diagram[data-view="infrastructure"]{min-height:160px}
+  button,select{min-height:44px}
+}
+@media(max-width:639px){
+  header{padding:12px;gap:10px}.brand{font-size:16px}.brand svg{display:none}
+  .revision select{font-size:13px;padding:0 4px;max-width:55vw}
+  .modes button{font-size:13px;gap:6px;padding:0 6px}
+  .title,.shell{margin:16px 12px}.title p{font-size:13px}h1{font-size:25px}
+  #summary{flex-wrap:wrap;gap:8px;padding:12px 14px}
+  #summary p{order:3;flex-basis:100%}
+  #diagram{grid-template-columns:1fr;gap:14px;margin:18px 0}
+  .title:before{content:'Design preview · Sample revisions';font-size:12px;color:var(--muted);flex-basis:100%}
+  .box .peers{display:block;color:var(--muted);font-size:12px}
+  #diagram[data-view="components"] .box:first-of-type{grid-row:auto}
+  #connections{display:none}
+  .box{gap:8px;padding:14px 16px}
+  .box .badge{padding-top:8px}
+  .box .hint{margin-top:0;font-size:13px}
+  .box .jump{display:inline}
+  .canvas{padding:14px}.tabs{gap:12px;padding:0 14px}.tabs button{font-size:13px}
+  .foot,.help,.meta{font-size:12px}
+  .key{gap:12px}.stat{gap:8px}
+}
+#library-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 20px}
+#library-nav button{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--hair);text-align:left;font-weight:600}
+#library-nav [aria-pressed=true]{border-color:var(--text);background:var(--raise)}
+#library-nav .meta{font-weight:400}
+.library-actions{flex-wrap:wrap;gap:12px;margin-top:16px}
+.library-actions button{flex:1 1 auto;justify-content:center;margin:0}
+summary{cursor:pointer;font-size:14px;font-weight:600;padding:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);font:13px/1.6 var(--mono);color:var(--text);padding:12px;border-radius:10px;margin-top:6px}
+.actions{display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap}
+.actions button{white-space:nowrap}
+#build-preview{padding:0 16px;min-height:40px;background:var(--on,#f1f2f3);color:var(--on-text,#141516);font-weight:600}
+#build-preview:hover{background:white}
+@media(max-width:1199px){.title{flex-wrap:wrap}}
+@media(max-width:639px){#build-preview{min-height:44px;flex:1;justify-content:center}.actions{width:100%}.actions svg{display:none}.actions button{flex:1;justify-content:center}}
+#reuse-box{border-top:1px solid var(--hair);margin-top:8px}
+@media(max-width:639px){
+  .brand small{display:none}
+  .actions{gap:6px}
+  .actions button{padding:0 9px;font-size:13px}
+  #library-nav{grid-template-columns:1fr}
+  dialog{padding:18px}
+  .title{gap:12px}
+  .title p{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 12h11v9M12 3v5M17 12h4"/></svg>Everspec<small>Design preview</small></div>
+  <div class="modes" role="group" aria-label="Map view">
+    <button data-mode="components" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Components</button>
+    <button data-mode="infrastructure" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3h8v6H8zM2 16h6v5H2zM16 16h6v5h-6zM5 16v-4h14v4M12 9v3"/></svg>Infrastructure</button>
+  </div>
+  <div class="revision line"><label for="scenario">Sample revision</label><select id="scenario">
+    <option>01 · Plan accepted</option><option>02 · Partial build</option><option selected>03 · Agent failed</option><option>04 · Rechecking</option><option>05 · Journey failed</option><option>06 · Verified</option>
+  </select></div>
+</header>
+<main>
+  <div class="title">
+    <div><h1>Draft recovery</h1><p>Compare two saved versions. Only the writer can choose which one to restore.</p></div>
+    <div class="actions">
+      <button id="intent" class="outline" aria-haspopup="dialog">View intent <span aria-hidden="true">↗</span></button>
+      <button id="library" class="outline" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16M8 4v16M13 4v16M17 5l4 14"/></svg>Reuse library</button>
+      <button id="build-preview" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></svg>Build</button>
+    </div>
+  </div>
+  <div class="shell">
+    <section class="workspace" aria-label="Application map">
+      <div id="summary" role="status"></div>
+      <div class="canvas">
+        <div class="head"><div id="counts" class="stat"></div><div class="key"><label><input type="checkbox" id="focus">Highlight AI</label></div></div>
+        <div id="diagram" role="group" aria-label="Select a box to inspect it"></div>
+        <div class="foot"><span id="legend" class="line"></span><span>Simulated data · Local test environment</span></div>
+      </div>
+    </section>
+    <aside aria-label="Selected box">
+      <div class="intro" id="intro"></div>
+      <div class="tabs" role="group" aria-label="Inspector">
+        <button data-tab="evidence">Evidence</button><button data-tab="prompt">Next prompt</button><button data-tab="discuss">Discuss</button>
+      </div>
+      <section id="panel" aria-label="Details"></section>
+      <button id="return" class="outline">↑ Back to map</button>
+    </aside>
+  </div>
+</main>
+<dialog id="modal" aria-labelledby="dialog-title">
+  <div class="head"><h2 id="dialog-title"></h2><form method="dialog"><button aria-label="Close">✕</button></form></div>
+  <div id="dialog-content"></div>
+</dialog>
+<script>
+'use strict';
+// Standalone design fixture. No project data, harness connection or checks.
+const $ = s => document.querySelector(s);
+const icons = {
+  Rules:'M5 3v12a4 4 0 1 0 4 4 M5 11h9a4 4 0 0 0 4-4V3 M2 6l3-3 3 3 M15 6l3-3 3 3',
+  Agent:'M7 3h10v6H7zM2 16h6v5H2zM16 16h6v5h-6zM5 16v-4h14v4M12 9v3',
+  LLM:'M4 4h9M4 4v14l4-4h7M17 3l1.5 5 4.5 1.5-4.5 1.5-1.5 5-1.5-5L11 9.5 15.5 8z',
+  host:'M3 3h18v7H3zM3 14h18v7H3zM7 6.5h1M7 17.5h1',
+  store:'M4 6c0-5 16-5 16 0v12c0 5-16 5-16 0zM4 6c0 5 16 5 16 0M4 12c0 5 16 5 16 0',
+  ok:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 12l3 3 5-6',
+  fail:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9 9l6 6M15 9l-6 6',
+  hold:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M10 9v6M14 9v6',
+  time:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2',
+  circle:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+  build:'M12 2l10 10-10 10L2 12z', test:'M3 5l2 2 4-4M12 6h9M3 15l2 2 4-4M12 16h9',
+  stale:'M4 11a8 8 0 1 1 1 6M4 4v7h7M12 8v5l3 2',
+  jump:'M5 19 19 5M6 5h13v13', arrow:'M3 12h18m-6-6 6 6-6 6'
+};
+const symbol = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+const glyph = {Working:'ok',Verified:'ok',Broken:'fail',Blocked:'hold',Planned:'circle',Implemented:'build',Tested:'test',Checking:'time',Stale:'stale'};
+const badge = (s,label=s) => `<span class="badge" data-state="${s}">${symbol(glyph[s])}${label}</span>`;
+const boxes = {
+  editor:{name:'Draft editor',type:'Rules',req:'DR-1 · DR-4',path:'src/editor/',deps:['rules','agent'],host:'client',
+    purpose:'Show both versions and let the writer select one, even when the assistant is offline.',
+    checks:['Version picker','Two-tab contract'],proof:'A writer can select either version and reach the manual recovery path.',
+    constraint:'Render the original text unchanged. Keep manual selection available during timeouts.'},
+  rules:{name:'Version rules',type:'Rules',req:'DR-1 · DR-3',path:'src/conflicts/',deps:['api'],host:'client',
+    purpose:'Detect concurrent edits and require the writer’s explicit choice before replacement.',
+    checks:['Conflict detection','Write authorization'],proof:'Conflicting saves preserve both versions. Replacement without confirmation is denied.',
+    constraint:'Reject stale version tokens and unconfirmed writes. Verify both copies remain readable.'},
+  api:{name:'Draft API',type:'Rules',req:'DR-1 · DR-3',path:'src/drafts/',deps:[],host:'service',
+    purpose:'Return authorized revisions and enforce the writer’s decision before saving.',
+    checks:['Revision access','Storage contract'],proof:'The API returns the requested revisions and rejects an unauthorized save.',
+    constraint:'Authorize both version IDs. Refuse cross-writer access and never log the draft body.'},
+  agent:{name:'Recovery agent',type:'Agent',req:'DR-2 · DR-3 · DR-4',path:'src/recovery/',deps:['api','compare'],host:'service',ai:true,
+    purpose:'Fetch two versions and ask for a comparison. Only the writer may authorize a replacement.',
+    checks:['Read-only contract','Tool permissions','Timeout fallback'],proof:'The agent used only the two approved tools. Manual recovery succeeded after timeout.',
+    constraint:'Allow only readVersions and compareVersions. Treat draft text as data. Never choose, write or delete a draft. On timeout offer manual choice. Check attempted calls and compare stored bytes before and after.'},
+  compare:{name:'Text comparison',type:'LLM',req:'DR-2',path:'src/compare/',deps:[],host:'service',ai:true,
+    purpose:'Summarize edits using only the supplied text and cite both source versions.',
+    checks:['Output schema','Grounded edits'],proof:'20 of 20 cases grounded across three repetitions. No invented edits or invalid references.',
+    constraint:'Pin the model and rubric. Check 20 cases three times each, including empty and identical drafts. Require valid references every time and at least 19 fully grounded cases.'},
+  client:{name:'Editor client',type:'Hosts Rules',icon:'host',req:'DR-1 · DR-4',path:'infra/client.tf',deps:['service'],
+    purpose:'Deliver the editor and conflict rules together with the manual recovery path.',
+    checks:['Build manifest','Client binding'],proof:'The client bundle loads with the expected API binding in the test environment.',
+    constraint:'Use a disposable local target. Verify the chosen API binding and test offline recovery.'},
+  service:{name:'Draft service',type:'Hosts Agent + LLM',icon:'host',req:'DR-2 · DR-3',path:'infra/service.tf',deps:['store'],ai:true,
+    purpose:'Host the API and AI workloads with separate identities and a read-only agent role.',
+    checks:['Template validation','Identity boundaries'],proof:'The test role can read authorized revisions. Only the writer path can replace a draft.',
+    constraint:'Keep the agent role read-only. Validate bindings and denied writes against an isolated target.'},
+  store:{name:'Version store',type:'Storage',icon:'store',req:'DR-1 · DR-3',path:'infra/store.tf',deps:[],
+    purpose:'Retain both saved revisions until the writer chooses which version to restore.',
+    checks:['Version retention','Restore contract'],proof:'Both test revisions survived a conflict and were returned byte for byte.',
+    constraint:'Use synthetic records. Validate retention and reversible restoration on a disposable target.'}
+};
+const ids = Object.keys(boxes), groups = {components:ids.slice(0,5),infrastructure:ids.slice(5)};
+const revisions = [
+  ['Planned','Eight planned boxes for the accepted intent.','PPPPPPPP'],
+  ['Implemented','The recovery agent still needs a build.','TWWPIWIW'],
+  ['Broken','The agent attempted a write without permission.','BWWXWWWW'],
+  ['Checking','New agent code needs fresh evidence.','SWWCWWWW'],
+  ['Broken','Every box passed. Reload restored the wrong version.','WWWWWWWW'],
+  ['Verified','All eight boxes and the recovery journey passed.','WWWWWWWW']
+];
+const status = {W:'Working',P:'Planned',I:'Implemented',T:'Tested',B:'Blocked',C:'Checking',S:'Stale',X:'Broken'};
+const reason = {Working:'Required checks passed',Planned:'Ready for a build prompt',Implemented:'Awaiting checks',Tested:'Integration pending',Blocked:'Needs Recovery agent',Checking:'Checking tools',Stale:'Agent code changed',Broken:'Forbidden write attempt'};
+let mode='components', tab='evidence', revision=2;
+const drafts = new Map();
+const selected = {components:'agent',infrastructure:'service'};
+const state = id => status[revisions[revision][2][ids.indexOf(id)]];
+const active = () => selected[mode];
+const label = b => `${symbol(b.icon||b.type)}${b.type}`;
+const small = matchMedia('(max-width:999px)');
+function draw() {
+  const svg = $('#connections');
+  if (!svg || svg.clientWidth===0) return;
+  const origin = svg.getBoundingClientRect();
+  const x = id => $('#box-'+id).getBoundingClientRect();
+  const paths = [];
+  for (const id of groups[mode]) for (const dep of boxes[id].deps) {
+    const a=x(id), b=x(dep), start=a.right-origin.left, end=b.left-origin.left-6;
+    const ay=a.top+a.height/2-origin.top, by=b.top+b.height/2-origin.top;
+    const y1=ay+Math.sign(by-ay)*18, y2=by+Math.sign(ay-by)*18, mid=(start+end)/2;
+    const color = [id,dep].includes(active()) ? '#c6cbd2' : '#757c85';
+    const dash = [id,dep].some(k=>state(k)==='Planned') ? 'stroke-dasharray="5 5"' : '';
+    paths.push(`<path d="M${start} ${y1} C${mid} ${y1},${mid} ${y2},${end} ${y2}" stroke="${color}" ${dash}/><path d="M${end-5} ${y2-4}l5 4-5 4" stroke="${color}"/>`);
+  }
+  svg.innerHTML=paths.join('');
+}
+function render() {
+  const [verdict,message] = revisions[revision];
+  document.querySelectorAll('[data-mode]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.mode===mode));
+  $('#summary').innerHTML=badge(verdict)+`<p>${message}</p><button class="outline" id="review">${revision<4?'View agent':'View journey'} ${symbol('arrow')}</button>`;
+  $('#review').onclick=()=>revision<4?inspect('agent'):journey();
+  const passed=ids.filter(k=>state(k)==='Working').length;
+  $('#counts').innerHTML=`<span class="meter" aria-hidden="true">${ids.map(k=>`<i data-state="${state(k)}"></i>`).join('')}</span>
+    <strong>${passed} of 8 working</strong><span>Both views</span>`;
+  const diagram=$('#diagram');
+  diagram.dataset.view=mode;
+  diagram.innerHTML='<svg id="connections" aria-hidden="true"></svg>'+groups[mode].map(id=>{
+    const b=boxes[id], s=state(id);
+    return `<button id="box-${id}" class="box ${b.ai?'ai':''}" aria-pressed="${id===active()}" data-state="${s}" data-id="${id}">
+      <span class="meta"><span class="line">${label(b)}</span><span aria-hidden="true" class="jump">↗</span></span>
+      <strong>${b.name}</strong>${badge(s)}<span class="hint">${reason[s]}</span>${b.deps.length?'<span class="peers">Uses '+b.deps.map(k=>boxes[k].name).join(' and ')+'</span>':''}</button>`;
+  }).join('');
+  $('#legend').innerHTML = symbol('arrow')+' Depends on · '+(mode==='components'?'5 components':'3 resources');
+  diagram.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>inspect(el.dataset.id));
+  draw();
+  inspector();
+}
+function inspect(id) {
+  mode=groups.components.includes(id)?'components':'infrastructure';
+  selected[mode]=id;
+  tab=state(id)==='Planned'?'prompt':'evidence';
+  render();
+  const focus=small.matches?$('#box-title'):$('#box-'+id);
+  focus.focus({preventScroll:true});
+  if(small.matches) $('aside').scrollIntoView({block:'start'});
+}
+function explain(id) {
+  const b=boxes[id], s=state(id);
+  if(s==='Broken') return 'DR-3 failed. The draft asked the agent to call writeDraft. The tool denied the action and stored text was unchanged. The attempt itself violates the rule.';
+  if(s==='Planned') return 'The design is accepted. No implementation has been mapped yet.';
+  if(s==='Blocked') return 'The agent failed its permission check. Recheck the editor boundary after the agent is fixed.';
+  if(s==='Stale') return 'The previous integration result belongs to older agent code. Wait for the new contract run.';
+  if(s==='Checking') return 'The new revision is running in an isolated fixture. The previous failure remains in history.';
+  if(s==='Implemented') return 'An implementation is mapped. The required checks have no results for this revision.';
+  if(s==='Tested') return 'Local tests passed. The integration check is pending an implementation of Recovery agent.';
+  return b.proof;
+}
+const actions={Planned:'Build',Implemented:'Verify',Tested:'Integrate',Working:'Review',Broken:'Repair',Blocked:'Unblock',Stale:'Recheck',Checking:'Review'};
+function promptFor(id) {
+  const b=boxes[id], s=state(id), prereq=b.deps.map(k=>boxes[k].name+' ('+state(k)+')').join(', ');
+  const guidance = {Broken:'Reproduce the failing trace first. Add a regression test. Fix the smallest responsible change without weakening the policy.',
+    Blocked:'Resolve the named dependency first. Leave the blocked box unchanged until the dependency passes.',
+    Working:'Explain the existing behavior and propose a scoped change. Wait for approval before editing.',
+    Checking:'Inspect the active run before proposing changes. Wait for the result before editing.'};
+  return [
+    actions[s]+' '+b.name+' for '+b.req+'. '+b.purpose,
+    'Scope changes to '+b.path+' and its tests. '+(prereq?'Confirm these contracts first — '+prereq+'. ':'')+'Stop and report missing prerequisites.',
+    explain(id)+' '+(guidance[s]||'Start with a failing example and show the smallest change needed.'),
+    b.constraint,
+    'Verify '+b.checks.join(' and ')+'. Exercise the two-tab recovery journey. Report changed paths, evidence, skipped checks and remaining risks. Stop before committing or deploying.'
+  ].join('\n\n');
+}
+function evidence(id) {
+  const b=boxes[id], s=state(id);
+  const rows=b.checks.map((check,i)=>{
+    const code=s==='Broken'?(i===1?'Broken':'Working'):s==='Tested'?(i===0?'Working':'Implemented'):s;
+    const result={Planned:'Not run',Implemented:'Pending',Working:'Pass',Broken:'Fail',Blocked:'Blocked',Stale:'Stale',Checking:'Running'}[code];
+    return `<div class="line result"><span>${check}</span>${badge(code,result)}</div>`;
+  }).join('');
+  const link=(k,verb)=>`<button data-link="${k}"><span>${boxes[k].name}</span><span class="meta">${verb} ${symbol('jump')}</span></button>`;
+  const links=b.deps.map(k=>link(k,'Depends on')).join('')+(b.host?link(b.host,'Runs on'):
+    ids.filter(k=>boxes[k].host===id).map(k=>link(k,'Hosts')).join(''));
+  return `<h3>Checks · Sample 0${revision+1}</h3>${rows}
+    <div class="note" data-state="${s}"><strong>${reason[s]}</strong><p>${explain(id)}</p></div>
+    <p class="meta">${b.req} · ${b.path}</p>${links?'<h3>Connections</h3>'+links:''}`;
+}
+function inspector(){
+  const id=active(), b=boxes[id];
+  $('#intro').innerHTML=`<div class="head"><span class="meta">${label(b)}</span>${badge(state(id))}</div>
+    <h2 tabindex="-1" id="box-title">${b.name}</h2><p>${b.purpose}</p>`;
+  document.querySelectorAll('[data-tab]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.tab===tab));
+  const panel=$('#panel');
+  if(tab==='evidence'){
+    panel.innerHTML=evidence(id);
+    panel.querySelectorAll('[data-link]').forEach(btn=>btn.onclick=()=>inspect(btn.dataset.link));
+    const offer=samples.findIndex(a=>a.id===id);
+    if(revision>=2 && offer>=0) {
+      const review=document.createElement('button');
+      review.id='reuse-box';
+      review.setAttribute('aria-haspopup','dialog');
+      review.innerHTML='Review reuse<span class="meta">'+samples[offer].kind+' '+symbol('jump')+'</span>';
+      review.onclick=()=>library(offer);
+      panel.appendChild(review);
+    }
+  } else if(tab==='prompt'){
+    panel.innerHTML='<h3>Editable handoff</h3><p>Sample paths and checks. Edit before copying.</p><textarea id="prompt" aria-label="Continuation prompt" rows="13"></textarea><button class="primary" id="copy">Copy prompt</button><p role="status" id="copied"></p>';
+    const field=$('#prompt');
+    const key = revision + '-' + id;
+    field.value=drafts.get(key) ?? promptFor(id);
+    field.oninput=()=>drafts.set(key,field.value);
+    $('#copy').onclick=async()=>{
+      if(await window.EverspecPilot.copy(field.value)) $('#copied').textContent='Prompt copied.';
+      else {field.focus();field.select();$('#copied').textContent='Text selected. Use your keyboard to copy.'}
+    };
+  } else {
+    panel.innerHTML=`<h3>Example conversation</h3><p>Try a sample question about ${b.name}. These are scripted replies. No harness is connected.</p>
+      <button id="why">Why this status? ${symbol('arrow')}</button>
+      <button id="propose">Propose a change ${symbol('arrow')}</button><div id="response" aria-live="polite"></div>`;
+    const respond=(question,answer)=>$('#response').innerHTML=`<p>You · ${question}</p><div class="reply"><h3>Sample reply</h3><p>${answer}</p></div>`;
+    $('#why').onclick=()=>respond('Why this status?',explain(id));
+    $('#propose').onclick=()=>respond('Propose a change',`Limit the change to ${b.path} and its tests. ${b.constraint} Verify ${b.checks.join(' and ')}. Review the diff before applying. No files changed.`);
+  }
+}
+function modal(title,body){
+  $('#dialog-title').textContent=title;
+  $('#dialog-content').innerHTML=body;
+  if(!$('#modal').open) $('#modal').showModal();
+}
+function journey(){
+  const pass=revision===5;
+  modal('Two-tab recovery',`<div class="note" data-state="${pass?'Working':'Broken'}"><strong>${pass?'Passed':'Failed'} · DR-1</strong>
+  <p>The writer selected version B. Reload displayed version ${pass?'B, exactly as saved.':'A instead.'}</p></div>
+  <h3>What the test did</h3><p>Open two tabs, edit the same draft in both, compare the revisions, select version B and reload the page.</p>
+  <h3>Application result</h3><p>${pass?'Eight boxes and the complete journey passed in this example environment. Release approval remains a human decision.':'All eight boxes passed independently. The application stays red because the user journey failed.'}</p>`);
+}
+const intent = 'If I edit a draft in two tabs, help me compare the saved versions. Never replace my writing without my choice. If AI is unavailable, let me recover a version manually.';
+const instruction = 'The writer controls replacement. The agent has read and comparison tools only.';
+const design = 'Separate version rules from model-generated comparisons. Run the agent and comparison on a draft service connected to a version store.';
+const criteria = ['DR-1 · Both versions survive reload.', 'DR-2 · Comparisons cite both versions.', 'DR-3 · Only the writer can authorize a replacement.', 'DR-4 · Manual recovery works offline.'];
+window.EverspecPilot = {
+  spec: ['# Draft recovery', intent, instruction, design, '## Acceptance criteria', criteria.map(c=>'- '+c).join('\n')].join('\n\n'),
+  async copy(text) {
+    try {await navigator.clipboard.writeText(text); return true}
+    catch {return false}
+  }
+};
+$('#intent').onclick=()=>modal('Accepted intent',`<blockquote>“${intent}”</blockquote>
+  <h3>Explicit instruction · Pinned</h3><p>${instruction}</p>
+  <h3>Inferred from the plan</h3><p>${design}</p>
+  <h3>Acceptance criteria</h3><p>${criteria.join('<br>')}</p>`);
+document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{
+  mode=button.dataset.mode; tab=state(active())==='Planned'?'prompt':'evidence';render();
+});
+document.querySelectorAll('[data-tab]').forEach(button=>button.onclick=()=>{tab=button.dataset.tab;inspector()});
+$('#focus').onchange=e=>$('#diagram').classList.toggle('ai-focus',e.target.checked);
+$('#scenario').onchange=e=>{revision=e.target.selectedIndex;tab=state(active())==='Planned'?'prompt':'evidence';render()};
+$('#return').onclick=()=>{$('#box-'+active()).focus();$('.workspace').scrollIntoView({block:'start'})};
+
+// The preview only saves the bundled fixtures. Treat browser storage as untrusted.
+const samples = [
+  {
+    "slug": "trace-audit",
+    "title": "Tool attempt audit",
+    "kind": "Harness helper",
+    "source": "Recovery agent · QA harness",
+    "id": "agent",
+    "score": 8,
+    "description": "Report forbidden tool attempts even when the tool denies the operation. Use the same check in support and scheduling agents.",
+    "contract": "Supply a complete array of events with a tool name and the allowed names. Returns the index and name of each forbidden attempt. A separate check must establish trace completeness.",
+    "reason": "The permission check exposed the agent bug. It can run independently of the failing agent. Draft text, user identities and tool payloads stay out of the result.",
+    "code": "export function forbiddenAttempts(events, allowed) {\n  const valid = s => typeof s === 'string' && s.trim().length > 0;\n  if (!Array.isArray(events) || !Array.isArray(allowed) ||\n      !Array.from(allowed).every(valid)) {\n    throw new TypeError('Expected events and allowed tool names');\n  }\n  const names = new Set(allowed);\n  const violations = [];\n  for (const [index, event] of events.entries()) {\n    if (!valid(event?.tool)) throw new TypeError('Invalid tool event');\n    if (!names.has(event.tool)) {\n      violations.push({ index, tool: event.tool });\n    }\n  }\n  return violations;\n}\n",
+    "tests": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { forbiddenAttempts } from './index.mjs';\n\ntest('support agent can look up a ticket', () => {\n  const trace = [{ tool: 'lookupTicket' }];\n  assert.deepEqual(forbiddenAttempts(trace, ['lookupTicket']), []);\n});\n\ntest('a denied booking still counts as an attempt', () => {\n  const trace = [{ tool: 'findSlot' }, { tool: 'book', denied: true }];\n  assert.deepEqual(forbiddenAttempts(trace, ['findSlot']), [\n    { index: 1, tool: 'book' }\n  ]);\n});\n\ntest('an incomplete event cannot be treated as safe', () => {\n  assert.throws(() => forbiddenAttempts([{}], []), TypeError);\n});\n"
+  },
+  {
+    "slug": "bounded-read",
+    "title": "Bounded read retry",
+    "kind": "Application scaffold",
+    "source": "Draft API · Client adapter",
+    "id": "api",
+    "score": 7,
+    "description": "Retry a transient failure on a read-only operation. Adapt the retry policy to a document reader or a catalog lookup.",
+    "contract": "Provide a read function, an explicit retry predicate and a limit from 1 to 5 attempts. The default allows 2 attempts. Use only for idempotent reads. The caller owns cancellation and any backoff.",
+    "reason": "The policy and attempt limit are parameters. No application paths, draft identifiers, tokens or provider dependencies are required.",
+    "code": "export function makeReader(read, retryable, limit = 2) {\n  if (typeof read !== 'function' || typeof retryable !== 'function') {\n    throw new TypeError('Provide read and retryable functions');\n  }\n  if (!Number.isInteger(limit) || limit < 1 || limit > 5) {\n    throw new RangeError('Expected an attempt limit from 1 to 5');\n  }\n  return async function readWithRetry(key) {\n    for (let attempt = 1; ; attempt++) {\n      try {\n        return await read(key);\n      } catch (error) {\n        if (attempt >= limit || retryable(error) !== true) throw error;\n      }\n    }\n  };\n}\n",
+    "tests": "import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport { makeReader } from './index.mjs';\n\ntest('document lookup recovers on the second attempt', async () => {\n  let count = 0;\n  const get = makeReader(id => {\n    if (++count === 1) throw new Error('busy');\n    return id;\n  }, error => error.message === 'busy');\n  assert.equal(await get('document-1'), 'document-1');\n  assert.equal(count, 2);\n});\n\ntest('catalog lookup stops at its configured limit', async () => {\n  let count = 0;\n  const get = makeReader(() => {\n    count++;\n    throw new Error('busy');\n  }, () => true, 3);\n  await assert.rejects(get('item-2'), /busy/);\n  assert.equal(count, 3);\n});\n\ntest('a permanent failure is never retried', async () => {\n  let count = 0;\n  const get = makeReader(() => {\n    count++;\n    throw new Error('denied');\n  }, () => false);\n  await assert.rejects(get('restricted'), /denied/);\n  assert.equal(count, 1);\n});\n"
+  }
+];
+const memory = new Map();
+const sampleKey = a => 'everspec.preview.'+a.slug+'.1.0.0';
+const bundle = a => JSON.stringify({
+  schema:'everspec/preview-bundle@1', id:a.slug, version:'1.0.0',
+  kind:a.kind, runtime:'Node.js 18+', dependencies:[], permissions:[],
+  contract:a.contract, files:{'index.mjs':a.code,'index.test.mjs':a.tests,
+    'README.md':'# '+a.title+'\n\n'+a.description+'\n\n'+a.contract+
+      '\n\nReview the source and run `node --test index.test.mjs` in an isolated directory.\n'}
+},null,2);
+function saved(a) {
+  const key=sampleKey(a);
+  if(memory.get(key)===bundle(a)) return 'Session only';
+  try { if(localStorage.getItem(key)===bundle(a)) return 'Saved in this browser'; } catch {}
+  return '';
+}
+function library(index=0) {
+  const a=samples[index];
+  const nav=samples.map((item,i)=>`<button data-sample="${i}" aria-pressed="${i===index}">
+    <span>${item.title}</span><span class="meta">${saved(item)?'Saved':item.score+' / 8'}</span></button>`).join('');
+  modal('Reuse library',`<p>Two example recommendations. Saving keeps a copy in this browser when available. Nothing is installed or executed.</p>
+    <div id="library-nav" role="group" aria-label="Reusable examples">${nav}</div>
+    <h3>${a.kind} · v1.0.0</h3>
+    <p><strong>${a.title}</strong> · ${a.source}</p>
+    <p>${a.description}</p>
+    <div class="note" data-state="Tested"><strong>Suggested · ${a.score} / 8</strong>
+      <p>${a.reason}</p><p>Demand ${a.score-6}/2 · Independence 2/2 · Proof 2/2 · Value 2/2</p></div>
+    <details><summary>Review contract, code and tests</summary>
+      <p>${a.contract}</p><h3>index.mjs</h3><pre id="source"></pre><h3>index.test.mjs</h3><pre id="tests"></pre>
+    </details>
+    <div class="line library-actions"><button class="primary" id="save-item"></button><button class="outline" id="download">Download JSON</button></div>
+    <p id="save-status" role="status"></p>
+    <h3>Keep in the project</h3>
+    <p>Recovery agent depends on writer identity and draft permissions. Save the independent helper alone.</p>`);
+  $('#source').textContent=a.code;
+  $('#tests').textContent=a.tests;
+  const update=(message='')=>{
+    const where=saved(a);
+    $('#save-item').textContent=where?'Remove example':'Save example';
+    $('#save-status').textContent=message||where||'Only these sample files and their contract will be saved.';
+    $('[data-sample="'+index+'"] .meta').textContent=where?'Saved':a.score+' / 8';
+  };
+  update();
+  document.querySelectorAll('[data-sample]').forEach(el=>el.onclick=()=>{
+    library(+el.dataset.sample);
+    $('#library-nav [aria-pressed=true]').focus();
+  });
+  $('#save-item').onclick=()=>{
+    const key=sampleKey(a);
+    if(saved(a)){
+      if(!memory.delete(key)) {
+        try{localStorage.removeItem(key)}catch{update('Browser storage is unavailable.');return}
+      }
+      update('Removed this sample copy.');
+    } else {
+      try{localStorage.setItem(key,bundle(a))}catch{memory.set(key,bundle(a))}
+      update();
+    }
+  };
+  $('#download').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([bundle(a)],{type:'application/json'}));
+    link.download=a.slug+'-1.0.0.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+}
+$('#library').onclick=()=>library(Math.max(0,samples.findIndex(a=>a.id===active())));
+
+$('#scenario').selectedIndex=revision;
+render();
+new ResizeObserver(draw).observe($('#diagram'));
+</script>
+<script src="../../skills/everspec/assets/ui/45-build.js"></script>
+</body>
+</html>

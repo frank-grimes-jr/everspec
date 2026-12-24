@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "project": "../../examples/ai-dlc",
+  "checks": [
+    {
+      "id": "DR-1",
+      "title": "Restore the saved draft after a reload.",
+      "check": "Save and reload in the same browser",
+      "test": "reload.mjs",
+      "files": [".everspec/sample/editor.mjs"]
+    },
+    {
+      "id": "DR-3",
+      "title": "Keep both edits until the writer chooses a version.",
+      "check": "Save conflicting edits from two tabs",
+      "test": "conflicts.mjs",
+      "files": [".everspec/sample/editor.mjs"]
+    },
+    {
+      "id": "DR-4",
+      "title": "Offer manual recovery when a comparison times out.",
+      "check": "Recover without a comparison service",
+      "test": "recovery.mjs",
+      "files": [".everspec/sample/editor.mjs", ".everspec/sample/recovery.mjs"]
+    }
+  ]
+}

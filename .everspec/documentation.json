@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "units": [
+    {
+      "id": "n:everspec",
+      "label": "Local map and Build",
+      "review": {
+        "digest": "5ae078e3561a0b51fe88fda413a0f0f9ca946bbda53b5bf3f9d4c74203ee5d59",
+        "assessment": "Reviewed Everspec identifiers, project paths and API. Checked that both plugins point to frank-grimes-jr/everspec and load the local skill. Validated Claude Code manifests, verified the starter patch and reran the disposable runbook recovery."
+      },
+      "drill": {
+        "digest": "a29d7249a6b583ba24ca7a012458c8c8c6f3397db0055351a0e61a17e606bae5",
+        "environment": "Disposable Windows fixture with Node.js 24.17.0",
+        "result": "passed",
+        "evidence": "docs/engineering/verification.md"
+      },
+      "sources": [
+        "skills",
+        "package.json",
+        ".agents",
+        ".claude-plugin",
+        ".codex-plugin"
+      ],
+      "docs": {
+        "overview": "docs/documentation.md",
+        "technical": "docs/engineering/contract.md",
+        "architecture": "docs/engineering/architecture.md",
+        "playbook": "docs/engineering/playbook.md",
+        "runbook": "docs/engineering/runbook.md",
+        "verification": "docs/engineering/verification.md",
+        "ADR-001": "docs/decisions/ADR-001.md",
+        "EDR-001": "docs/decisions/EDR-001.md"
+      }
+    },
+    {
+      "id": "n:delivery",
+      "label": "Tests, examples and delivery",
+      "review": {
+        "digest": "228bf9cd8cb034d48673b913ae0676e76be1f8f78ab7c43580d1c4790398c9af",
+        "assessment": "Checked both GitHub installation guides against the marketplace names, verified release links and reviewed the CI and example paths. Confirmed the expected DR-3 failure, open EDR-001 and outstanding Operations drill in the training example."
+      },
+      "sources": [
+        "tools",
+        "tests",
+        ".github",
+        "examples/ai-dlc/architecture.json",
+        "examples/ai-dlc/infrastructure.md",
+        "examples/ai-dlc/.everspec",
+        "examples/ai-dlc/docs",
+        "docs",
+        ".gitattributes",
+        ".gitignore",
+        "CHANGELOG.md",
+        "CHECKSUMS.txt",
+        "CONTRIBUTING.md",
+        "LICENSE",
+        "README.md",
+        "SECURITY.md"
+      ],
+      "docs": {
+        "overview": "docs/development.md",
+        "technical": "docs/engineering/contract.md",
+        "architecture": "docs/engineering/architecture.md",
+        "playbook": "docs/engineering/playbook.md",
+        "verification": "docs/engineering/verification.md"
+      },
+      "exceptions": {
+        "runbook": "The delivery files run no persistent service. The Local map and Build runbook covers recovery and revalidation."
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "everspec",
+  "private": true,
+  "description": "Local AI-DLC workflow and codebase visualizer.",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node skills/everspec/scripts/build.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none",
+    "verify": "node skills/everspec/scripts/verify.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none --plan tools/verification/ai-dlc.json",
+    "start": "npm run build && node examples/ai-dlc/everspec/serve.mjs --engine none",
+    "test": "node --test"
+  }
+}

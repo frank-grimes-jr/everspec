@@ -1,0 +1,12 @@
+# Local Claude Code settings and dev previews
+.claude/
+CLAUDE.local.md
+
+# A map of this repo (root only: skills/everspec/ is the plugin)
+/everspec/
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+*.log
+node_modules/

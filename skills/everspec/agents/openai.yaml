@@ -1,0 +1,4 @@
+interface:
+  display_name: "Everspec"
+  short_description: "Draw an interactive, plain-English map of this codebase"
+  default_prompt: "Use $everspec to draw a map of this codebase, or update the existing one, and open it."

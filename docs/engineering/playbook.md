@@ -1,0 +1,16 @@
+<!-- everspec:local -->
+# Changing documentation checks
+
+## Development sequence
+
+The initial tests reproduced three gaps. A changed source tree could escape review, an incomplete runbook had no release consequence, and a shared map needed a privacy boundary. The implementation started with the read-only verifier, then connected map generation, both Build modes and CI. A synthetic draft example exercises the user journey.
+
+## Extend a rule
+
+Start with a passing disposable project in tests/documentation.test.mjs. Change one input and assert the specific failure. Keep build.mjs and the viewer on the same status calculation. For a new guide type, update the validator, starter templates, viewer labels, example policy and documentation guide together.
+
+Exercise the map from a component and a resource on desktop and mobile. Check a shared export for local text. Rehearse recovery using the runbook and include the result alongside any changed instructions.
+
+## Handoff
+
+Review the whole source diff before changing an assessment. Capture significant choices under docs/decisions. Keep accepted decisions available and link their replacements. Explain any changes to coverage in the pull request.

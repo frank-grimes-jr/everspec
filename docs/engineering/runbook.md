@@ -1,0 +1,30 @@
+<!-- everspec:local -->
+# Restore a usable documentation snapshot
+
+The change author owns the first check. Escalate unexpected coverage removals, unsafe inputs or conflicting evidence to the repository maintainer. The viewer is local. Stop it with Ctrl+C before switching checkouts.
+
+## Diagnose
+
+For missing skill attribution, compare the harness project root, plan, profile and registry with the verification command. Inspect the status in Run evidence. Keep the map's `.cache/skill-events` claim files with verification receipts. See [local callback recovery](../skill-attribution.md) before clearing a stale lock or starting a new session.
+
+For missing or inconsistent skill evidence preserve `.cache/skill-updates` alongside the folders below. Stop concurrent writers and compare the registered file with both hashes shown in the proposal. Verify the external registry and owner identity separately. Restore a consistent backup if interrupted during application. Use [owner-signed rollback](../skill-updates.md) only on the exact applied version. Refresh the registry, rebuild the map and verify attribution before comparing outcomes again.
+
+If **Follow-up** reports incomplete history, stop the watcher and preserve the map’s `.cache/verification`, `.cache/build-events` and `.cache/decisions` folders together. Compare the case baseline, decision and run identifiers with a known backup. Do not remove a failing receipt or refresh a decision fingerprint to clear an alert.
+
+For a missing test result, first confirm the map was built with `verify.mjs`. Inspect **Coverage → Run evidence** and compare the build hash, timestamps and check IDs with the receipt in `everspec/.cache/verification/`. A normal build only loads the project record. Stop an active watcher with Ctrl+C before investigating a changed plan.
+
+From the repository root run node skills/everspec/scripts/build.mjs . --docs-check --all-files. Inspect the first failing unit, its source paths and rows. Compare tracked changes and new files with the reviewed revision. A stale browser tab may show an older snapshot.
+
+## Recover
+
+Preserve failed receipts and any unsaved Build draft. Review the plan outside the mapped project, confirm the intended build files and check the failing test in isolation. Rebuild the application before running the [verification command](../verification.md) again. Stop on unexpected code, missing inputs or a stale snapshot. Never copy a passing receipt into place to clear a failure.
+
+For an accidental document change, preserve the working copy. Compare the affected guide with the last reviewed version and restore only the damaged content. If the implementation changed intentionally, update the guide and repeat review. Never paste a new digest to clear an unexplained failure.
+
+If the build regressed, use a separate checkout of the last reviewed revision with its matching policy and guides. Run npm run build there and open the resulting local map. Do not overwrite unrelated working files or promote a failed revision.
+
+## Verify
+
+Run node --test tests/documentation.test.mjs in a disposable environment. The recovery test corrupts a synthetic runbook, requires the check to fail, restores the byte-for-byte snapshot and checks for a passing report without changing policy or source. Stop if the failed control passes or restoration fails.
+
+Record the outcome in verification.md. Recheck the policy, run npm run build, then open Docs and inspect the affected guide. The training project should still show its deliberately unverified recovery scenario.

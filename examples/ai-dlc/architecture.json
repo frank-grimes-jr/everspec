@@ -1,0 +1,82 @@
+{
+  "$schema": "everspec/architecture@1",
+  "project": {
+    "name": "AI-DLC",
+    "summary": "Follow a change from a user request to a release. Open a stage to see where AI helps, what people decide and which evidence moves the work forward."
+  },
+  "nodes": [
+    {
+      "id": "inception", "label": "Inception", "kind": "feature",
+      "summary": "Agree on the outcome and how to test it.",
+      "details": "The product owner reviews the proposed scope and examples. The team leaves with an accepted intent and a testable design."
+    },
+    {
+      "id": "intent", "parent": "inception", "label": "Capture intent", "kind": "feature",
+      "summary": "Turn the request into a measurable goal.",
+      "details": "AI drafts a short brief from the request and the existing behavior. The product owner confirms who needs the change, what success looks like and what stays out of scope."
+    },
+    {
+      "id": "design", "parent": "inception", "label": "Design the change", "kind": "config",
+      "summary": "Choose a small change and write acceptance examples.",
+      "details": "AI traces affected components and suggests edge cases. An engineer checks assumptions against the code and records the design and acceptance tests."
+    },
+    {
+      "id": "construction", "label": "Construction", "kind": "worker",
+      "summary": "Build the change and verify it against the examples.",
+      "details": "An engineer reviews the proposed patch alongside test results. Failed checks return to implementation before release."
+    },
+    {
+      "id": "build", "parent": "construction", "label": "Implement", "kind": "worker",
+      "summary": "Produce a focused patch and regression tests.",
+      "details": "AI prepares the smallest useful change. An engineer inspects the diff, removes unrelated edits and runs the tests locally."
+    },
+    {
+      "id": "verify", "parent": "construction", "label": "Verify and review", "kind": "test",
+      "summary": "Check the result against the original request.",
+      "details": "A reviewer compares the patch and test results with the agreed examples. Record any mismatch as a reproducible case and repeat the build."
+    },
+    {
+      "id": "operations", "label": "Operations", "kind": "infra",
+      "summary": "Approve the release and observe the outcome.",
+      "details": "The release owner checks the evidence and rollback plan. Observations from real use inform the next change."
+    },
+    {
+      "id": "release", "parent": "operations", "label": "Release decision", "kind": "infra",
+      "summary": "A person decides whether to ship.",
+      "details": "AI summarizes release notes, risks and how to revert. The release owner checks the target, reviews the evidence and records the decision."
+    },
+    {
+      "id": "learn", "parent": "operations", "label": "Observe and learn", "kind": "data",
+      "summary": "Compare real behavior with the goal.",
+      "details": "Review feedback and measurements. Turn a missed case into a regression test or the next request, with someone responsible for following up."
+    }
+  ],
+  "edges": [
+    { "from": "intent", "to": "design", "kind": "data", "label": "Accepted intent" },
+    { "from": "design", "to": "build", "kind": "data", "label": "Design and examples" },
+    { "from": "build", "to": "verify", "kind": "data", "label": "Patch and tests" },
+    { "from": "verify", "to": "build", "kind": "event", "label": "Failed check" },
+    { "from": "verify", "to": "release", "kind": "data", "label": "Review evidence" },
+    { "from": "release", "to": "learn", "kind": "event", "label": "Release approved" },
+    { "from": "learn", "to": "intent", "kind": "event", "label": "Feedback" }
+  ],
+  "flows": [
+    {
+      "id": "drafts", "title": "Keep a draft after reload",
+      "description": "Trace an example request through all six steps.",
+      "steps": [
+        { "node": "intent", "note": "A writer loses an unfinished note on reload. They want it back in the same browser." },
+        { "node": "design", "note": "Agree to save drafts locally and clear them after submission. Include a test for blocked storage." },
+        { "node": "build", "note": "Add save and restore behavior, with tests for reload and submission." },
+        { "node": "verify", "note": "Check that the draft survives reload, disappears after submission and stays editable if storage fails." },
+        { "node": "release", "note": "The release owner reviews the results and rollback plan before shipping." },
+        { "node": "learn", "note": "Writers report that two tabs can overwrite each other. Bring that case to the next planning session." }
+      ]
+    }
+  ],
+  "tour": [
+    { "node": "inception", "title": "Start with a request", "note": "Double-click a stage to explore its steps. Select a card to see who makes the decision." },
+    { "node": "construction", "title": "Inspect the evidence", "note": "Follow the patch to review. A failed check sends the work back to implementation." },
+    { "node": "operations", "title": "Close the loop", "note": "A person approves the release. Feedback becomes input for the next change." }
+  ]
+}

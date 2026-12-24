@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "units": [
+    {
+      "id": "n:inception",
+      "review": {
+        "digest": "b1b7a8b538f0f757d40334aa346eade9b941f7a258c06a99be190a11d7b3e507",
+        "assessment": "The planning example records the writer’s choice and the limits of the design."
+      },
+      "label": "Inception",
+      "covers": [
+        "n:intent",
+        "n:design"
+      ],
+      "sources": [
+        "architecture.json",
+        "infrastructure.md"
+      ],
+      "docs": {
+        "overview": "docs/overview.md",
+        "technical": "docs/technical.md",
+        "architecture": "docs/architecture.md",
+        "playbook": "docs/playbook.md",
+        "verification": "docs/verification.md",
+        "ADR-001": "docs/ADR-001.md"
+      },
+      "exceptions": {
+        "runbook": "Planning records the recovery requirement. Operations owns the procedure."
+      }
+    },
+    {
+      "id": "n:construction",
+      "review": {
+        "digest": "136e7c9e6ac6405f199de6d45ebe501fd6c5f37e99934db4c65e3afafc02fbfc",
+        "assessment": "The timeout decision remains open in this example."
+      },
+      "label": "Construction",
+      "covers": [
+        "n:build",
+        "n:verify"
+      ],
+      "sources": [
+        "architecture.json",
+        "infrastructure.md"
+      ],
+      "docs": {
+        "overview": "docs/overview.md",
+        "technical": "docs/technical.md",
+        "architecture": "docs/architecture.md",
+        "playbook": "docs/playbook.md",
+        "verification": "docs/verification.md",
+        "EDR-001": "docs/EDR-001.md"
+      },
+      "exceptions": {
+        "runbook": "The proposed implementation has no running service. The shared drill belongs to Operations."
+      }
+    },
+    {
+      "id": "n:operations",
+      "review": {
+        "digest": "7b215ed059962b2a376d0af9367e340c04bfbb97e4f322e47bf304b021bbe404",
+        "assessment": "The example describes safe recovery steps. A rehearsal is still required."
+      },
+      "label": "Operations",
+      "covers": [
+        "n:release",
+        "n:learn",
+        "i:8773c90af475e380",
+        "i:316fc6fe4652f928",
+        "i:b8accad552373413",
+        "i:5f4a004bc3e44ce2",
+        "i:3302dd43ad46e34a"
+      ],
+      "sources": [
+        "architecture.json",
+        "infrastructure.md"
+      ],
+      "docs": {
+        "overview": "docs/overview.md",
+        "technical": "docs/technical.md",
+        "architecture": "docs/architecture.md",
+        "playbook": "docs/playbook.md",
+        "verification": "docs/verification.md",
+        "runbook": "docs/runbook.md",
+        "INC-001": "docs/INC-001.md"
+      }
+    }
+  ]
+}

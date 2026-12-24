@@ -1,0 +1,46 @@
+<!-- everspec:local -->
+# Local verification evidence
+
+## Recovery rehearsal
+
+On 2026-12-24 the Node.js 24.17.0 test runner on Windows exercised a disposable project in `tests/documentation.test.mjs`. The intact policy passed. Removing the Recover and Verify instructions blocked the check. Restoring the saved guide returned the check to passing and the rebuilt graph reported current documentation. The source and policy remained byte-identical.
+
+## Everspec rename
+
+Both the Claude Code marketplace and plugin manifest passed local validation. The rebuilt example served the Everspec viewer over loopback. Offline Chrome checked the starter patch for `.everspec/` paths and verified that a QA handoff for DR-3 preserved the Build draft at phone width. The design preview and guide screenshots were recaptured from local fixtures.
+
+On Windows, `npm test -- --test-concurrency=2` passed all 547 tests with no skips, including the junction test and recovery drill. At concurrency three the C# stress case took 2,045 ms against its 2,000 ms limit. It passed in isolation and on the full rerun with the original limit. The example's separate documentation check correctly blocked on EDR-001 and the outstanding recovery drill.
+
+## Additional checks
+
+Automatic attribution tests drove the local callback command with constructed Codex, Claude Code and GitHub Copilot CLI inputs. They exercised matched and failed reads, name bindings, direct injections, unrelated sessions, overlapping turns, repeated verification, mismatched builds, expired observations and skill drift. The provider accounts were not used.
+
+A disposable draft-storage example replayed Codex callbacks, verified a failing build, recorded a decision and verified a correction twice. The second confirmation linked to the original receipt without duplicating credit. Two subsequent attributed variants passed after application. Watch mode waited for the stop event. Chrome displayed the source, comparison and setup selector at desktop and mobile widths. These checks used real local tests and simulated harness events.
+
+The skill update tests in `tests/skill-updates.test.mjs` exercise the external registry, Observe mode, proposed changes, missing or wrong owner keys, tampered reviews, rejection, application, file drift, rollback and recurrence. They also check agent separation, repeat suppression and missing attribution. Desktop and narrow-screen Chrome exercised the review queue, evidence details, command templates, JSON download, registry and return to Follow-up.
+
+In a separate disposable example a demo key signed a proposal to extend a draft-storage skill. The test suite ran on the original failure, the fix, its confirmation and two further editor variants. The attributed two-writer check showed one of two distinct inputs passing before application and two of two afterward. This exercised measurement with a synthetic agent label. No live harness or team skill was used.
+
+The follow-up cases in `tests/improvements.test.mjs` and `tests/serve.test.mjs` exercised escalation, stale decisions, lost evidence, changed tests, repeated passes, restoration, recurrence and privacy. A local browser rehearsal submitted a decision, observed watch mode running one extra confirmation, reopened the case at release-owner priority on regression and checked optional prevention text in a QA handoff. A failed starter proposal routed to the build lead without invoking a harness. Invalid verifier options on an existing map produced a startup case.
+
+A separate copy of the example ran the same three trusted checks before and after changing draft storage to retain conflicting text under another key. Two requirements passed at baseline and three passed in each of the two confirmation runs. The original example retains its intentional overwrite. This demonstration used the in-memory fixture and makes no production durability claim.
+
+`tests/verifier.test.mjs` covered external approval, changed build bytes, immutable attempt filenames, missing checks, inaccessible inputs, stale snapshots and the restricted child environment. A negative control revealed that Node could count an empty test file as passed. The reporter now excludes that wrapper. Skips, pending tests, early exits, output-only success claims, timeouts and excessive output all failed to produce a pass.
+
+On Windows with Node 24.17.0, `npm run verify` ran the three trusted test modules in `tools/verification` against the editor and recovery fixtures. DR-1 and DR-4 passed. The DR-3 test reproduced the intended overwrite and the command returned exit code 1. This exercises an in-memory adapter. It does not establish actual browser storage durability.
+
+Chrome checked the test filters, mobile layout, per-requirement JSON download and separation from QA request text. A disposable project running watch mode and the loopback viewer went from pass to fail to pass with three distinct receipts. Coverage reopened on the selected requirement after refresh. An unsaved Build draft survived the next update.
+
+The requirement cases in `tests/requirements.test.mjs` exercised changed criteria, card IDs, participants, results and file contents. They checked incomplete and self-reviewed records, failed checks, unknown targets, unsafe inputs, opt-in text previews and export boundaries. The AI-DLC scenario contains simulated results.
+
+Offline Chrome exercised Coverage on the local example at 1440 and 375 pixels, including search, filtering, stage and resource navigation, reading evidence and returning from both handoff roles. The request omitted the reviewer's name, note and file paths. The existing Build draft and completed patch survived. A separate disposable code map went from a template through Unconfirmed and Recorded to Stale when the implementation changed. Its local evidence rendered as inert text. The exported HTML and artifact omitted the private reviewer and evidence markers.
+
+The agent handoff cases in `tests/build-console.test.mjs` exercised build and QA instructions for the supported harnesses, dependency names, separation of patch content, invalid fields and oversized inputs. The sandbox regression caught a separate clipboard path in the preview. The Build UI now uses the copy helper provided by its host.
+
+Offline Chrome opened the rebuilt AI-DLC example and the design preview. The checks covered Codex, Claude Code and GitHub Copilot CLI request text, switching roles and destinations, the duplicate reviewer warning, an explicit patch opt-in, the preserved starter result and a 375-pixel viewport. The downloaded Markdown matched the preview. A simulated clipboard accepted the exact text and selected it for manual copying on denial. The local viewer made no HTTP requests during the exercise. The Operations guide still showed Unverified. No live provider, plugin installation or external agent permissions were tested.
+
+The legend regression in `tests/infrastructure.test.mjs` verified projection, highlighting, selection, filter changes and switching maps. Chrome exercised the rebuilt workflow, a disposable code map and its standalone export. Checks included light and dark themes, keyboard focus, phone taps, collapse across reloads, blocked storage, guided flows and preserving manual zoom. In Construction, the dashed arrow returned from review to implementation. The Operations runbook still showed Unverified after opening Docs.
+
+The focused suite covered changed source files, evidence invalidation, an unsafe junction, incomplete decision history, missing regression guidance, unowned Git files and local-only previews. Chrome opened the Operations guide from the draft API, displayed the incident on a narrow screen and generated a starter patch with a runbook.
+
+These checks exercise the local tool. They provide no production deployment evidence or application recovery guarantee. CI reruns the disposable rehearsal on each change.

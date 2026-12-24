@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "sample": true,
+  "requirements": [
+    {
+      "id": "DR-1",
+      "digest": "9a4de8d1920af0ed6fb9b498a7b55ad9017f9fee31bca6831e04ce8d9f707f30",
+      "title": "Restore the saved draft after a reload.",
+      "targets": ["n:intent", "n:build", "n:verify", "i:8773c90af475e380"],
+      "implementation": { "by": "draft-builder · Codex", "files": [".everspec/sample/editor.mjs"] },
+      "review": { "by": "reload-reviewer · Claude Code", "outcome": "reviewed", "note": "The single-writer example preserves the original text. Concurrent edits need a separate check." },
+      "checks": [{ "name": "Save and reload in the same browser", "result": "passed", "evidence": "docs/sample-review.md" }]
+    },
+    {
+      "id": "DR-3",
+      "digest": "31f7f5b9d88dac9b9f6e31a1537b38a4ed14eac3547e4368f8e8274460df33ce",
+      "title": "Keep both edits until the writer chooses a version.",
+      "targets": ["n:design", "n:build", "n:verify", "n:learn", "i:8773c90af475e380", "i:b8accad552373413"],
+      "implementation": { "by": "draft-builder · Codex", "files": [".everspec/sample/editor.mjs"] },
+      "review": { "by": "regression-reviewer · Copilot CLI", "outcome": "changes-requested", "note": "Tab B overwrites the only saved copy from tab A. Preserve both versions and ask the writer which to restore." },
+      "checks": [{ "name": "Save conflicting edits from two tabs", "result": "failed", "evidence": "docs/sample-review.md" }]
+    },
+    {
+      "id": "DR-4",
+      "title": "Offer manual recovery when a comparison times out.",
+      "targets": ["n:design", "n:verify", "n:release", "i:316fc6fe4652f928"],
+      "implementation": { "by": "draft-builder · Codex", "files": [".everspec/sample/editor.mjs", ".everspec/sample/recovery.mjs"] },
+      "checks": [{ "name": "Recover without a comparison service", "result": "not-run" }]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "everspec",
+  "owner": {
+    "name": "Everspec contributors"
+  },
+  "metadata": {
+    "description": "Everspec for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "everspec",
+      "source": "./",
+      "description": "Map your codebase or sketch a blueprint from a spec. Explore how components connect, review recent changes and follow requirements through implementation and testing.",
+      "category": "productivity"
+    }
+  ]
+}
