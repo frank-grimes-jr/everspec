@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Everspec — Verify what your coding agent built</title>
+  <meta name="description" content="Map requirements to code, run independent tests and turn verified fixes into reviewed agent instructions. Try the open-source Everspec workflow locally.">
+  <meta name="theme-color" content="#f8f9fc">
+  <link rel="icon" href="site/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site/style.css">
+  <script src="site/main.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="#top"><img src="site/mark.svg" width="36" height="36" alt="">Everspec</a>
+      <div class="links">
+        <a href="#example">Walkthrough</a>
+        <a href="#workflow">How it works</a>
+        <a href="https://github.com/frank-grimes-jr/everspec/tree/main/docs">Docs ↗</a>
+      </div>
+      <a class="button github" href="https://github.com/frank-grimes-jr/everspec">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.23c-3.34.72-4.04-1.42-4.04-1.42-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.74.08-.74 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.53 11.53 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.25 2.87.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.31c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>
+        GitHub ↗
+      </a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="headline">
+      <div>
+        <p class="eyebrow">Open-source software factory</p>
+        <h1 id="headline">Did your agent<br><em>meet the spec?</em></h1>
+        <p class="intro">Everspec maps requirements to code, checks the build with independent tests, and turns verified fixes into guidance for your next agent.</p>
+        <div class="actions">
+          <a class="button primary" href="#start">Get started <span aria-hidden="true">↓</span></a>
+          <a class="button" href="#example"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 16 10 5 17Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>See the example</a>
+        </div>
+      </div>
+      <div class="illustration"><img src="site/everspec.svg" alt="Three connected layers show the written spec, the build and its tests." width="1360" height="504"></div>
+    </section>
+    <div class="belt">
+      <div class="wrap">
+        <span class="label">Agent handoffs</span>
+        <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/codex.md#install">Codex</a>
+        <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/getting-started.md#install">Claude Code</a>
+        <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/ai-native/byoa.md">GitHub Copilot CLI</a>
+        <span class="local"><span aria-hidden="true">⌘</span> Try locally without an agent</span>
+      </div>
+    </div>
+    <section class="wrap block" id="example" aria-labelledby="case">
+      <p class="eyebrow">Sample project / Draft editor</p>
+      <h2 id="case">One draft. Two tabs. <em>A lost edit.</em></h2>
+      <p class="summary">A draft survives a reload. Open a second tab and save an older copy, and the first edit disappears. Follow the failure through Everspec.</p>
+      <div class="walk">
+        <div class="steps">
+          <details open>
+            <summary><span>01</span>Find the gap</summary>
+            <p>Requirement DR-3 says to keep both edits until the writer chooses. The editor writes to a single key. The independent test catches the overwrite even though the reload and recovery tests pass.</p>
+            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/tools/verification/conflicts.mjs">Read the failing test ↗</a>
+          </details>
+          <details>
+            <summary><span>02</span>Confirm the fix</summary>
+            <p>In a separate demonstration, the owner recorded a decision and the editor saved the conflicting draft under a second key. The same suite passed twice on that build. Everspec keeps both runs alongside the original failure.</p>
+            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/follow-up.md">Inspect the retest rules ↗</a>
+          </details>
+          <details>
+            <summary><span>03</span>Teach the next agent</summary>
+            <p>The team can now add a two-writer check to its draft storage skill. Everspec shows the proposed text and supporting runs. The owner signs the change before anyone can apply it.</p>
+            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/skill-updates.md">Review the approval process ↗</a>
+          </details>
+        </div>
+        <figure>
+          <a href="ai-native/verification.png" aria-label="Open full-size product screenshot">
+            <img width="1440" height="1000" src="ai-native/verification.png" loading="lazy" alt="Requirement coverage showing DR-3 failed and DR-1 and DR-4 passed">
+          </a>
+          <figcaption><span aria-live="polite">01 / Requirement coverage</span><a href="ai-native/verification.png">Full size ↗</a></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section id="workflow" aria-labelledby="how">
+      <div class="wrap block">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how">What comes with the code?</h2>
+        <div class="features">
+          <article><span class="label">01 / Map</span><h3>A traceable spec</h3><p>Start with a blueprint or map an existing codebase. Follow a requirement to the components, infrastructure, files and reviewers involved.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/requirements.md">Explore coverage ↗</a></article>
+          <article><span class="label">02 / Verify</span><h3>Independent evidence</h3><p>Keep QA tests outside the builder’s checkout. Run them on approved files and see what passed, what failed and which results went stale.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/verification.md">Set up verification ↗</a></article>
+          <article><span class="label">03 / Improve</span><h3>A record of what worked</h3><p>Carry a confirmed prevention step into a new build or QA request. Compare first-pass results across skill versions for the same agent.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/skill-attribution.md">Track skill use ↗</a></article>
+        </div>
+      </div>
+    </section>
+    <section id="start" aria-labelledby="try">
+      <div class="wrap block install">
+        <div>
+          <p class="eyebrow">Quick start</p>
+          <h2 id="try">Run it locally.</h2>
+          <p>Use Node.js 18+ with npm. The sample needs no package install, account or API key. Open <strong>Coverage</strong> and select <strong>DR-3</strong> in the viewer.</p>
+          <a href="https://github.com/frank-grimes-jr/everspec#make-it-yours">Map your own project ↗</a>
+        </div>
+        <div>
+          <div class="terminal">
+            <div class="bar"><span>Terminal</span><button hidden type="button" aria-live="polite">Copy commands</button></div>
+            <pre><code>git clone https://github.com/frank-grimes-jr/everspec.git
+cd everspec
+npm start</code></pre>
+          </div>
+          <p class="hint">To reproduce the failure, run <code>npm run verify</code> in a second terminal from the checkout with Node.js 22.13+. The sample uses in-memory storage. Expect two passes, one failure and exit code 1.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#top"><img src="site/mark.svg" width="28" height="28" alt="">Everspec</a>
+    <a href="https://github.com/frank-grimes-jr/everspec/blob/main/LICENSE">MIT license</a>
+    <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/privacy-and-security.md">Privacy</a>
+    <a href="https://github.com/frank-grimes-jr/everspec/blob/main/CONTRIBUTING.md">Contribute</a>
+  </footer>
+</body>
+</html>
