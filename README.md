@@ -1,10 +1,32 @@
-# Everspec · AI-DLC visualizer
+# Everspec
 
-Explore an AI-assisted development lifecycle in your browser. The included example follows one change through **Inception**, **Construction** and **Operations**. Each stage opens into steps with decisions, evidence and feedback.
+[![Did your agent meet the spec? Everspec connects the spec, the build and its tests.](docs/site/everspec.svg)](https://frank-grimes-jr.github.io/everspec/)
+
+**Everspec is a local, open-source software factory for teams working with coding agents.** Start with a spec or an existing codebase. Follow a requirement to the files that implement it, see what an independent test found, and carry a verified fix into the next build.
+
+**[Explore the walkthrough ↗](https://frank-grimes-jr.github.io/everspec/#example)** · [Quick start](#quick-start) · [Codex](docs/codex.md#install) · [Claude Code](docs/getting-started.md#install) · [Copilot CLI handoff](docs/ai-native/byoa.md) · [Documentation](docs/README.md)
+
+## One draft. Two tabs. One lost edit.
+
+The example editor passes its reload test. Then a second tab saves an older draft and silently erases the first edit. **Would you ship it?**
+
+| Requirement | Independent test | Result |
+| --- | --- | --- |
+| DR-1 · Restore a saved draft | [Save and reload](tools/verification/reload.mjs) | **Passed** |
+| DR-3 · Keep both edits until the writer chooses | [Save from two tabs](tools/verification/conflicts.mjs) | **Failed** |
+| DR-4 · Recover when comparison times out | [Offer manual recovery](tools/verification/recovery.mjs) | **Passed** |
+
+![Everspec shows the failing requirement, independent test, implementation file and reviewer feedback together.](docs/ai-native/verification.png)
+
+**What happens after the failure?**
+
+1. **Trace it.** [Coverage](docs/requirements.md) ties DR-3 to the [editor](examples/ai-dlc/.everspec/sample/editor.mjs), its reviewer and the failing test. The project’s own report stays separate from the independent result.
+2. **Prove the fix.** In a [separate demonstration](docs/follow-up.md), the owner recorded a decision and the editor kept the conflicting draft under a second key. The unchanged suite passed twice on the same new build. Everspec keeps the failure and both retests together.
+3. **Reuse the lesson.** Include the prevention step in a future QA request or [propose a skill update](docs/skill-updates.md). A registered owner signs the exact edit before it can be applied. [Compare first-pass results](docs/skill-attribution.md) by agent and skill version on later builds.
 
 ## Quick start
 
-Use Node.js 18 or newer with npm. There are no dependencies to install.
+Use Node.js 18+ with npm. The local example needs no package installation, agent, account or API key.
 
 ```sh
 git clone https://github.com/frank-grimes-jr/everspec.git
@@ -12,9 +34,18 @@ cd everspec
 npm start
 ```
 
-If you already have a checkout, run `npm start` from its root. To use the plugin, follow the [Codex](docs/codex.md#install) or [Claude Code](docs/getting-started.md#install) installation guide.
+Open **Coverage → DR-3 → Read evidence** in the viewer. To reproduce the failure, use Node.js 22.13+ and run this in a second terminal from the same checkout.
 
-This builds the example and opens a local server at `http://127.0.0.1:4378` or the next free port. Press Ctrl+C to stop it. On Windows, use `npm.cmd start` if PowerShell blocks npm scripts. Use `npm start -- --no-open` to print the URL without opening a browser.
+```sh
+npm run verify
+```
+
+**Expect exit code 1.** The sample deliberately keeps the overwrite bug. The [verifier](docs/verification.md) runs the actual editor and recovery modules against in-memory storage. Open **Coverage → DR-3 → Run evidence** to inspect the result. Add `-- --watch` to rerun checks when approved inputs change.
+
+<details>
+<summary><strong>Viewer controls, Windows tips and more things to try</strong></summary>
+
+`npm start` builds the example and opens a local server at `http://127.0.0.1:4378` or the next free port. Press Ctrl+C to stop it. On Windows, use `npm.cmd start` if PowerShell blocks npm scripts. Use `npm start -- --no-open` to print the URL without opening a browser.
 
 - Double-click a stage to open it. Select a step to see who makes the decision and what moves forward.
 - Use the [Legend](docs/using-the-map.md#legend) at the bottom to highlight a card or line type. In **Construction**, select **Decisions and feedback** to see where a failed check sends the work.
@@ -23,12 +54,22 @@ This builds the example and opens a local server at `http://127.0.0.1:4378` or t
 - Choose [**Coverage → Follow-up**](docs/follow-up.md) after a failed run. Inspect the local escalation, record a decision and compare the failing baseline with two successful retests. Confirmed prevention steps can travel with a later build or QA request.
 - In [**Coverage → Skills**](docs/skill-updates.md), review proposed additions to registered skills. Recommend is the default. Each change requires a signed owner decision and a separate application step. Compare first-pass outcomes on future builds by skill version and agent.
 - [Connect your harness once](docs/skill-attribution.md) to record skill usage during builds. Codex, Claude Code and GitHub Copilot CLI can supply local events. The verifier matches observed skills to the files it tests and labels the evidence source.
-- Run [**independent tests**](docs/verification.md) with `npm run verify` on Node 22.13 or newer. **Coverage → Run evidence** shows the actual sample results. Two requirements pass and DR-3 deliberately fails, so this command returns exit code 1. Use `npm run verify -- --watch` alongside the local server for automatic updates.
 - Choose **Build**, review or load your written spec, then choose **Accept spec and build**. Follow the [build console](docs/using-the-map.md#build-from-a-specification), save the log and inspect the proposed patch.
 - Already have a specialist? Choose **Build → My agent · manual handoff** to [prepare a build or QA request](docs/using-the-map.md#use-your-own-agent) for Codex, Claude Code or GitHub Copilot CLI. Copy or save the preview and use it in your own session.
 - Switch from **Components** to **Infrastructure** at the top. Select a resource to see its source, dependencies and the resources that use it. Switch back to return to your previous selection.
 - Choose **Flows → Keep a draft after reload** to walk through a sample request. Use the arrow keys to step through it.
 - Press **/** to search or **F** to fit the view. **Export** saves a standalone HTML copy.
+
+</details>
+
+## Bring your own project
+
+| Start with | What you can do |
+| --- | --- |
+| [A specification](docs/getting-started.md#plan-something-you-havent-built-yet) | Sketch a blueprint before writing code. Use [Build](docs/using-the-map.md#build-from-a-specification) to review a starter or proposed implementation patch. |
+| [An existing codebase](docs/getting-started.md#make-your-first-map) | Map components, declared infrastructure and request flows. Link [requirements](docs/requirements.md) to implementation files and reviewers. |
+| [Your own agent](docs/ai-native/byoa.md) | Prepare a scoped build or QA request for Codex, Claude Code or GitHub Copilot CLI. Review the text and take it into your own session. |
+| [An independent QA suite](docs/verification.md#connect-a-project) | Keep Node tests outside the mapped project. Test a snapshot of approved files and retain local evidence for each attempt. |
 
 ## Make it yours
 

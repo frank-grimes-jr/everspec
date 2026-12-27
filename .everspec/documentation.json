@@ -36,8 +36,8 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "228bf9cd8cb034d48673b913ae0676e76be1f8f78ab7c43580d1c4790398c9af",
-        "assessment": "Checked both GitHub installation guides against the marketplace names, verified release links and reviewed the CI and example paths. Confirmed the expected DR-3 failure, open EDR-001 and outstanding Operations drill in the training example."
+        "digest": "d1e5a47a446527dcfbf6adf5e9a4d7c5d3df128a77d6b9d0d15b40bddb8ea6c1",
+        "assessment": "Reviewed the README and static GitHub Pages walkthrough against the setup guides, independent checks and follow-up rules. Reproduced the two passes and DR-3 overwrite in a disposable copy. The corrected example is a separate demonstration. No runtime, verification policy or recovery steps changed."
       },
       "sources": [
         "tools",
