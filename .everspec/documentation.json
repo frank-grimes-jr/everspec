@@ -36,8 +36,8 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "9d021b1deebee10224940ef7a810d8d010afccfaa8e48acf8918d79fd7b1f714",
-        "assessment": "Reviewed the README and static GitHub Pages walkthrough against the setup guides, independent checks and follow-up rules. Reproduced the two passes and DR-3 overwrite in a disposable copy. The corrected example is a separate demonstration. No runtime, verification policy or recovery steps changed."
+        "digest": "85c60271be0aa9cab48b2e8d297e97e07c13d0819a0374b1ac60dfed542f8a6f",
+        "assessment": "Reviewed the MIT notices, README acknowledgments and site footer against the upstream license and contribution terms. Release tests now check both copyright notices and the Floorplan credit. The development guide reflects that coverage. Runtime and recovery procedures are unchanged."
       },
       "sources": [
         "tools",

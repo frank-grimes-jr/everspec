@@ -130,4 +130,10 @@ Explore the [delivery plan](docs/ai-native/plan.md) or open [the interactive pre
 
 Run `npm test` for the regression suite. See the [map schema](skills/everspec/references/schema.md), [development guide](docs/development.md) and [documentation index](docs/README.md).
 
-Based on Floorplan 0.11.0 by Hayden Smith. See the [MIT license](LICENSE) and [bundled third-party licenses](skills/everspec/assets/vendor/).
+## License
+
+Everspec is released under the [MIT License](LICENSE). Bundled libraries and fonts retain their [own licenses](skills/everspec/assets/vendor/).
+
+## Acknowledgments
+
+Everspec builds on [Floorplan](https://github.com/haydenschmitty/floorplan) 0.11.0 by Hayden Smith.

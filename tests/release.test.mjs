@@ -51,7 +51,15 @@ test('the Codex marketplace lists this plugin, from this repo', () => {
 test('the README names Everspec and credits the original author and base version', () => {
   const readme = read('README.md');
   assert.match(readme, /^# Everspec\b/);
-  assert.match(readme, /Based on \S+ 0\.11\.0 by Hayden Smith\./);
+  const acknowledgments = readme.split('## Acknowledgments')[1] ?? '';
+  assert.match(acknowledgments, /\[Floorplan\]\([^)]+\) 0\.11\.0 by Hayden Smith\b/);
+});
+
+test('the MIT license retains the upstream and Everspec copyright notices', () => {
+  const license = read('LICENSE');
+  assert.match(license, /^MIT License$/m);
+  assert.match(license, /^Copyright \(c\) 2026 Hayden Smith$/m);
+  assert.match(license, /^Copyright \(c\) 2026 Everspec contributors$/m);
 });
 
 test('the changelog has an entry for this version', () => {
