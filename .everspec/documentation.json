@@ -36,7 +36,7 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "d1e5a47a446527dcfbf6adf5e9a4d7c5d3df128a77d6b9d0d15b40bddb8ea6c1",
+        "digest": "9d021b1deebee10224940ef7a810d8d010afccfaa8e48acf8918d79fd7b1f714",
         "assessment": "Reviewed the README and static GitHub Pages walkthrough against the setup guides, independent checks and follow-up rules. Reproduced the two passes and DR-3 overwrite in a disposable copy. The corrected example is a separate demonstration. No runtime, verification policy or recovery steps changed."
       },
       "sources": [

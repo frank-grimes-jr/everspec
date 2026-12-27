@@ -49,24 +49,24 @@
       </div>
     </div>
     <section class="wrap block" id="example" aria-labelledby="case">
-      <p class="eyebrow">Sample project / Draft editor</p>
-      <h2 id="case">One draft. Two tabs. <em>A lost edit.</em></h2>
-      <p class="summary">A draft survives a reload. Open a second tab and save an older copy, and the first edit disappears. Follow the failure through Everspec.</p>
+      <p class="eyebrow">Product walkthrough</p>
+      <h2 id="case">Turn a failed test into <em>a team standard.</em></h2>
+      <p class="summary">The next coding agent may never see today’s code review. Everspec turns a verified fix into a proposed change to your team’s shared instructions, with the evidence attached.</p>
       <div class="walk">
         <div class="steps">
           <details open>
-            <summary><span>01</span>Find the gap</summary>
-            <p>Requirement DR-3 says to keep both edits until the writer chooses. The editor writes to a single key. The independent test catches the overwrite even though the reload and recovery tests pass.</p>
+            <summary><span>01</span>Trace the failure</summary>
+            <p>In the sample project, one writer can silently overwrite another’s work. Everspec connects the requirement to the implementation, the reviewer’s objection and the independent test that reproduced the data loss.</p>
             <a href="https://github.com/frank-grimes-jr/everspec/blob/main/tools/verification/conflicts.mjs">Read the failing test ↗</a>
           </details>
           <details>
             <summary><span>02</span>Confirm the fix</summary>
-            <p>In a separate demonstration, the owner recorded a decision and the editor saved the conflicting draft under a second key. The same suite passed twice on that build. Everspec keeps both runs alongside the original failure.</p>
+            <p>The team chose to preserve both versions. In a separate demonstration, the same test suite passed twice on the corrected build. Everspec links both results to the original failure and the decision behind the fix.</p>
             <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/follow-up.md">Inspect the retest rules ↗</a>
           </details>
           <details>
-            <summary><span>03</span>Teach the next agent</summary>
-            <p>The team can now add a two-writer check to its draft storage skill. Everspec shows the proposed text and supporting runs. The owner signs the change before anyone can apply it.</p>
+            <summary><span>03</span>Review the new rule</summary>
+            <p>The proposed rule tells future agents to test concurrent writes before changing storage. The skill owner reviews the exact edit and signs it. Once the team applies the change, they can compare first-pass results by agent.</p>
             <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/skill-updates.md">Review the approval process ↗</a>
           </details>
         </div>

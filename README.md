@@ -6,9 +6,18 @@
 
 **[Explore the walkthrough ↗](https://frank-grimes-jr.github.io/everspec/#example)** · [Quick start](#quick-start) · [Codex](docs/codex.md#install) · [Claude Code](docs/getting-started.md#install) · [Copilot CLI handoff](docs/ai-native/byoa.md) · [Documentation](docs/README.md)
 
-## One draft. Two tabs. One lost edit.
+## Turn a failed test into a team standard
 
-The example editor passes its reload test. Then a second tab saves an older draft and silently erases the first edit. **Would you ship it?**
+The next coding agent may never see today’s code review. Everspec turns a verified fix into a proposed change to your team’s shared instructions, with the evidence attached.
+
+1. **Trace the failure.** In the sample project, a concurrent save can silently destroy a writer’s work. [Coverage](docs/requirements.md) connects the violated requirement, DR-3, to the [implementation](examples/ai-dlc/.everspec/sample/editor.mjs), the reviewer’s objection and the [independent test](tools/verification/conflicts.mjs) that reproduced the loss.
+2. **Confirm the fix.** The team chose to preserve both versions. In a [separate demonstration](docs/follow-up.md), the same suite passed twice on the corrected build. Both results stay linked to the original failure and the engineering decision.
+3. **Review the new rule.** The [proposed skill update](docs/skill-updates.md) tells future agents to test concurrent writes before changing storage. The owner signs the exact edit before anyone can apply it. [Compare first-pass results](docs/skill-attribution.md) by agent and skill version on later builds.
+
+![Everspec shows the proposed skill change alongside the evidence and the owner approval process.](docs/ai-native/skill-updates.png)
+
+<details>
+<summary><strong>Inspect the original failure and all three test results</strong></summary>
 
 | Requirement | Independent test | Result |
 | --- | --- | --- |
@@ -18,11 +27,7 @@ The example editor passes its reload test. Then a second tab saves an older draf
 
 ![Everspec shows the failing requirement, independent test, implementation file and reviewer feedback together.](docs/ai-native/verification.png)
 
-**What happens after the failure?**
-
-1. **Trace it.** [Coverage](docs/requirements.md) ties DR-3 to the [editor](examples/ai-dlc/.everspec/sample/editor.mjs), its reviewer and the failing test. The project’s own report stays separate from the independent result.
-2. **Prove the fix.** In a [separate demonstration](docs/follow-up.md), the owner recorded a decision and the editor kept the conflicting draft under a second key. The unchanged suite passed twice on the same new build. Everspec keeps the failure and both retests together.
-3. **Reuse the lesson.** Include the prevention step in a future QA request or [propose a skill update](docs/skill-updates.md). A registered owner signs the exact edit before it can be applied. [Compare first-pass results](docs/skill-attribution.md) by agent and skill version on later builds.
+</details>
 
 ## Quick start
 
