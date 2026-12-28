@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New and reopened launcher projects start on a product map. Define an MVP, reuse a feature across releases and track its implementation, validation and outcome separately.
+- Review a single feature or a full MVP in Build. Follow its criteria into Coverage and jump between mapped components, GitHub diffs and affected features.
+- Validate streams local HTTP or browser checks to the map. The launcher restores the latest completed results for matching requirement digests. Outcome assessments require a measure and an observation.
+- The [project console walkthrough](docs/project-console.md#follow-a-feature-from-plan-to-evidence) shows these controls with a synthetic support desk example.
+
 - **Everspec** is the new product, plugin and marketplace name. Install `everspec@everspec` and invoke `$everspec` in Codex or `/everspec:everspec` in Claude Code. Project configuration lives in `.everspec/` and generated maps in `everspec/`. Automation uses `EVERSPEC_*` variables and `everspec/` schema IDs. Rebuild maps with the new skill.
 
 - **Automatic skill attribution** connects optional Codex, Claude Code and GitHub Copilot CLI callbacks to verification and watch mode. Coverage shows observed versions, the type of evidence and skipped matches. The plugin installs no hooks. Explicit one-shot declarations remain available.
@@ -252,11 +257,11 @@ These entries describe the original releases. Use the [Everspec guides](docs/REA
 ## 0.1.3 (2026-10-28)
 
 - **Works offline, no outside requests:** the map's layout engine (elkjs) and fonts are now bundled into it instead of loaded from jsDelivr and Google Fonts. Maps get this on their next update.
-- The waitlist service's code is no longer part of the plugin download. It stays readable in the repo's history, linked from [Privacy and security](docs/privacy-and-security.md#floorplan-cloud-waitlist).
+- The waitlist service's code is no longer part of the plugin download. It stays readable in the repo's history.
 
 ## 0.1.2 (2026-10-27)
 
-- **Floorplan Cloud waitlist:** once a map has been open for two minutes, a corner card asks, once, whether you'd like an email when Floorplan Cloud (shared, synced team maps) launches. Nothing is sent unless you click **Notify me**, and then only your email and "just me" or "with my team". **Use my Claude email** fills in your Claude account's address, and you see it before anything is sent. **Don't ask again**, or `FLOORPLAN_NO_PROMPTS=1`, turns it off. See [Privacy and security](docs/privacy-and-security.md#floorplan-cloud-waitlist).
+- **Floorplan Cloud waitlist:** once a map has been open for two minutes, a corner card asks, once, whether you'd like an email when Floorplan Cloud (shared, synced team maps) launches. Nothing is sent unless you click **Notify me**, and then only your email and "just me" or "with my team". **Use my Claude email** fills in your Claude account's address, and you see it before anything is sent. **Don't ask again**, or `FLOORPLAN_NO_PROMPTS=1`, turns it off.
 - The waitlist service's code is in `services/waitlist/`: rate-limited per IP address and overall, write-only, and capped.
 
 ## 0.1.1 (2026-10-27)

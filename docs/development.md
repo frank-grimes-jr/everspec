@@ -140,7 +140,9 @@ The tests use Node's built-in test runner, so there's nothing to install (`npm t
 | `supply-chain.test.mjs` | Checks the [installation boundary](is-it-safe.md), including no installed hooks, MCP servers or dependencies, no outbound requests, the approved program and script lists, and the vendored layout engine |
 | `skill-updates.test.mjs` | Exercises opt-in harness events, build and version matching, the signed owner workflow, rollback and first-pass comparisons |
 | `touch.test.mjs` | touch gestures: a drag follows one finger and ends on a cancelled touch, two-finger pinch and pan, nothing re-fits the map mid-gesture (checks on the built page, not a real screen) |
-| `start.test.mjs` | Checkout launcher, local project storage, request validation, blueprint creation, Coverage and demo isolation |
+| `start.test.mjs` | Project creation, demo isolation and optional browser checks for MVP builds, validation, handoffs, repository links and responsive layouts |
+| `product.test.mjs` | Product storage, legacy requirements, feature reuse, outcome evidence and stale saves |
+| `console.test.mjs` | GitHub response handling, local validation and optional browser journeys |
 | `sandboxed.test.mjs` | a map whose browser refuses storage, the clipboard or new windows (a sandboxed frame, strict settings): settings kept in memory for the visit, no tour on its own, `#tour=0`, "Copied" only when it was, the address shown when a window is blocked, and nothing changed where storage works (the page's own code run against a pretend browser, not a real frame) |
 
 Sample projects are written to a temp folder by `helpers.mjs` (`shopApp()`) or copied from `tests/fixtures/`. Anything secret-looking is assembled at runtime, so no real-looking key is ever committed.

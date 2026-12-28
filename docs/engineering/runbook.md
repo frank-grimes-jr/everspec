@@ -5,6 +5,8 @@ The change author owns the first check. Escalate unexpected coverage removals, u
 
 ## Diagnose
 
+If the product map fails to load, preserve the full project directory before changing files. Inspect `.everspec/requirements.json` for valid JSON, unique IDs and story references to existing criteria. Restore the plan and criteria together from the same backup. After a revision conflict, preserve pending edits, reload and compare with the latest map before saving. Reopen a feature, inspect its criteria and confirm the expected MVP is selected in Build.
+
 For a missing GitHub link or validation plan, verify that you opened the project through the launcher. Check the project's `.everspec/console.json` and preserve a copy before restoring a known working version. For amber checks, confirm the local app is running and inspect the [browser prerequisites](../project-console.md). Rerun on disposable test data. Never put a token in the plan.
 
 If a project is absent from **Projects**, check the checkout and the folder printed on the launcher page. Each project needs `spec.md`, `everspec/architecture.json`, `everspec/graph.json` and `everspec/index.html`. Check the terminal for errors and preserve the folder before rebuilding. The default `.everspec-projects/` directory is ignored by Git.

@@ -3,13 +3,17 @@
 
 ## Starting a project
 
-`npm start` runs `tools/start.mjs` on loopback. The launcher serves `tools/home.html` and lists complete projects under `.everspec-projects/`. Creating a project saves the specification, planned requirements and blueprint inputs in a unique directory. The standard planner and builder produce a map for the offline starter's feature and acceptance test files. The first visit opens Build with the saved specification. Later visits open the blueprint.
+`npm start` runs `tools/start.mjs` on loopback. The launcher serves `tools/home.html` and lists complete projects under `.everspec-projects/`. Creating a project saves the specification, planned requirements and blueprint inputs in a unique directory. The standard planner and builder produce a map for the offline starter's feature and acceptance test files. New and reopened projects open on the product map. Architecture opens the technical blueprint. The optional demo starts its tour separately.
+
+The launcher reads the product plan from `.everspec/requirements.json`. A feature can belong to several MVPs. Each feature and release pair has its own scope, stories and progress. A story links to criteria by ID. The viewer indexes those links against mapped components and matches repository paths against GitHub diffs. Opening a feature limits Build to that scope. Overview offers a release or the original spec.
+
+The project console reads the latest matching local validation results from `.everspec/console.json`. It combines them with implementation status and outcome observations on the map. It does not infer production impact from a successful test.
 
 Each open project has its own local viewer process and port. The launcher starts the server from this checkout and supplies the map directory as its working directory. The local server adds the Projects link and saved Build input to the served page. Those fields stay out of standalone exports. The example uses a separate directory and starts only through **Explore demo**. Closing the launcher disconnects its viewers.
 
 ## Inputs
 
-The checkout entry point in `tools/console/viewer.mjs` attaches one script and a token-protected POST handler to the served map. The standalone server has no handler registered. The launcher stores the repository identifier and test plan outside the served directory. It reads GitHub data on demand and streams check results to the requesting tab. The optional browser adapter resolves from the checkout. Validation does not write independent verification receipts.
+The checkout entry point in `tools/console/viewer.mjs` attaches one script and a token-protected POST handler to the served map. The standalone server has no handler registered. The launcher stores the repository identifier, test plan and most recent completed result summary outside the served directory. It reads GitHub data on demand and streams check results to the requesting tab. The optional browser adapter resolves from the checkout. Validation does not write independent verification receipts.
 
 The project owns Markdown and the review policy. The plugin owns the validation rules. A unit uses its map ID to connect guides to components, workflow steps or infrastructure. Multiple IDs can share one owner.
 

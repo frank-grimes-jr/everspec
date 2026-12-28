@@ -8,7 +8,7 @@ Plugins for Claude Code and Codex can run code on your computer, so it's worth a
 - **No MCP servers.** Everspec has none, so it never starts a server that downloads its newest version with `npx`.
 - **No dependencies, no install scripts.** The package scripts start the local project launcher, build or verify the example and run tests with Node.
 - **No automatic package downloads.** The plugin uses bundled code. Browser journeys in the checkout use a separately installed Playwright Core adapter. Everspec never applies or executes GitHub patches.
-- **Never changes your code.** **Create project** writes a new folder in `.everspec-projects/` with the original spec, requirements and blueprint. The plugin writes its own `everspec/` folder and, in Claude Code and only if you say yes, a marked section of `CLAUDE.local.md`. The optional test runner also creates and removes temporary snapshots. See [What's in your project](project-files.md).
+- **Never changes your code.** **Create project** writes a new folder in `.everspec-projects/` with the original spec, product plan, requirements and blueprint. Saving a feature updates that project’s local manifest. Validation stores the plan and completed result summary in the project folder. The plugin writes its own `everspec/` folder and, in Claude Code and only if you say yes, a marked section of `CLAUDE.local.md`. The optional test runner also creates and removes temporary snapshots. See [What's in your project](project-files.md).
 - **No analytics or tracking.**
 
 ## Everything it does

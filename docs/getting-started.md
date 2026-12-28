@@ -8,6 +8,8 @@ Run `npm start` in the checkout with Node.js 18+ to open **Projects**. No plugin
 4. Open a feature to inspect stories, update progress or prepare a scoped handoff. Choose **Build** from the overview to review an MVP or the original spec. **Architecture** opens the technical map.
 5. Use **Projects** to return to the launcher. Each project lives in its own Git-ignored folder under `.everspec-projects/`. Save any Build output before leaving the tab.
 
+[Follow the support desk walkthrough](project-console.md#follow-a-feature-from-plan-to-evidence) to try the product map with example answers, a success measure and a testable requirement.
+
 For a guided example, choose [**Explore demo**](../README.md#try-the-demo). Edit the example JSON and run `npm run build` to redraw it.
 
 ## Install

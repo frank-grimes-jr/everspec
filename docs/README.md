@@ -1,8 +1,19 @@
 # Everspec documentation
 
-[Start the local AI-DLC visualizer](../README.md#quick-start) or [edit its workflow](../README.md#make-it-yours). These guides also cover the optional code mapping tools.
+[Start Everspec locally](../README.md#quick-start) to plan a release, build a feature or verify an existing project. The launcher opens the product map. The optional **Explore demo** tour opens a separate example.
 
-**Design proposal** · [Everspec as an AI-native development interface](ai-native/plan.md) includes a [local preview](ai-native/preview.html) of component prompts, AI behavior labels and verification at each revision. The preview uses simulated results. Open it from this checkout to use the shared [Build console](using-the-map.md#build-from-a-specification).
+## Choose a starting point
+
+| Goal | Start here |
+| --- | --- |
+| Define a first MVP | [Create a project](getting-started.md) and [plan a release](project-console.md#plan-a-release) |
+| Understand the progress colors | [Follow a support desk feature](project-console.md#follow-a-feature-from-plan-to-evidence) and [read progress](project-console.md#read-progress) |
+| Work with an existing codebase | [Map the code](getting-started.md#make-your-first-map) or [inspect GitHub changes](project-console.md#inspect-a-commit) |
+| Give a coding agent a specific task | [Scope a build or QA handoff](project-console.md#plan-a-release) |
+| Investigate a failed check | [Validate a local app](project-console.md#validate-a-running-app) or [inspect independent test evidence](verification.md) |
+| Find or restore a project | [Saved files](project-files.md#launcher-projects) and [troubleshooting](troubleshooting.md#project-launcher) |
+
+## Reference guides
 
 | Guide | What's in it |
 |---|---|
@@ -24,8 +35,8 @@
 | [Running without an agent session](unattended.md) | Running Everspec in CI, in scripts or from your own tooling: unattended mode, results as JSON, exit codes and the workflow file |
 | [Developing Everspec](development.md) | Repo layout, testing a local copy, releasing a new version |
 
-New here? Start with [Getting started](getting-started.md).
+The [AI-native interface proposal](ai-native/plan.md) and its [simulated preview](ai-native/preview.html) describe design experiments. Use the [project console guide](project-console.md) for the working launcher.
 
 The commands in these guides are written for a POSIX shell (macOS and Linux terminals, Git Bash or WSL on Windows). Most are plain `node …` or `claude …` commands that work the same in Windows PowerShell, with paths in quotes. Where they differ: set a variable for the session with `$env:EVERSPEC_UNATTENDED = "1"` instead of `export EVERSPEC_UNATTENDED=1`, use it as `$S` after `$S = "C:\path\to\everspec\skills\everspec"` instead of `S=…`, and run two commands one after the other with `;` (or `a; if ($?) { b }` to stop when the first fails) instead of `&&`.
 
-Everspec is mainly for mapping code you already have, and every guide is written for that. It can also draw a **blueprint**, a map planned from a PRD or spec before the code exists: see [Plan something you haven't built yet](getting-started.md#plan-something-you-havent-built-yet), [Blueprints on the map](using-the-map.md#blueprints) and [how blueprints work](how-it-works.md#blueprints).
+For a technical plan before code exists, see [Plan something you haven't built yet](getting-started.md#plan-something-you-havent-built-yet), [Blueprints on the map](using-the-map.md#blueprints) and [How blueprints work](how-it-works.md#blueprints).

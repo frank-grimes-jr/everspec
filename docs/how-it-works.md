@@ -1,5 +1,7 @@
 # How it works
 
+The [project launcher](project-console.md) creates a local blueprint from your original spec and shows the product map above it. A feature can appear in multiple MVPs with different stories. Each story links to acceptance criteria, which in turn point to architecture cards. The console uses those links to show progress on the map and affected features in the component inspector.
+
 The [local AI-DLC example](../README.md) uses `build.mjs --workflow`. The build validates the supplied nodes, edges, tour and flows directly, without reading project source. The rest of this page describes the optional code mapping pipeline. You can write its architecture and descriptions by hand or use an agent.
 
 ```mermaid

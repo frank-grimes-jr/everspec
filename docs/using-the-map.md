@@ -1,6 +1,12 @@
 # Using the map
 
-The [AI-DLC workflow](../README.md#quick-start) opens on a board of stages. Double-click a stage to see the steps inside. Select a card for details or use **Flows** for a narrated example. Use Filters to toggle handoffs or decisions and feedback. Search, navigation and export work locally.
+## Product map
+
+When you open a project through `npm start`, **Overview** shows the product vision, MVPs and feature cards. Select an MVP name to filter **Features** to that release. Select a card to see its stories, criteria, build handoffs and outcome. [Read the progress indicators](project-console.md#read-progress) or [walk through an example](project-console.md#follow-a-feature-from-plan-to-evidence).
+
+Choose **Architecture** to inspect components and infrastructure. Use **Product** to return to the overview. **More** holds additional tools such as Docs and Export. Standalone maps open directly in the technical viewer.
+
+The [optional demo](../README.md#try-the-demo) opens on a board of stages. Double-click a stage to see the steps inside. Select a card for details or use **Flows** for a narrated example. Use Filters to toggle handoffs or decisions and feedback.
 
 ## Legend
 
@@ -28,6 +34,8 @@ Open **Coverage** (the checklist) for the whole project or choose **Requirement 
 After [independent verification](verification.md), the list shows measured outcomes. Filter by **Passed**, **Failed**, **Blocked** or **Stale**. Open **Run evidence** for the check file, counts, exit code, test duration and exact input fingerprints. Choose **Save evidence** for a local JSON copy. A passing run leaves any open review findings intact.
 
 ## Build from a specification
+
+In a launcher project with features, **Build** on a feature uses that feature’s scope for the selected MVP. From **Overview**, choose an MVP or **Original project spec**, then **Review build**. The following controls also work in the standalone technical viewer.
 
 With the local server running, a failed proposal enters [**Coverage → Follow-up**](follow-up.md). The queue keeps the mode and outcome. Save the detailed log separately if you need it. A cancelled run does not count as a failure.
 

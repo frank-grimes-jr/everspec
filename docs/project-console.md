@@ -10,11 +10,55 @@ Run `npm start` from the Everspec checkout. A project opens on **Overview**. The
 4. Choose a feature to inspect its criteria in **Coverage**, jump to a component, prepare a build or QA handoff, or **Update progress**. The component inspector links back to affected features. A GitHub diff shows matching features for mapped files and directories. Matches are based on paths. A repository link does not infer feature ownership.
 5. **Build** from a feature reviews just that scope. From the overview, choose an MVP or the original spec. Starter patches and manual handoffs still require review. Saving a feature never starts a build.
 
+## Follow a feature from plan to evidence
+
+This support desk is an example you can enter yourself. **Explore demo** opens a separate draft editor. The screenshots use synthetic requests and a disposable local HTTP server.
+
+![Support desk product map showing request tracking, queue assignment and overdue alerts across three releases](ai-native/product-map.png)
+
+### Define a small release
+
+Create a project named **Support desk**. Enter “Give every support request an owner and a clear next step” as the vision. Name the first MVP **Request intake**. Use **Add MVP** for **Team routing** and **Escalation**. Under **Team routing**, choose **Add feature**.
+
+| Prompt | Example answer |
+| --- | --- |
+| What do you want to build? | Queue assignment |
+| Who is it for? | Support agents |
+| What outcome do you want? | Reduce the time requests spend waiting for an owner. |
+| What’s the smallest useful version? | Route each new request to the service desk queue. |
+
+Choose **Review scope**. The launcher uses your text to draft a story and a criterion without contacting an agent. Edit the story to read “An agent can see who owns an incoming request.” Use “The request shows the assigned team” as the criterion. Set the success measure to “At least 95% of requests have an owner within ten minutes.” Defer routing by specialist skill. Select **Save feature**.
+
+### Trace the work
+
+![Queue assignment with a linked story, a passing check, a success measure and planned architecture paths](ai-native/feature-scope.png)
+
+- Select **Queue assignment** and choose **Build** to review just that release’s scope. **Build handoff** and **QA handoff** prepare text you can inspect before sharing with an agent.
+- Select the criterion to open **Coverage**. Follow a linked component into **Architecture**. A new blueprint shows planned files. Use **Product impact** in the component inspector to return to the affected feature.
+- For an existing repository, use **Edit feature → Review scope → Repository paths** to add a relative file or directory such as `src/routing`. [Link GitHub](#inspect-a-commit) to follow matching paths from a commit diff back to the feature.
+- To add specialist routing in a later MVP, choose **Add feature** in that MVP and select **Queue assignment** from the feature list. Give this version its own scope and checks. Editing the shared audience or outcome resets the outcome assessment across MVPs.
+
+### Separate a working check from a measured result
+
+After implementing the feature, choose **Update progress** and mark it **Built**. Run [Validate](#validate-a-running-app) against a disposable test app. The example checks for `"owner":"Service desk"` in the response. This checks one request. The team still needs assignment times across a set of requests.
+
+![Local validation results with two passes and one failed escalation check](ai-native/project-checks.png)
+
+Suppose 96 of 100 requests received an owner within ten minutes. In **Update progress**, record the observation, measurement period and source, then choose **Met**. If only 82 requests met the target, choose **Missed**. Leave **Unmeasured** until you have evidence. Everspec does not collect production metrics automatically.
+
 ## Read progress
 
 Each feature shows three independent signals. The team sets implementation progress. **Validate** runs the project checks, and the map groups results by linked criterion. Choose **View product map** during a run to see the boxes change. A failed check takes precedence over a passing one. Untested stories and incomplete runs cannot count as fully validated.
 
-Record a measure and an observation before marking an outcome met or missed. A green feature requires **Built**, **Passed** and **Met**. Blue means work is underway, gray means planned, amber calls for review and red flags a blocker, failure or missed outcome. MVP progress counts completed feature scopes in that release.
+| Feature color | Meaning | Next step |
+| --- | --- | --- |
+| Gray | Planned | Agree on the smallest useful scope. |
+| Blue | In progress, checks running or evidence still needed | Inspect the three labels to see what remains. |
+| Amber | Review needed | Investigate a manual, unavailable or stale check, or review the outcome. |
+| Red | Blocked work, failed validation or missed outcome | Inspect the affected signal and the linked criterion or observation. |
+| Green | Built, all linked checks passed and outcome met | Keep the observation and its source with the feature. |
+
+The progress bar counts completed features in that MVP. A feature reused in two releases contributes separately to each. A green card is a summary of recorded evidence. Release approval remains with your team.
 
 The launcher stores the product and stories beside the criteria in the optional `product` field of `.everspec/requirements.json`. The file limit is 256 KiB and 500 criteria. Saving checks the current revision to prevent a stale tab overwriting newer changes. Removing a criterion from a story keeps it available for other stories. Existing projects retain their requirements. No sample features are added to them.
 

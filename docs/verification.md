@@ -2,6 +2,8 @@
 
 Use the verifier **after your application build**. It copies the exact local files you approve, runs separate Node tests and publishes an updated map, including failures. This lets a QA team maintain tests outside the builder's checkout. No AI engine, plugin or credentials are required.
 
+For a quick check against a running app, use [Validate in the launcher](project-console.md#validate-a-running-app). That stream updates feature cards. The independent verifier described here tests an approved file snapshot and saves separate evidence. Neither path measures the user outcome automatically.
+
 ## Try the included build
 
 Use a recent Node.js LTS release with the permission model, version 22.13 or later. From the Everspec checkout, run the following command.

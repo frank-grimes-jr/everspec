@@ -15,6 +15,12 @@ The launcher's `POST /api/console` endpoint uses the same viewer token and origi
 
 Use `verify.mjs ROOT --plan PATH --json` after producing the application artifacts. The build result includes a verification object with a run ID, input fingerprints, runner, aggregate counts, receipt path when available and a list of requirements and checks. Only a complete passing set returns exit code zero. Failed, stale and blocked test attempts still publish coverage when the map inputs are valid. The separate documentation policy is unchanged.
 
+## Product plan
+
+The console action `product` returns the plan, resolved criteria and a revision of the requirements manifest. `saveProduct` accepts that revision, the updated product and any new criteria. A stale revision, invalid link or repeated feature within one MVP fails before the file is replaced. The viewer rejects edits during validation and in the demo. The version 1 manifest has a combined limit of 256 KiB and 500 criteria.
+
+A completed validation stores the run time, criterion IDs, digests and states. Only matching nonempty digests can restore a result. Outcome observations and implementation status are team inputs. These local records cannot authorize a release.
+
 ## Trust
 
 The optional `skill-events.mjs config` command prints provider settings for a trusted plan and registry. Verification reports `attribution.status` and can include `skills` with name, target, version, agent and evidence source. Only approved inputs changed during an observed turn qualify for per-check attribution. See the [callback and recovery guide](../skill-attribution.md).

@@ -1,10 +1,73 @@
 # Everspec
 
-[![Did your agent meet the spec? Everspec connects the spec, the build and its tests.](docs/site/everspec.svg)](https://frank-grimes-jr.github.io/everspec/)
+[![Plan the MVP. Track the impact.](docs/site/everspec.svg)](https://frank-grimes-jr.github.io/everspec/)
 
-**Everspec is a local, open-source software factory for teams working with coding agents.** Start with a spec or an existing codebase. Follow a requirement to the files that implement it, see what an independent test found, and carry a verified fix into the next build.
+**Everspec is an open-source workspace for planning and verifying software with coding agents.** Start with the outcome you want for users. Choose what belongs in the first release, give an agent a specific feature to build, and follow the work down to its acceptance criteria, code and tests.
 
-**[Explore the walkthrough ↗](https://frank-grimes-jr.github.io/everspec/#example)** · [Quick start](#quick-start) · [Codex](docs/codex.md#install) · [Claude Code](docs/getting-started.md#install) · [Copilot CLI handoff](docs/ai-native/byoa.md) · [Documentation](docs/README.md)
+[View the walkthrough](https://frank-grimes-jr.github.io/everspec/#example) · [Quick start](#quick-start) · [Product map guide](docs/project-console.md) · [Documentation](docs/README.md)
+
+## Read a release at a glance
+
+In this example, a support team wants every request to have an owner and a clear next step. All three features have been built. Only one has met its goal.
+
+[![Support desk example. Request tracking is complete, queue assignment awaits measurement, and overdue alerts failed validation.](docs/ai-native/product-map.png)](docs/ai-native/product-map.png)
+
+| Feature | What the team knows | What to do next |
+| --- | --- | --- |
+| Request tracking | The check passed and 19 of 20 participants found their request in the example study. | Keep the observation with the feature. |
+| Queue assignment | The right team appears on a request. Time to assignment is still unknown. | Measure how many requests get an owner within ten minutes. |
+| Overdue alerts | The test found an overdue request without an escalation flag. | Open the failed criterion, inspect the linked code and prepare a fix. |
+
+The map shows **Build**, **Validation** and **Outcome** separately. A feature turns green when the team marks it built, its linked checks pass and the team records evidence that the outcome was met. The example uses synthetic data.
+
+## Quick start
+
+Use Node.js 18+ with npm. The local app needs no package installation, agent, account or API key.
+
+```sh
+git clone https://github.com/frank-grimes-jr/everspec.git
+cd everspec
+npm start
+```
+
+1. **Create a project.** Describe the product vision and name your first minimum viable product (MVP). You can also import Markdown or plain text. Bullets become acceptance criteria.
+2. **Add a feature.** Describe the audience, the change you want for them and the smallest useful version. Review the local draft and link existing criteria or write your own.
+3. **Choose a build scope.** Open the feature and select **Build** for that feature alone. From **Overview**, select **Build** to review an MVP or the original spec. Review the patch or prepare a handoff for [Codex](docs/codex.md#install), [Claude Code](docs/getting-started.md#install) or [GitHub Copilot CLI](docs/ai-native/byoa.md).
+4. **Check the result.** Run **Validate** against a local test app. Choose **View product map** to watch progress. Use **Update progress** to record implementation status and a measured outcome.
+
+[Walk through the support desk example](docs/project-console.md#follow-a-feature-from-plan-to-evidence) or [link GitHub](docs/project-console.md#inspect-a-commit) for read-only commits, diffs and links to affected features.
+
+**Projects** reopens work stored in `.everspec-projects/` in this checkout. Git ignores this folder. [Back it up](docs/project-files.md#launcher-projects) before removing the checkout. Build dialog edits last only in the current tab.
+
+### Try the demo
+
+Choose **Explore demo** for the guided example. Open **Coverage → DR-3 → Read evidence** in the viewer. To reproduce the failure, use Node.js 22.13+ and run this in a second terminal from the same checkout.
+
+```sh
+npm run verify
+```
+
+**Expect exit code 1.** The sample deliberately keeps the overwrite bug. The [verifier](docs/verification.md) runs the actual editor and recovery modules against in-memory storage. Open **Coverage → DR-3 → Run evidence** to inspect the result. Add `-- --watch` to rerun checks when approved inputs change.
+
+<details>
+<summary><strong>Viewer controls, Windows tips and more things to try</strong></summary>
+
+`npm start` opens the project launcher at `http://127.0.0.1:4378` or the next free port. Press Ctrl+C to stop it. On Windows, use `npm.cmd start` if PowerShell blocks npm scripts. Use `npm start -- --no-open` to print the URL without opening a browser.
+
+- Double-click a stage to open it. Select a step to see who makes the decision and what moves forward.
+- Use the [Legend](docs/using-the-map.md#legend) at the bottom to highlight a card or line type. In **Construction**, select **Decisions and feedback** to see where a failed check sends the work.
+- Open **More → Docs** for coverage, runbooks, playbooks, decisions and incidents. Try **Runbooks → Operations** to see why recovery still needs a rehearsal.
+- Open [**Coverage**](docs/requirements.md) and select **DR-3 → Read evidence**. Find out why two writers can lose a draft even when the reload check passes. Follow the linked cards or prepare a QA request for that requirement.
+- Choose [**Coverage → Follow-up**](docs/follow-up.md) after a failed run. Inspect the local escalation, record a decision and compare the failing baseline with two successful retests. Confirmed prevention steps can travel with a later build or QA request.
+- In [**Coverage → Skills**](docs/skill-updates.md), review proposed additions to registered skills. Recommend is the default. Each change requires a signed owner decision and a separate application step. Compare first-pass outcomes on future builds by skill version and agent.
+- [Connect your harness once](docs/skill-attribution.md) to record skill usage during builds. Codex, Claude Code and GitHub Copilot CLI can supply local events. The verifier matches observed skills to the files it tests and labels the evidence source.
+- Choose **Build**, review or load your written spec, then choose **Accept spec and build**. Follow the [build console](docs/using-the-map.md#build-from-a-specification), save the log and inspect the proposed patch.
+- Already have a specialist? Choose **Build → My agent · manual handoff** to [prepare a build or QA request](docs/using-the-map.md#use-your-own-agent) for Codex, Claude Code or GitHub Copilot CLI. Copy or save the preview and use it in your own session.
+- Switch from **Components** to **Infrastructure** at the top. Select a resource to see its source, dependencies and the resources that use it. Switch back to return to your previous selection.
+- Choose **Flows → Keep a draft after reload** to walk through a sample request. Use the arrow keys to step through it.
+- Press **/** to search or **F** to fit the view. **More → Export** saves a standalone HTML copy.
+
+</details>
 
 ## Turn a failed test into a team standard
 
@@ -26,54 +89,6 @@ The next coding agent may never see today’s code review. Everspec turns a veri
 | DR-4 · Recover when comparison times out | [Offer manual recovery](tools/verification/recovery.mjs) | **Passed** |
 
 ![Everspec shows the failing requirement, independent test, implementation file and reviewer feedback together.](docs/ai-native/verification.png)
-
-</details>
-
-## Quick start
-
-Use Node.js 18+ with npm. The local app needs no package installation, agent, account or API key.
-
-```sh
-git clone https://github.com/frank-grimes-jr/everspec.git
-cd everspec
-npm start
-```
-
-Name your product, describe the outcome you want and optionally name the first MVP. **Import spec** accepts Markdown or text. Bullets become acceptance criteria. **Create project** opens the **Product map**.
-
-Choose **Add feature**, describe the audience, outcome and smallest useful version, then review the proposed story and checks. Select a feature to follow its criteria into **Coverage** or inspect its **Architecture**. **Build** uses the selected feature, or lets you choose an MVP from the overview. The map tracks implementation, validation and measured outcomes separately.
-
-In the [project console](docs/project-console.md), **GitHub** links a repository for read-only commit history and diffs. **Validate** checks a running local app against your requirements. HTTP checks work immediately. Browser journeys use optional Playwright Core and Chrome or Edge. Each card shows a pass, a failure or a request for human review.
-
-Use **Projects** to reopen saved work. Each project has its own folder under `.everspec-projects/`, ignored by Git. Back it up before removing the checkout. Edits in the Build dialog are for the current tab.
-
-### Try the demo
-
-Choose **Explore demo** for the guided example. Open **Coverage → DR-3 → Read evidence** in the viewer. To reproduce the failure, use Node.js 22.13+ and run this in a second terminal from the same checkout.
-
-```sh
-npm run verify
-```
-
-**Expect exit code 1.** The sample deliberately keeps the overwrite bug. The [verifier](docs/verification.md) runs the actual editor and recovery modules against in-memory storage. Open **Coverage → DR-3 → Run evidence** to inspect the result. Add `-- --watch` to rerun checks when approved inputs change.
-
-<details>
-<summary><strong>Viewer controls, Windows tips and more things to try</strong></summary>
-
-`npm start` opens the project launcher at `http://127.0.0.1:4378` or the next free port. Press Ctrl+C to stop it. On Windows, use `npm.cmd start` if PowerShell blocks npm scripts. Use `npm start -- --no-open` to print the URL without opening a browser.
-
-- Double-click a stage to open it. Select a step to see who makes the decision and what moves forward.
-- Use the [Legend](docs/using-the-map.md#legend) at the bottom to highlight a card or line type. In **Construction**, select **Decisions and feedback** to see where a failed check sends the work.
-- Open **Docs** (the book icon) for coverage, runbooks, playbooks, decisions and incidents. Try **Runbooks → Operations** to see why recovery still needs a rehearsal.
-- Open [**Coverage**](docs/requirements.md) and select **DR-3 → Read evidence**. Find out why two writers can lose a draft even when the reload check passes. Follow the linked cards or prepare a QA request for that requirement.
-- Choose [**Coverage → Follow-up**](docs/follow-up.md) after a failed run. Inspect the local escalation, record a decision and compare the failing baseline with two successful retests. Confirmed prevention steps can travel with a later build or QA request.
-- In [**Coverage → Skills**](docs/skill-updates.md), review proposed additions to registered skills. Recommend is the default. Each change requires a signed owner decision and a separate application step. Compare first-pass outcomes on future builds by skill version and agent.
-- [Connect your harness once](docs/skill-attribution.md) to record skill usage during builds. Codex, Claude Code and GitHub Copilot CLI can supply local events. The verifier matches observed skills to the files it tests and labels the evidence source.
-- Choose **Build**, review or load your written spec, then choose **Accept spec and build**. Follow the [build console](docs/using-the-map.md#build-from-a-specification), save the log and inspect the proposed patch.
-- Already have a specialist? Choose **Build → My agent · manual handoff** to [prepare a build or QA request](docs/using-the-map.md#use-your-own-agent) for Codex, Claude Code or GitHub Copilot CLI. Copy or save the preview and use it in your own session.
-- Switch from **Components** to **Infrastructure** at the top. Select a resource to see its source, dependencies and the resources that use it. Switch back to return to your previous selection.
-- Choose **Flows → Keep a draft after reload** to walk through a sample request. Use the arrow keys to step through it.
-- Press **/** to search or **F** to fit the view. **Export** saves a standalone HTML copy.
 
 </details>
 

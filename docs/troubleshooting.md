@@ -1,5 +1,16 @@
 # Troubleshooting
 
+## Project launcher
+
+| Symptom | What to check |
+| --- | --- |
+| I see a technical map or a tour | Choose **Product** if available. Otherwise run `npm start` from the checkout and open your project through **Projects**. The tour belongs to **Explore demo**. |
+| My project is missing | Check the folder printed on the launcher page. Use the URL from the current terminal because a busy port moves the launcher to the next free one. [Check the project files](project-files.md#launcher-projects). |
+| A save says another window changed the project | Copy your unsaved edits, refresh the older tab, review the latest scope and reapply only the changes you still need. |
+| A feature passed validation but stays blue | Check implementation and outcome separately. A test cannot mark the outcome met. Use **Update progress** to record a measure and an observation. |
+| A check needs review | Confirm the local URL, browser prerequisites and exact expected text. A manual check remains amber. [See check types](project-console.md#validate-a-running-app). |
+| A diff shows no affected feature | Check the repository-relative path under **Edit feature → Review scope → Repository paths**. Linking GitHub alone does not assign features to files. |
+
 ### Optional Ask controls
 
 The local viewer hides Ask, Change and requests for new flows. To enable questions for a generated code map, select an engine explicitly when starting the server. An optional path override goes with the engine flag.

@@ -4,6 +4,12 @@ A passing reload check tells us little about what happens when two tabs save dif
 
 The ordinary builder shows project records. Use [independent verification](verification.md) to test a local build, automatically rerun checks on changes and save evidence from a real run. After verification, the list shows test outcomes and the detail view keeps the original project record visible.
 
+## Link a feature
+
+Open a feature on the [product map](project-console.md#plan-a-release). Use **Add story** or **Edit** beside a story to link existing criteria or enter a new criterion per line. Expand **Architecture for new criteria** to review targets. Selecting a saved criterion opens Coverage. Removing its link from one story keeps the criterion available elsewhere.
+
+The launcher keeps its optional `product` field alongside the requirements in the version 1 manifest. Preserve this field and referenced IDs when editing the file. The file size limit includes the plan. A local validation result on the product map remains separate from independent verification in Coverage.
+
 ## Try the walkthrough
 
 After a failed or blocked run, open [**Follow-up**](follow-up.md) to see the local escalation and compare the results of a decision. A successful test can still have open follow-up. Confirmed prevention steps are available for explicit inclusion in the next request.

@@ -5,11 +5,11 @@
       "id": "n:everspec",
       "label": "Local map and Build",
       "review": {
-        "digest": "57d9e20295d552839847d9bb416e1d43b532a83f93ccd5593a9ce0fea97265ec",
-        "assessment": "Reviewed the local product metadata boundary, live requirement indexing, component navigation and feature handoff behavior. Verified the recovery drill and checked plugin fingerprints."
+        "digest": "59155597e8105e292d0b07a8204829334e09750fae19008113527967d1e8863a",
+        "assessment": "Checked the product map, scope selection, revision handling and local result storage against the viewer and console implementation. Confirmed the documentation recovery rehearsal and package checksums."
       },
       "drill": {
-        "digest": "3ed213cb0d05360c0e64b307967978f03a4b30b9073b8f83b136f6c693d8d865",
+        "digest": "17f5f8a4b36b968cb1a378c0e16a6363018d2e56fceca9c07af5737300906fbd",
         "environment": "Disposable Windows fixture with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
@@ -36,11 +36,11 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "a4e8bea37728813c9fff1518a1406aaeb4af1fc195b4eced915420e69359a8f6",
-        "assessment": "Reviewed launcher and console storage, feature and MVP scoping, revision checks, GitHub path matching and validation status. Browser tests exercised scoped builds, independent outcomes, reload and responsive layouts. The recovery drill passed."
+        "digest": "98de70cff131bf26c899ecb239061e13fc090335d244e4cb7104d25290169b27",
+        "assessment": "Reviewed the README, project guides and site against a disposable support desk project. Verified the three local checks, the walkthrough screenshots and the responsive layout. Checked guide links, release tests and the recovery drill."
       },
       "drill": {
-        "digest": "6de4720a87fc625c6186979ddfbfc49c67f0978b11b3a8c2656bd093367a441a",
+        "digest": "82082db629dedbf1d49c21e33c7d095e096acee0066977329994e54dc638b175",
         "environment": "Disposable Windows project with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"

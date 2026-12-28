@@ -53,6 +53,8 @@ The focused suite covered changed source files, evidence invalidation, an unsafe
 
 ## Product map
 
+The support desk walkthrough uses a disposable launcher project and a local HTTP fixture. The response includes an example request ID and owner, with escalation set to false. The first two checks passed and the escalation check failed. The study observation is synthetic. The screenshots show the actual product map, feature view and validation results. The site walkthrough loaded all three images and their full-size links. Browser checks found no horizontal overflow at widths of 320, 390, 768, 1024 and 1400 pixels.
+
 On Windows with Node.js 24.17.0 the browser tests used a disposable project to check feature planning, separate MVP scopes, build and QA controls, requirement navigation, a failed local assertion followed by a passing rerun, outcome evidence and a simulated GitHub diff. The map restored the last matching check after reload and kept the second MVP independent. The suite checked layout down to 320 pixels. Product tests rejected stale saves and invalid links and preserved legacy criteria.
 
 The documentation rehearsal detected the damaged guide and passed after restoration. Six documentation checks passed. The host prevented the directory link test from running. Two parser timing tests exceeded their thresholds during the concurrent suite and passed separately.

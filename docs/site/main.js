@@ -1,8 +1,8 @@
 const steps = document.querySelectorAll('.steps details');
 const screens = [
-  ['verification', 'Requirement coverage', 'DR-3 failed and DR-1 and DR-4 passed'],
-  ['follow-up', 'Follow-up', 'The failed baseline compared with two successful retests'],
-  ['skill-updates', 'Skill updates', 'A proposed draft storage instruction awaiting owner approval']
+  ['product-map', 'Product map', 'Support desk map with three MVPs and separate build, validation and outcome indicators'],
+  ['feature-scope', 'Queue assignment', 'Queue assignment passed validation, with its ten-minute goal still unmeasured'],
+  ['project-checks', 'Local validation', 'Two HTTP checks passed and the overdue escalation check failed']
 ];
 
 steps.forEach((step, index) => {
