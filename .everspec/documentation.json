@@ -36,11 +36,11 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "5027398096e02502cee26af98220d72041531c141793ec09fe520423ad8d53b8",
-        "assessment": "Checked manual tracking, adapter reports and validation control behavior against the guides. Exercised the sealed journal recovery and support desk walkthrough, including pause acknowledgments, mobile layouts and full-size images."
+        "digest": "08ee5308eab2dae43dd57245094d0a1f92d10a1d8c4bf25941c1cba0a92a83dd",
+        "assessment": "Checked manual tracking, adapter reports and validation control behavior against the guides. Exercised the sealed journal recovery and support desk walkthrough, including pause acknowledgments, mobile layouts and full-size images. Checked launcher test cleanup after viewer disconnect."
       },
       "drill": {
-        "digest": "221c5fe3d4165a5785d0e50cc914d4dd800704a4480ceca27ae41b5e22f7256c",
+        "digest": "9d04e39171d0cf6579c286406f6df31f783e9073e903a30e9fa71e6b07967aec",
         "environment": "Disposable Windows project with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"

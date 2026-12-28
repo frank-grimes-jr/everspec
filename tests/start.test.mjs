@@ -63,7 +63,8 @@ test('startup keeps new work, reopened projects and the opt-in demo separate', {
   const child = spawn(process.execPath, ['tools/start.mjs', '--no-open', '--port', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
   t.after(async () => {
     if (child.exitCode === null && child.kill()) await once(child, 'exit');
-    fs.rmSync(root, { force: true, recursive: true, maxRetries: 5 });
+    // The viewers exit on IPC disconnect and may still hold their working directories on Windows.
+    await fs.promises.rm(root, { force:true, recursive:true, maxRetries:10, retryDelay:150 });
   });
   const base = await new Promise((resolve, reject) => {
     child.stdout.on('data', data => {
