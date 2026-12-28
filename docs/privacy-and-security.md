@@ -33,6 +33,12 @@ The local viewer has no telemetry, signup form or account lookup. The [project c
 
 The layout engine ([elkjs](https://github.com/kieler/elkjs) 0.9.3, EPL-2.0) and fonts (Inter and JetBrains Mono, SIL Open Font License) are bundled in `skills/everspec/assets/vendor/` with their licenses, and every build copies them into the map.
 
+## Observer and product drafts
+
+[Everspec Intelligence](intelligence.md) runs local rules in the launcher. It reads the current project, checks and assignment history. You can pause it or exclude activity and checks in **Observer settings**. Settings and decisions stay in the project folder. The decision file is mutable and separate from the sealed agent journal.
+
+Product drafts can contain feature names, intended outcomes, criterion text and the name of a suggested capability. Treat these as untrusted data. Inspect them before downloading a patch or sharing a handoff. A copied request uses the receiving harness's permissions. Confirm the destination, diff, tests and proposed push in that harness. The Observer has no GitHub write permission or tool for starting an agent.
+
 ## Sharing an agent request
 
 [Agent Command Center](project-console.md#agent-command-center) records manual summaries, adapter reports and local validation results in the project folder. It hashes supplied session references and excludes the journal from shared maps. The launcher checks new journal entries and validation inputs for common credentials. These checks can miss sensitive content. Review text before submission, especially before enabling immutable mode.

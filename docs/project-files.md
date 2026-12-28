@@ -10,6 +10,7 @@ The launcher displays the storage location at the bottom of **Projects**. By def
 | `.everspec/requirements.json` | Acceptance criteria and the optional product plan, including releases, stories, feature links, progress and observations |
 | `.everspec/console.json` | Optional repository name, test plan and latest completed local validation summary |
 | `.everspec/agent-events/` and `.everspec/agent-head.json` | Agent activity records and their latest count and digest. Back them up together and preserve read-only attributes. |
+| `.everspec/intelligence.json` | Local Observer settings, review decisions and impact counts. Keep private. Clearing these records leaves agent evidence intact. |
 | `everspec/` | Blueprint inputs, generated map and viewer files |
 
 Stop local adapters, close the viewer and stop the launcher before copying the entire project folder to a private backup location. Restore the folder under the storage location, preserve its name and restart the launcher. Git ignores the default storage directory. A shared HTML export omits the product console and cannot restore this workspace. Save edited Build drafts separately before closing a tab.

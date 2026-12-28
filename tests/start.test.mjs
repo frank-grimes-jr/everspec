@@ -145,7 +145,12 @@ test('startup keeps new work, reopened projects and the opt-in demo separate', {
   assert.equal(exported.status,200);
   const shared = await exported.text();
   assert.ok(!shared.includes(first.activities[0].id));
-  assert.doesNotMatch(shared,/af-workspace|agent-head\.json|Agent Command Center/);
+  assert.doesNotMatch(shared,/af-workspace|agent-head\.json|Agent Command Center|oi-root|intelligence\.json/);
+  assert.equal((await consolePost(url,'wrong',{action:'observe'})).status,403);
+  const observed = await (await local({action:'observe'})).json();
+  assert.equal(observed.stats.runs,1);
+  assert.equal(observed.stats.assignments,0);
+  assert.equal(fs.existsSync(path.join(dir,'.everspec/intelligence.json')),false);
   assert.equal((await consolePost(url,'wrong',{action:'fleet'})).status,403);
   const unauthorized = {action:'seal',head:first.head};
   assert.equal((await consolePost(url,token,unauthorized)).status,403);
@@ -198,10 +203,10 @@ test('startup keeps new work, reopened projects and the opt-in demo separate', {
   assert.notEqual(other.id, id);
   assert.equal((await list()).length, 2);
   assert.equal(fs.readFileSync(path.join(dir, 'spec.md'), 'utf8'), spec);
-  if (process.env.EVERSPEC_TEST_BROWSER) await checkConsole(demo.url, url, base);
+  if (process.env.EVERSPEC_TEST_BROWSER) await checkConsole(demo.url, url, base, root);
 });
 
-async function checkConsole(demo, project, base) {
+async function checkConsole(demo, project, base, root) {
   const browser = await launchBrowser();
   try {
     const context = await browser.newContext({ viewport:{ width:1366, height:800 } });
@@ -236,6 +241,42 @@ async function checkConsole(demo, project, base) {
       if (width === 390) await shot('agents-phone');
     }
     await page.setViewportSize({ width:1366,height:800 });
+    await page.click('#pm-intelligence');
+    await page.locator('#oi-detail').waitFor();
+    await shot('intelligence');
+    for (const width of [1250,1024,768,390,320]) {
+      await page.setViewportSize({width,height:840});
+      for (const target of ['#product-map','header'])
+        assert.ok(await page.locator(target).evaluate(el => el.scrollWidth <= el.clientWidth),target+' overflow at '+width);
+      if (width === 390) await shot('intelligence-phone');
+    }
+    await page.setViewportSize({width:1366,height:800});
+    await page.selectOption('#oi-kind','skill');
+    await page.click('[data-oi=draft]');
+    assert.match(await page.inputValue('.oi-preview'),/Acceptance targets/);
+    await shot('intelligence-draft');
+    assert.equal(await page.locator('[data-get=patch]').count(),0);
+    await page.check('#pm-editor [type=checkbox]');
+    await page.click('#pm-editor .pm-primary');
+    await page.locator('[data-get=patch]').waitFor();
+    assert.equal(await page.locator('[data-get=pr]').count(),0);
+    const download = page.waitForEvent('download');
+    await page.click('[data-get=patch]');
+    assert.equal((await download).suggestedFilename(),'proposal.patch');
+    await page.click('#pm-editor .pm-primary');
+    await page.click('[data-oi=adopt]');
+    await page.check('#pm-editor [type=checkbox]');
+    await page.click('#pm-editor .pm-primary');
+    await page.locator('#oi-detail h3').filter({hasText:'Impact since'}).waitFor();
+    await page.click('[data-tab=review]');
+    await page.selectOption('#oi-kind','agent');
+    await page.click('[data-oi=dismiss]');
+    await page.click('[data-tab=saved]');
+    await page.click('[data-oi=restore]');
+    await page.click('[data-oi=settings]');
+    await page.uncheck('#pm-editor [name=enabled]');
+    await page.click('#pm-editor .pm-primary');
+    await page.getByText('Observation paused',{exact:true}).waitFor();
     await page.goto(project);
     await page.locator('#btn-validate').click();
     await page.locator('#ec-edit').click();
@@ -280,12 +321,12 @@ async function checkConsole(demo, project, base) {
     await shot('phone');
     assert.equal(await page.locator('#es-console').evaluate(d => d.scrollWidth <= d.clientWidth), true);
     await page.setViewportSize({ width:1366, height:800 });
-    await checkProduct(page, base, shot);
+    await checkProduct(page, base, shot, root);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 }
 
-async function checkProduct(page, base, shot) {
+async function checkProduct(page, base, shot, root) {
   const click = selector => page.locator(selector).first().click();
   const field = key => page.locator('#pm-editor [name=' + key + ']');
   const save = async () => {
@@ -369,6 +410,28 @@ async function checkProduct(page, base, shot) {
   await page.locator('#ec-cards [data-state=failed]').waitFor();
   await click('#ec-watch');
   await page.locator('.pm-card.red').waitFor();
+  // Supply a local link fixture without contacting GitHub or requiring a credential.
+  const projects = path.join(root,'.everspec-projects');
+  const nightcap = fs.readdirSync(projects).find(id => id.startsWith('nightcap-'));
+  const configFile = path.join(projects,nightcap,'.everspec','console.json');
+  const previous = fs.readFileSync(configFile,'utf8');
+  fs.writeFileSync(configFile,JSON.stringify({...JSON.parse(previous),repo:'org/nightcap'}));
+  await click('#pm-intelligence');
+  await page.locator('#oi-detail').getByText(/org\/nightcap/).waitFor();
+  await page.selectOption('#oi-kind','agent');
+  await click('[data-oi=draft]');
+  assert.match(await page.inputValue('.oi-preview'),/Inventory and rewards reviewer/);
+  await page.check('#pm-editor [type=checkbox]');
+  await click('#pm-editor .pm-primary');
+  await click('[data-get=pr]');
+  const handoff = await page.inputValue('[aria-label="PR handoff"]');
+  assert.match(handoff,/org\/nightcap only/);
+  assert.match(handoff,/docs\/agents\/treasure-hunting-reviewer-/);
+  assert.doesNotMatch(handoff,/Private|Reviewing <b>|src\/merchant/);
+  await shot('intelligence-pr');
+  await click('#pm-editor [data-act=cancel]');
+  fs.writeFileSync(configFile,previous);
+  await click('#pm-overview');
   await click('#btn-validate');
   await click('#ec-edit');
   await page.fill('#ec-fields input[name=expect]','Create project');

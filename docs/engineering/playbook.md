@@ -16,3 +16,7 @@ Exercise the map from a component and a resource on desktop and mobile. Check a 
 ## Handoff
 
 Review the whole source diff before changing an assessment. Capture significant choices under docs/decisions. Keep accepted decisions available and link their replacements. Explain any changes to coverage in the pull request.
+
+## Everspec Intelligence
+
+Add a criterion, follow a starter suggestion and record a failed check. Verify its evidence links before approval. Apply the patch in a disposable product checkout. Review a linked repository handoff without sending it. Mark the change adopted after a trial and check that only newly started, finished assignments contribute to the comparison. See the [product walkthrough](../intelligence.md).

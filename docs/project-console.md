@@ -150,6 +150,12 @@ Poll during execution and while paused. A pending `pause`, `resume` or `cancel` 
 
 Report `running` to confirm resume or `cancelled` to confirm cancellation. Other reports can use `review`, `failed` or `completed`. Completed, failed and cancelled runs are final. A stale report exits with an error. Read status again and reconcile the request before retrying.
 
+## Everspec Intelligence
+
+Open **Intelligence** in the project header or follow a recommendation on a feature or release. Review the supporting checks and assignments before choosing a checklist, an independent reviewer or an existing capability. **Observer settings** controls the sources, release scope, retention and pause switch.
+
+[Review a draft and use it in your product](intelligence.md) with a single file, Git patch or draft PR request. The linked repository stays read-only in Everspec.
+
 ## Inspect a commit
 
 Choose **GitHub**. Paste a GitHub.com repository URL or enter `owner/repository`, then select **Link repository**. Select a commit to review each file's additions and deletions. **Refresh** retrieves the latest 20 commits on the default branch. **Disconnect** removes the saved link. The demo keeps its link only in memory.

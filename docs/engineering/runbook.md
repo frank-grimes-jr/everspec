@@ -38,3 +38,7 @@ If the build regressed, use a separate checkout of the last reviewed revision wi
 Run node --test tests/documentation.test.mjs in a disposable environment. The recovery test corrupts a synthetic runbook, requires the check to fail, restores the byte-for-byte snapshot and checks for a passing report without changing policy or source. Stop if the failed control passes or restoration fails.
 
 Record the outcome in verification.md. Recheck the policy, run npm run build, then open Docs and inspect the affected guide. The training project should still show its deliberately unverified recovery scenario.
+
+## Everspec Intelligence
+
+If observation fails, verify the project opens and **Agents** can read its journal. Preserve the original project before repairs. Check that `.everspec/intelligence.json` is a regular file and that no other viewer is saving decisions. Remove a stale `intelligence.json.lock` only after stopping all project writers. Restore a damaged decision file from a trusted backup. If no backup exists, move the damaged file aside with owner approval and review all settings and approvals again. This resets local decisions and enables default observation. Never replace the agent journal to reset recommendations.

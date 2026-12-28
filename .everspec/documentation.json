@@ -5,11 +5,11 @@
       "id": "n:everspec",
       "label": "Local map and Build",
       "review": {
-        "digest": "a1c6c151936ad512224dc0d7d25457bcd27cc96ff6859da4c166b63d2da59a25",
-        "assessment": "Reviewed launcher navigation, feature and release scope, event history storage and export boundaries. Confirmed the documentation recovery rehearsal and package checksums."
+        "digest": "42815d2fea368efb8622d2a52df0a9b56ade3340d564e74b21fa06f375844342",
+        "assessment": "Reviewed the Observer boundary, project history, launcher and product adoption walkthrough. Verified the documentation recovery drill."
       },
       "drill": {
-        "digest": "1c4ca178519148bc05d3639271d5d5f7a3fc26ec9d41d6cbac80bdb9f47f8abe",
+        "digest": "a9e0eff4afaedd01d22c6bc63102cdfc120f7ef645d839343af5acb6a5e4be87",
         "environment": "Disposable Windows fixture with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
@@ -36,11 +36,11 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "08ee5308eab2dae43dd57245094d0a1f92d10a1d8c4bf25941c1cba0a92a83dd",
-        "assessment": "Checked manual tracking, adapter reports and validation control behavior against the guides. Exercised the sealed journal recovery and support desk walkthrough, including pause acknowledgments, mobile layouts and full-size images. Checked launcher test cleanup after viewer disconnect."
+        "digest": "c931ba35aad1f40f6851374d7d444bb576bdf6691008d8d88bbbe760dbe17604",
+        "assessment": "Checked skill and reviewer suggestions, scope and evidence limits against the worked example. Verified draft approvals and product patch application in disposable repositories."
       },
       "drill": {
-        "digest": "9d04e39171d0cf6579c286406f6df31f783e9073e903a30e9fa71e6b07967aec",
+        "digest": "bcf77e62c53f5078ac30a6ae32309a76fbf209317d5f2ef357052a7309d587a5",
         "environment": "Disposable Windows project with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"

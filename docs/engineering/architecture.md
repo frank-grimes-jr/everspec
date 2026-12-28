@@ -54,3 +54,7 @@ The [skill update workflow](../skill-updates.md) separates observation, recommen
 The build and local server share `assets/improvements.mjs`. It reconstructs [failure follow-up](../follow-up.md) from verification receipts, build outcomes and decision files. The projection never grants a test pass. Cases use requirement ID and check name, with separate groups for setup and proposal modes. The token-protected API checks the latest version before accepting a decision. The server chooses the file path and timestamp. A confirmed improvement requires a changed input, comparable evidence and two complete passing suites on the same build. A later failure reopens the case. The viewer can add a confirmed prevention step to a reviewed request.
 
 There is no installed hook or persistent worker. Review digests cover declared inputs, independent of generated maps. See ADR-001 for the release boundary and EDR-001 for the review and rehearsal fingerprints.
+
+## Everspec Intelligence
+
+The launcher projects a verified agent journal, current product snapshot, linked skill registry and latest validation into release and feature recommendations. The Observer runs local rules on demand. The browser polls while visible. No daemon, provider integration or repository write access is required. The [product handoff](../intelligence.md) is a separate export after human review.

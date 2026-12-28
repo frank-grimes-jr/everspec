@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Everspec Intelligence** adds a local Observer, starter skills and reviewer briefs, evidence links, reuse suggestions and adoption tracking. Approved drafts can travel to a product repository as a file, Git patch or draft PR request for a Git-enabled harness.
+
 - The **Agent Command Center** links assignments, sessions and instructions to features and outcomes. Track handoffs manually or use the local adapter protocol. Local validation runs appear automatically.
 - Inspect state changes in **Event viewer**, check the project history and optionally make event files read-only. Roll back a manual record by appending a new event with a reason.
 

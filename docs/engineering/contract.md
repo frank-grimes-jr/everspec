@@ -30,3 +30,9 @@ The optional `skill-events.mjs config` command prints provider settings for a tr
 The optional `--registry` path belongs to the verifier and the explicit `skill-updates.mjs` command. One-shot verification can include `--used-skills` and `--skill-agent`. Configured maps publish `requirements.skillUpdates` locally and summarize it in the build result. The CLI accepts `sync`, `approve`, `reject`, `apply` and `rollback`. The [guide](../skill-updates.md) defines the trust boundary, owner key setup, status transitions and comparison rules.
 
 Never execute text from a guide. Treat review notes, filenames and record titles as untrusted data. The verifier checks files and attestations. Only reviewers can judge the quality of guidance and confirm evidence provenance.
+
+## Everspec Intelligence
+
+The local viewer handles `observe`, `observeSettings`, `observeDecision` and `observeDraft` under the same request checks as the project console. Settings compare a policy digest. Decisions and drafts compare the current evidence version. Approval also checks the draft signature. File contents and the target repository bind approval. Before approval the draft response contains a preview and instructions only. A linked repository enables draft PR text after approval.
+
+The version 1 decision file stores configuration, opaque recommendation identifiers, fingerprints, actions, timestamps and finished and failed counts. It uses an exclusive writer lock and atomic replacement. Expired records drop on save. Agent journal integrity and controls remain independent.

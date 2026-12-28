@@ -13,9 +13,10 @@ const fleetTime = at => new Date(at).toLocaleString(undefined,{ month:'short', d
 const assignmentAt = (item,seq) => Object.assign({},...item.events.filter(e => e.seq <= seq).map(e => e.assignment));
 let fleetData, fleetScope, fleetState, fleetHarness, fleetQuery, fleetId, fleetEvent, fleetMode, fleetPage, fleetVersion = 0;
 
-function openFleet(scope='',id='') {
+function openFleet(scope='',id='',query='') {
   fleetScope = scope;
-  fleetState = fleetHarness = fleetQuery = '';
+  fleetState = fleetHarness = '';
+  fleetQuery = query;
   fleetId = id;
   fleetMode = 'activities';
   fleetPage = fleetEvent = 0;
@@ -27,12 +28,14 @@ function mountFleet() {
   productView.innerHTML = `<div class="pm-wrap" id="af-workspace">
     <div class="pm-row pm-tools"><div><h1>Agent Command Center</h1><p id="af-caption">Opening project history…</p></div>
     <div class="pm-row"><button id="af-audit" disabled>History</button><button id="af-add" class="pm-primary" disabled>+ Track activity</button></div></div>
+    <div id="oi-observer" class="oi-context"></div>
     <div id="af-error" role="alert"></div><div id="af-body" hidden>
     <div id="af-stats"></div>
     <div class="pm-row af-tools"><div class="pm-row af-tabs"><button data-mode="activities">Activities</button><button data-mode="events">Event viewer</button></div>
     <div class="pm-row af-controls"><input type="search" id="af-search" aria-label="Search agent history" placeholder="Search agent, session, activity…">
     <select id="af-harness" aria-label="Filter by harness"></select><select id="af-scope" aria-label="Filter by feature"></select></div></div>
     <div class="af-layout"><article id="af-list"></article><article id="af-inspector"></article></div></div></div>`;
+  paintSignals();
   find('af-search').oninput = e => { fleetQuery = e.target.value; fleetPage = 0; drawFleet(); };
   find('af-harness').onchange = e => { fleetHarness = e.target.value; fleetPage = 0; drawFleet(); };
   find('af-scope').onchange = e => { fleetScope = e.target.value; fleetPage = 0; drawFleet(); };
@@ -167,6 +170,7 @@ async function changeFleet(action, data, onSuccess) {
   const result = await api(action,data);
   fleetVersion++;
   fleetData = result;
+  refreshIntelligence(true);
   if (editor.open) editor.close();
   if (onSuccess) return onSuccess(result);
   openFleet('',result.activities[0]?.id);

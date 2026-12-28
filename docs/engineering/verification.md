@@ -74,3 +74,7 @@ The launcher created an Enhancement and added a second release as MVP. After cha
 The documentation rehearsal detected the damaged guide and passed after restoration. Six documentation checks passed. The host prevented the directory link test from running. Two parser timing tests exceeded their thresholds during the concurrent suite and passed separately.
 
 These checks exercise the local tool. They provide no production deployment evidence or application recovery guarantee. CI reruns the disposable rehearsal on each change.
+
+## Everspec Intelligence
+
+On Windows with Node.js 24.17.0, the disposable launcher walkthrough exercised a failing local check, a linked product target, a draft PR preview, approval, patch download, adoption, dismissal, restoration and pausing. The focused Observer suite applied both a skill patch and a reviewer brief to a temporary Git repository and compared each file to its preview. It rejected stale approvals, changed repositories and corrupt inputs. No branch was pushed or live PR opened.

@@ -9,7 +9,7 @@ editor.addEventListener('keydown', e => e.stopPropagation());
 document.body.append(productView,editor);
 const switcher = el('div',undefined,'map-switch');
 switcher.id = 'pm-nav';
-const agentsPage = Symbol('agents');
+const agentsPage = Symbol('agents'), intelligencePage = Symbol('intelligence');
 switcher.innerHTML = `<button class="btn" id="pm-overview">Overview</button><button class="btn" id="pm-releases">Releases</button><button class="btn" id="pm-features">Features</button><button class="btn" id="pm-architecture">Architecture</button>`;
 document.querySelector('header .hc').prepend(switcher);
 const back = el('button','‹ Product','btn');
@@ -88,6 +88,7 @@ function overview() {
   return `<div class="pm-row pm-tools"><div><h1>Product map</h1><p>${count ? count + (count === 1 ? ' feature' : ' features') + ' across ' + releases.length + (releases.length === 1 ? ' release' : ' releases') : 'Start with one feature your users can try.'}
       ${remaining ? editAction('suggest',remaining + (remaining === 1 ? ' unassigned criterion' : ' unassigned criteria'),'','pm-link') : ''}</p></div>
     <div class="pm-row">${editAction('release','+ Add release')}${editAction('add','+ Add feature','','pm-primary')}</div></div>
+    <div class="oi-context" data-insight="" hidden></div>
     <div class="pm-tree">
     <div class="pm-root">
       <div class="pm-row">${eyebrow(server.demo ? 'Demo product' : 'Product')}${editAction('vision','Edit vision','','pm-link')}</div>
@@ -117,6 +118,7 @@ function listReleases() {
         <div class="pm-row">${eyebrow('Release ' + (i+1) + ' · ' + r.type)}${editAction('release','Edit',r.id,'pm-link')}</div>
         <h2>${button('focus',r.name + ' ›',r.id,'pm-focus')}</h2>
         ${r.goal ? `<p>${esc(r.goal)}</p>` : ''}
+        <div class="oi-context" data-release-insight="${esc(r.id)}" hidden></div>
         <div class="pm-release-summary">${items.length ? rollup(items) : '<small>No features yet</small>'}</div>
         <div class="pm-row">${button('focus','View features',r.id,'pm-link')}${editAction('add','+ Add feature',r.id)}</div>
       </article>`;
@@ -139,6 +141,7 @@ function detail(s) {
     <div class="pm-row">${editAction('edit','Edit feature',s.id)}${editAction('status','Update progress',s.id,'pm-primary')}</div></div>
     <div class="pm-detail"><article>
     ${eyebrow('Feature · ' + s.priority + ' priority')}<h1>${esc(f.name)}</h1><p>${esc(f.outcome)}</p>
+    <div class="oi-context" data-insight="${esc(s.id)}" hidden></div>
     ${tracks(s)}<h3>For ${esc(f.audience)}</h3><p>${esc(s.scope)}</p>
     ${s.deferred ? `<h3>Later</h3><p>${esc(s.deferred)}</p>` : ''}
     ${s.dependencies.length ? `<h3>Dependencies</h3><p>${esc(dependencyNames(s))}</p>` : ''}
@@ -160,13 +163,16 @@ function detail(s) {
 function renderProduct() {
   if (productView.hidden) return;
   const s = product?.slices.find(t => t.id === selected);
-  find('pm-overview').setAttribute('aria-pressed',selected !== 'list' && selected !== 'releases' && selected !== agentsPage);
+  find('pm-overview').setAttribute('aria-pressed',selected !== 'list' && selected !== 'releases' && selected !== agentsPage && selected !== intelligencePage);
   find('pm-releases').setAttribute('aria-pressed',selected === 'releases');
   find('pm-features').setAttribute('aria-pressed',selected === 'list');
   find('pm-agents')?.setAttribute('aria-pressed',selected === agentsPage);
+  find('pm-intelligence')?.setAttribute('aria-pressed',selected === intelligencePage);
+  if (selected === intelligencePage) return mountIntelligence();
   if (selected === agentsPage) return mountFleet();
   productView.innerHTML = `<div class="pm-wrap">${loadError ? `<p role="alert">${esc(loadError)}</p>` :
     !product ? '<p>Opening product map…</p>' : s ? detail(s) : selected === 'list' ? listFeatures() : selected === 'releases' ? listReleases() : overview()}</div>`;
+  if (find('pm-intelligence')) paintSignals();
   if (find('pm-filter')) find('pm-filter').onchange = e => { filter = e.target.value; renderProduct(); };
 }
 function refreshProgress() {
@@ -263,6 +269,7 @@ async function persist(draft,id=selected,additions=[]) {
   if (active) throw Error('Wait for validation to finish before saving.');
   const data = await api('saveProduct',{ revision, product:draft, additions });
   syncProduct(data);
+  refreshIntelligence(true);
   editor.close();
   showProduct(id);
 }
@@ -494,6 +501,7 @@ productView.onclick = event => {
     case 'handoff': return handoff(s,'build');
     case 'qa': return handoff(s,'qa');
     case 'agents': return openFleet(id);
+    case 'intelligence': return openIntelligence(id);
     case 'validate': return open(false);
     case 'github': return open(true);
     case 'target': return architecture(id);

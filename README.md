@@ -36,6 +36,14 @@ The overdue alert failed its check. Who’s investigating, what were they asked 
 
 Local validation runs appear automatically. For external agents, record updates manually or [connect a local adapter](docs/project-console.md#connect-a-harness). Tracking a handoff saves the assignment locally. You still send the request to the agent. [Explore the example](https://frank-grimes-jr.github.io/everspec/#agents) or [review the history controls](docs/project-console.md#protect-and-restore-history).
 
+## Everspec Intelligence
+
+Open **Intelligence** to see what you could reuse or improve. The [local Observer](docs/observer.md) suggests skills and independent reviewers from feature criteria, validation results and work across sessions. Inspect the evidence, try a proposed check and decide whether to adopt it.
+
+Take one reviewed file into **your product repository**. Download a Git patch or copy a draft PR request for a Git-enabled harness. Everspec keeps read-only GitHub access.
+
+[Try the Observer and bring a recommendation into your product](docs/intelligence.md)
+
 ## Quick start
 
 Use Node.js 18+ with npm. The local app needs no package installation, agent, account or API key.
@@ -51,6 +59,7 @@ npm start
 3. **Choose a build scope.** Open the feature and select **Build** for that feature alone. From **Overview**, select **Build** to review a release or the original spec. Review the patch or prepare a handoff for [Codex](docs/codex.md#install), [Claude Code](docs/getting-started.md#install) or [GitHub Copilot CLI](docs/ai-native/byoa.md).
 4. **Track the assignment.** Select **Track in Agents** from a feature handoff or open **Agents** to see the [Agent Command Center](docs/project-console.md#agent-command-center). Review activity by harness, session and feature. Local adapters can report progress and acknowledge control requests.
 5. **Check the result.** Run **Validate** against a local test app. Choose **View product map** to watch progress. Use **Update progress** to record implementation status and a measured outcome.
+6. **Review recommendations.** Open **Intelligence** for evidence from current work or **Starter ideas** for a new feature.
 
 [Walk through the support desk example](docs/project-console.md#follow-a-feature-from-plan-to-evidence) or [link GitHub](docs/project-console.md#inspect-a-commit) for read-only commits, diffs and links to affected features.
 

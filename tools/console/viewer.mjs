@@ -5,6 +5,7 @@ import { attachConsole } from '../../skills/everspec/assets/serve.mjs';
 import { InputError, github, repository } from './github.mjs';
 import { planFor, validate } from './validate.mjs';
 import { readProduct, saveProduct, demoProduct } from './product.mjs';
+import { observer } from './observer.mjs';
 import { fleet } from './fleet.mjs';
 
 const demo = process.argv.includes('--demo');
@@ -13,6 +14,7 @@ const file = path.join(folder, 'console.json');
 const read = name => fs.readFileSync(new URL(name, import.meta.url), 'utf8');
 let busy = false, sample = {};
 const journal = fleet(demo ? null : folder);
+const intelligence = observer(demo ? null : folder,journal);
 let runner;
 
 if (demo) {
@@ -109,6 +111,13 @@ async function handle(req, res, graph) {
     let body;
     try { body = JSON.parse(raw); } catch { return send(400, {}); }
     const root = path.dirname(folder);
+    if (['observe','observeSettings','observeDecision','observeDraft'].includes(body?.action)) {
+      return send(200,intelligence(body,() => {
+        const { repo,lastRun } = settings();
+        return { snapshot:demo ? demoProduct(graph) : readProduct(root,graph),repo,lastRun,
+          registry:graph.requirements?.skillUpdates };
+      }));
+    }
     if (body?.action === 'fleet') {
       const view = fleetView(body.runner === runner?.id ? journal(body) : journal());
       return send(200, body.head === view.head && body.runner === view.runner ? { unchanged:true } : view);
@@ -179,7 +188,7 @@ async function handle(req, res, graph) {
             res.write(JSON.stringify(event) + '\n');
           };
           await validate(plan || app.plan, requirements, emit, control.signal, undefined, runner.beforeCheck);
-          if (!demo && !control.signal.aborted) {
+          if (!control.signal.aborted) {
             const items = requirements.map(({ id, digest }) => ({ id, digest, state:results.get(id) }));
             save({ lastRun:{ at:Date.now(), items } });
           }
@@ -203,5 +212,5 @@ async function handle(req, res, graph) {
   }
 }
 
-attachConsole({ script: '(() => { const css = ' + JSON.stringify(read('console.css') + '\n' + read('product.css') + '\n' + read('fleet.css')) +
-  ';\n' + read('console.js') + '\n' + read('product.js') + '\n' + read('fleet.js') + '\n})();', handle });
+attachConsole({ script: '(() => { const css = ' + JSON.stringify(read('console.css') + '\n' + read('product.css') + '\n' + read('fleet.css') + '\n' + read('intelligence.css')) +
+  ';\n' + read('console.js') + '\n' + read('product.js') + '\n' + read('fleet.js') + '\n' + read('intelligence.js') + '\n})();', handle });
