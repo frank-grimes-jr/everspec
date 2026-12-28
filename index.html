@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Everspec — Verify what your coding agent built</title>
-  <meta name="description" content="Map requirements to code, run independent tests and turn verified fixes into reviewed agent instructions. Try the open-source Everspec workflow locally.">
+  <title>Everspec — Command center for AI-native product development</title>
+  <meta name="description" content="Plan product releases, guide coding agents and trace features through code, tests and measured user outcomes in one open-source workspace.">
   <meta name="theme-color" content="#f8f9fc">
   <link rel="icon" href="site/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site/style.css">
@@ -29,9 +29,9 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="headline">
       <div>
-        <p class="eyebrow">Open-source software factory</p>
-        <h1 id="headline">Did your agent<br><em>meet the spec?</em></h1>
-        <p class="intro">Everspec maps requirements to code, checks the build with independent tests, and turns verified fixes into guidance for your next agent.</p>
+        <p class="eyebrow">AI-native product development</p>
+        <h1 id="headline">Your product<br><em>command center.</em></h1>
+        <p class="intro">Define what should change for users. Plan releases, give coding agents a clear scope and trace each feature from code and tests to real-world results.</p>
         <div class="actions">
           <a class="button primary" href="#start">Get started <span aria-hidden="true">↓</span></a>
           <a class="button" href="#example"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 16 10 5 17Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>See the example</a>
@@ -50,42 +50,47 @@
     </div>
     <section class="wrap block" id="example" aria-labelledby="case">
       <p class="eyebrow">Product walkthrough</p>
-      <h2 id="case">Turn a failed test into <em>a team standard.</em></h2>
-      <p class="summary">The next coding agent may never see today’s code review. Everspec turns a verified fix into a proposed change to your team’s shared instructions, with the evidence attached.</p>
+      <h2 id="case">Three features built. <em>One goal met.</em></h2>
+      <p class="summary">A support team wants every request to have an owner and a clear next step. Explore this example with synthetic data to see where the team should focus next.</p>
       <div class="walk">
         <div class="steps">
           <details open>
-            <summary><span>01</span>Trace the failure</summary>
-            <p>In the sample project, one writer can silently overwrite another’s work. Everspec connects the requirement to the implementation, the reviewer’s objection and the independent test that reproduced the data loss.</p>
-            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/tools/verification/conflicts.mjs">Read the failing test ↗</a>
+            <summary><span>01</span>Read the product map</summary>
+            <p>Request tracking is green. The check passed, and 19 of 20 participants found their request without help. The other two releases still need attention.</p>
+            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#read-progress">How progress works ↗</a>
           </details>
           <details>
-            <summary><span>02</span>Confirm the fix</summary>
-            <p>The team chose to preserve both versions. In a separate demonstration, the same test suite passed twice on the corrected build. Everspec links both results to the original failure and the decision behind the fix.</p>
-            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/follow-up.md">Inspect the retest rules ↗</a>
+            <summary><span>02</span>Compare releases</summary>
+            <p>The team tested request intake with an MVP. An enhancement adds team routing. A maintenance release restores overdue alerts. Each has its own goal and progress.</p>
+            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#plan-a-release">Explore release types ↗</a>
           </details>
           <details>
-            <summary><span>03</span>Review the new rule</summary>
-            <p>The proposed rule tells future agents to test concurrent writes before changing storage. The skill owner reviews the exact edit and signs it. Once the team applies the change, they can compare first-pass results by agent.</p>
-            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/skill-updates.md">Review the approval process ↗</a>
+            <summary><span>03</span>Open a feature</summary>
+            <p>Queue assignment is blue. The request shows the right team, but we still need to measure how often an owner takes responsibility within ten minutes.</p>
+            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#follow-a-feature-from-plan-to-evidence">Follow the feature ↗</a>
+          </details>
+          <details>
+            <summary><span>04</span>Inspect a failed check</summary>
+            <p>The overdue alert check failed. The server returned a successful response, but the escalation flag was still false. Open the linked criterion to prepare a focused fix.</p>
+            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#validate-a-running-app">Set up validation ↗</a>
           </details>
         </div>
         <figure>
-          <a href="ai-native/verification.png" aria-label="Open full-size product screenshot">
-            <img width="1440" height="1000" src="ai-native/verification.png" loading="lazy" alt="Requirement coverage showing DR-3 failed and DR-1 and DR-4 passed">
+          <a href="ai-native/product-map.png" aria-label="Open full-size product screenshot">
+            <img width="1440" height="1000" src="ai-native/product-map.png" loading="lazy" alt="Support desk map with three releases and separate build, validation and outcome indicators">
           </a>
-          <figcaption><span aria-live="polite">01 / Requirement coverage</span><a href="ai-native/verification.png">Full size ↗</a></figcaption>
+          <figcaption><span aria-live="polite">01 / Product map</span><a href="ai-native/product-map.png">Full size ↗</a></figcaption>
         </figure>
       </div>
     </section>
     <section id="workflow" aria-labelledby="how">
       <div class="wrap block">
         <p class="eyebrow">How it works</p>
-        <h2 id="how">What comes with the code?</h2>
+        <h2 id="how">From a product goal to a measured outcome</h2>
         <div class="features">
-          <article><span class="label">01 / Map</span><h3>A traceable spec</h3><p>Start with a blueprint or map an existing codebase. Follow a requirement to the components, infrastructure, files and reviewers involved.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/requirements.md">Explore coverage ↗</a></article>
-          <article><span class="label">02 / Verify</span><h3>Independent evidence</h3><p>Keep QA tests outside the builder’s checkout. Run them on approved files and see what passed, what failed and which results went stale.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/verification.md">Set up verification ↗</a></article>
-          <article><span class="label">03 / Improve</span><h3>A record of what worked</h3><p>Carry a confirmed prevention step into a new build or QA request. Compare first-pass results across skill versions for the same agent.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/skill-attribution.md">Track skill use ↗</a></article>
+          <article><span class="label">01 / Plan</span><h3>Set a release goal</h3><p>Choose what belongs in this release, from a first MVP to a modernization effort or an urgent hotfix. Reuse a feature across releases with a different scope each time.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#plan-a-release">Plan a release ↗</a></article>
+          <article><span class="label">02 / Build</span><h3>Give the agent a clear task</h3><p>Review the stories and criteria for a feature or a whole release. Follow mapped files in a GitHub diff back to the features they affect.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#inspect-a-commit">Trace a change ↗</a></article>
+          <article><span class="label">03 / Verify</span><h3>Check the result</h3><p>Watch local checks run, inspect independent test evidence and record what happened for users. A passing check leaves the outcome open until you measure it.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/verification.md">Explore independent tests ↗</a></article>
         </div>
       </div>
     </section>
@@ -94,8 +99,8 @@
         <div>
           <p class="eyebrow">Quick start</p>
           <h2 id="try">Run it locally.</h2>
-          <p>Use Node.js 18+ with npm. The sample needs no package install, account or API key. Open <strong>Coverage</strong> and select <strong>DR-3</strong> in the viewer.</p>
-          <a href="https://github.com/frank-grimes-jr/everspec#make-it-yours">Map your own project ↗</a>
+          <p>Use Node.js 18+ with npm. Describe the product vision, name the first release, select its type and choose <strong>Create project</strong>. Select <strong>Add feature</strong> on the map.</p>
+          <a href="https://github.com/frank-grimes-jr/everspec#bring-your-own-project">Map your own project ↗</a>
         </div>
         <div>
           <div class="terminal">
@@ -104,7 +109,7 @@
 cd everspec
 npm start</code></pre>
           </div>
-          <p class="hint">To reproduce the failure, run <code>npm run verify</code> in a second terminal from the checkout with Node.js 22.13+. The sample uses in-memory storage. Expect two passes, one failure and exit code 1.</p>
+          <p class="hint">For the separate draft editor example, choose <strong>Explore demo</strong> and open <strong>Coverage → DR-3</strong>. To reproduce the failure, run <code>npm run verify</code> in a second terminal from the checkout with Node.js 22.13+. The sample uses in-memory storage. Expect two passes, one failure and exit code 1.</p>
         </div>
       </div>
     </section>

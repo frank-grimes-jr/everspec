@@ -64,7 +64,7 @@ nav { min-height: 86px; font-size: 15px; font-weight: 500 }
 .eyebrow { display: flex; align-items: center; gap: 14px }
 .eyebrow::before { content: ''; width: 34px; height: 2px; background: currentColor }
 h1, h2, h3 { letter-spacing: -.06em; line-height: 1.04 }
-h1 { font-size: clamp(52px, 6.1vw, 84px); margin: 26px 0 23px }
+h1 { font-size: clamp(52px, 5.5vw, 76px); margin: 26px 0 23px }
 em { font: italic 1.09em/.98 Georgia, 'Times New Roman', serif; color: var(--blue); letter-spacing: -.062em }
 p { font-size: 18px; color: var(--muted); line-height: 1.55 }
 .intro { font-size: clamp(18px, 1.47vw, 21px); max-width: 510px; width: 94%; letter-spacing: -.012em }
@@ -124,7 +124,7 @@ footer .brand { margin-right: auto; color: var(--ink); font-size: 21px }
   nav { min-height: 72px }
   .hero, .walk, .features, .install { grid-template-columns: 100%; gap: 38px }
   .hero { padding: 56px 0 36px }
-  h1 { font-size: clamp(42px, 11.55vw, 80px); margin-block: 20px }
+  h1 { font-size: clamp(35px, 11.25vw, 80px); margin-block: 20px }
   .intro { width: auto }
   .illustration { margin: 0 auto; width: min(100%, 490px) }
   .belt .wrap { flex-wrap: wrap; justify-content: center; padding-block: 24px; gap: 16px 5% }
