@@ -211,7 +211,8 @@ export function fleet(folder) {
           catch (err) {
             if (err.code !== 'EEXIST') throw err;
             requireValue(i < 300,'Agent history is busy. Retry or check for a stale project lock.');
-            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,10);
+            // The third argument must match the zero in the buffer or wait returns immediately.
+            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
           }
         }
       }

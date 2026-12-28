@@ -5,11 +5,11 @@
       "id": "n:everspec",
       "label": "Local map and Build",
       "review": {
-        "digest": "fd210ec54bdfcc78e820057095f2ee8954216ec83fe560456baac7d07c1de39c",
+        "digest": "a1c6c151936ad512224dc0d7d25457bcd27cc96ff6859da4c166b63d2da59a25",
         "assessment": "Reviewed launcher navigation, feature and release scope, event history storage and export boundaries. Confirmed the documentation recovery rehearsal and package checksums."
       },
       "drill": {
-        "digest": "f2e14df44465022609accbe485186e5146b107e979d6a7c8008141f4367f9060",
+        "digest": "1c4ca178519148bc05d3639271d5d5f7a3fc26ec9d41d6cbac80bdb9f47f8abe",
         "environment": "Disposable Windows fixture with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
@@ -36,11 +36,11 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "2745fb67ac936e6f9c942a37f6e482f99870f04ecd96b8f15c57b63fc7d4a5fd",
+        "digest": "5027398096e02502cee26af98220d72041531c141793ec09fe520423ad8d53b8",
         "assessment": "Checked manual tracking, adapter reports and validation control behavior against the guides. Exercised the sealed journal recovery and support desk walkthrough, including pause acknowledgments, mobile layouts and full-size images."
       },
       "drill": {
-        "digest": "2c1c6833b81a49aad757366516d735cbc099e2552447d8be939f77f218c9645b",
+        "digest": "221c5fe3d4165a5785d0e50cc914d4dd800704a4480ceca27ae41b5e22f7256c",
         "environment": "Disposable Windows project with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"

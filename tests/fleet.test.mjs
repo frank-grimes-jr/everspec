@@ -132,6 +132,35 @@ test('credentials and log separators are rejected without echoing or writing the
   assert.equal(log().count,2);
 });
 
+test('a competing writer waits for a transient journal lock and respects a persistent lock', t => {
+  const { log, dir } = setup(t);
+  const lock = path.join(dir,'agent-events.lock');
+  fs.writeFileSync(lock,'other writer');
+  const wait = Atomics.wait;
+  let first = true;
+  const delays = [];
+  t.mock.method(Atomics, 'wait', (buffer, index, expected, timeout) => {
+    // Simulate a writer finishing during the first wait without relying on process startup timing.
+    if (first) {
+      first = false;
+      const result = wait(buffer,index,expected,Math.min(timeout ?? 0,10));
+      delays.push(result);
+      fs.unlinkSync(lock);
+      return result;
+    }
+    return 'timed-out';
+  });
+  const view = log(task);
+  assert.deepEqual(delays,['timed-out']);
+  assert.equal(view.count,1);
+  assert.equal(fs.existsSync(lock),false);
+  fs.writeFileSync(lock,'other writer');
+  assert.throws(() => log(task), /busy/);
+  assert.equal(fs.readFileSync(lock,'utf8'),'other writer');
+  fs.unlinkSync(lock);
+  assert.equal(log().head,view.head);
+});
+
 test('two adapter processes racing to update one sequence cannot overwrite one another', async t => {
   const {log,root} = setup(t);
   const [taskRun] = log(task,'adapter').activities;
