@@ -1,12 +1,16 @@
 # Everspec
 
-[![Plan the MVP. Track the impact.](docs/site/everspec.svg)](https://frank-grimes-jr.github.io/everspec/)
+[![Everspec, your command center for AI-native product development](docs/site/everspec.svg)](https://frank-grimes-jr.github.io/everspec/)
 
-**Everspec is an open-source workspace for planning and verifying software with coding agents.** Start with the outcome you want for users. Choose what belongs in the first release, give an agent a specific feature to build, and follow the work down to its acceptance criteria, code and tests.
+**Everspec is an open-source command center for AI-native product development.** Define what should change for users, plan releases and give your coding agent a feature to build. Trace each feature through its stories, code and tests, then record what changed for users and decide what to improve next.
 
 [View the walkthrough](https://frank-grimes-jr.github.io/everspec/#example) · [Quick start](#quick-start) · [Product map guide](docs/project-console.md) · [Documentation](docs/README.md)
 
-## Read a release at a glance
+## Plan releases around product outcomes
+
+Open **[Releases](docs/project-console.md#plan-a-release)** to compare goals and progress. Start with **General** or choose **MVP**, **Enhancement**, **Maintenance**, **Modernization** or **Hotfix**. A feature can span several releases. Each release keeps its own scope and evidence, so you can improve a feature without losing the history of what worked.
+
+## Read the product map at a glance
 
 In this example, a support team wants every request to have an owner and a clear next step. All three features have been built. Only one has met its goal.
 
@@ -30,9 +34,9 @@ cd everspec
 npm start
 ```
 
-1. **Create a project.** Describe the product vision and name your first minimum viable product (MVP). You can also import Markdown or plain text. Bullets become acceptance criteria.
-2. **Add a feature.** Describe the audience, the change you want for them and the smallest useful version. Review the local draft and link existing criteria or write your own.
-3. **Choose a build scope.** Open the feature and select **Build** for that feature alone. From **Overview**, select **Build** to review an MVP or the original spec. Review the patch or prepare a handoff for [Codex](docs/codex.md#install), [Claude Code](docs/getting-started.md#install) or [GitHub Copilot CLI](docs/ai-native/byoa.md).
+1. **Create a project.** Describe the product vision and name your first release. Choose a release type. You can also import Markdown or plain text. Bullets become acceptance criteria.
+2. **Add a feature.** Describe the audience, the change you want for them and the scope for this release. Review the local draft and link existing criteria or write your own.
+3. **Choose a build scope.** Open the feature and select **Build** for that feature alone. From **Overview**, select **Build** to review a release or the original spec. Review the patch or prepare a handoff for [Codex](docs/codex.md#install), [Claude Code](docs/getting-started.md#install) or [GitHub Copilot CLI](docs/ai-native/byoa.md).
 4. **Check the result.** Run **Validate** against a local test app. Choose **View product map** to watch progress. Use **Update progress** to record implementation status and a measured outcome.
 
 [Walk through the support desk example](docs/project-console.md#follow-a-feature-from-plan-to-evidence) or [link GitHub](docs/project-console.md#inspect-a-commit) for read-only commits, diffs and links to affected features.

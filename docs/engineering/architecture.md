@@ -5,7 +5,7 @@
 
 `npm start` runs `tools/start.mjs` on loopback. The launcher serves `tools/home.html` and lists complete projects under `.everspec-projects/`. Creating a project saves the specification, planned requirements and blueprint inputs in a unique directory. The standard planner and builder produce a map for the offline starter's feature and acceptance test files. New and reopened projects open on the product map. Architecture opens the technical blueprint. The optional demo starts its tour separately.
 
-The launcher reads the product plan from `.everspec/requirements.json`. A feature can belong to several MVPs. Each feature and release pair has its own scope, stories and progress. A story links to criteria by ID. The viewer indexes those links against mapped components and matches repository paths against GitHub diffs. Opening a feature limits Build to that scope. Overview offers a release or the original spec.
+The launcher reads the product plan from `.everspec/requirements.json`. A feature can belong to several releases. Each feature and release pair has its own scope, stories and progress. A story links to criteria by ID. The viewer indexes those links against mapped components and matches repository paths against GitHub diffs. Opening a feature limits Build to that scope. Overview offers a release or the original spec.
 
 The project console reads the latest matching local validation results from `.everspec/console.json`. It combines them with implementation status and outcome observations on the map. It does not infer production impact from a successful test.
 

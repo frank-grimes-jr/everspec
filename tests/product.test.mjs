@@ -29,7 +29,7 @@ test('legacy criteria survive product planning, and stale tabs cannot replace a 
   assert.deepEqual(result,readProduct(root,graph));
 });
 
-test('progress belongs to one feature in one MVP, with distinct evidence for outcomes', () => {
+test('progress belongs to one feature in one release, with distinct evidence for outcomes', () => {
   const parse = changes => productFor({ ...product,slices:[{...slice,...changes}] },requirements);
   assert.throws(() => parse({result:'met'}),/observation/);
   assert.throws(() => parse({paths:['../src']}));
@@ -38,8 +38,30 @@ test('progress belongs to one feature in one MVP, with distinct evidence for out
   assert.throws(() => parse({release:'missing'}));
   assert.throws(() => parse({delivery:'green'}));
   const next = { ...product, slices:[slice,{ ...slice,id:'two',delivery:'planned' }] };
-  assert.throws(() => productFor(next,requirements),/once per MVP/);
+  assert.throws(() => productFor(next,requirements),/once per release/);
   next.releases = [...product.releases,{id:'second',name:'Group play',goal:''}];
   next.slices[1].release = 'second';
   assert.deepEqual(productFor(next,requirements).slices.map(s => s.delivery),['built','planned']);
+});
+
+test('release types persist, old MVPs retain their scope, and outdated clients cannot reset a type',t => {
+  const legacy = structuredClone(product);
+  delete legacy.releases[0].type;
+  const root = makeProject({ '.everspec/requirements.json':JSON.stringify({ version:1,requirements,product:legacy }) });
+  t.after(() => cleanup(root));
+  const before = readProduct(root,graph);
+  assert.equal(before.product.releases[0].type,'MVP');
+  assert.equal(initialProduct('New').releases[0].type,'General');
+  assert.throws(() => initialProduct('New','Next','unknown'),/release type/);
+  const next = structuredClone(before.product);
+  next.releases[0].type = 'Maintenance';
+  const after = saveProduct(root,graph,{revision:before.revision,product:next});
+  assert.equal(after.product.releases[0].type,'Maintenance');
+  assert.deepEqual(after.product.slices,before.product.slices);
+  assert.deepEqual(after.items,before.items);
+  const saved = saveProduct(root,graph,{revision:after.revision,product:legacy});
+  assert.equal(saved.product.releases[0].type,'Maintenance');
+  next.releases[0].type = 'Invalid';
+  assert.throws(() => saveProduct(root,graph,{revision:saved.revision,product:next}),/release type/);
+  assert.deepEqual(readProduct(root,graph),saved);
 });

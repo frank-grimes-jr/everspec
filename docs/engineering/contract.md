@@ -17,7 +17,7 @@ Use `verify.mjs ROOT --plan PATH --json` after producing the application artifac
 
 ## Product plan
 
-The console action `product` returns the plan, resolved criteria and a revision of the requirements manifest. `saveProduct` accepts that revision, the updated product and any new criteria. A stale revision, invalid link or repeated feature within one MVP fails before the file is replaced. The viewer rejects edits during validation and in the demo. The version 1 manifest has a combined limit of 256 KiB and 500 criteria.
+The console action `product` returns the plan, supported `releaseTypes`, resolved criteria and a revision of the requirements manifest. `saveProduct` accepts that revision, the updated product and any new criteria. A stale revision, invalid link or repeated feature within one release fails before the file is replaced. The launcher accepts `releaseName` and `releaseType` for new projects, with General as the default. Legacy `mvp` requests and stored releases without a `type` retain MVP semantics. Saves from clients that omit the type preserve an existing release’s type by ID. Unsupported types fail validation. The viewer rejects edits during validation and in the demo. The version 1 manifest has a combined limit of 256 KiB and 500 criteria.
 
 A completed validation stores the run time, criterion IDs, digests and states. Only matching nonempty digests can restore a result. Outcome observations and implementation status are team inputs. These local records cannot authorize a release.
 

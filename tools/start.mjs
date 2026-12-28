@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { scriptJson, withPolicy } from '../skills/everspec/assets/page-safety.mjs';
 import { maskSecrets } from '../skills/everspec/scripts/lib/health.mjs';
-import { initialProduct } from './console/product.mjs';
+import { initialProduct, releaseTypes } from './console/product.mjs';
 import { InputError } from './console/github.mjs';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
@@ -19,6 +19,7 @@ const projects = path.resolve(option('--projects-dir', path.join(repo, '.everspe
 const token = randomBytes(24).toString('hex');
 const asset = file => fs.readFileSync(path.join(skill, 'assets', file)).toString('base64');
 const home = withPolicy(fs.readFileSync(new URL('home.html', import.meta.url), 'utf8')
+  .replace('__RELEASE_TYPES__', releaseTypes.map(t => '<option>' + t + '</option>').join(''))
   .replace('__FONT__', asset('vendor/fonts/inter-latin-wght-normal.woff2'))
   .replace('__ICON__', asset('favicon.png'))
   .replace('__CONFIG__', () => scriptJson({ token, projects })), 'local');
@@ -54,7 +55,7 @@ function run(script, root, ...flags) {
   });
 }
 
-async function create({ name, spec, mvp }) {
+async function create({ name, spec, releaseName, releaseType, mvp }) {
   if (typeof name !== 'string' || !name.trim() || name.length > 80 || /[\x00-\x1f]/.test(name))
     throw new InputError('Enter a project name of up to 80 characters.');
   if (typeof spec !== 'string' || spec.length > 64000 || /[\0\u202a-\u202e\u2066-\u2069]/.test(spec + name))
@@ -66,7 +67,7 @@ async function create({ name, spec, mvp }) {
   // Match the offline Build console. Keep the entire input in spec.md even for long criteria.
   const lines = spec.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#'));
   const bullets = lines.filter(s => /^(?:[-*+] |\d+[.)] |[A-Z]+-\d+\b)/.test(s));
-  const criteria = bullets.length || mvp !== undefined ? bullets : lines;
+  const criteria = bullets.length || releaseName !== undefined || releaseType !== undefined || mvp !== undefined ? bullets : lines;
   if (!lines.length) throw new InputError('Describe the outcome below the heading.');
   if (criteria.length > 500) throw new InputError('Use up to 500 requirements. Use bullets to separate them from background text.');
   const title = s => {
@@ -77,7 +78,9 @@ async function create({ name, spec, mvp }) {
     id: 'AC-' + (i + 1), title: title(s.replace(/^(?:[-*+] |\d+[.)] )\s*/, '')), targets: ['n:feature', 'n:tests'],
   }));
   const vision = lines.filter(line => !bullets.includes(line)).join(' ').slice(0,500);
-  const manifest = JSON.stringify({ version: 1, requirements, product:initialProduct(vision,mvp) });
+  const legacy = mvp !== undefined && releaseName === undefined;
+  const product = initialProduct(vision, legacy ? mvp : releaseName, legacy ? 'MVP' : releaseType);
+  const manifest = JSON.stringify({ version: 1, requirements, product });
   if (Buffer.byteLength(manifest) > 256 * 1024)
     throw new InputError('Shorten the requirement list so it fits in Coverage.');
   const summary = title(lines[0]);

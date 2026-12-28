@@ -2,7 +2,7 @@
 
 ## Product map
 
-When you open a project through `npm start`, **Overview** shows the product vision, MVPs and feature cards. Select an MVP name to filter **Features** to that release. Select a card to see its stories, criteria, build handoffs and outcome. [Read the progress indicators](project-console.md#read-progress) or [walk through an example](project-console.md#follow-a-feature-from-plan-to-evidence).
+When you open a project through `npm start`, **Overview** shows the product vision, releases and feature cards. Open **Releases** to compare goals and progress or edit a release type. Select a release name to filter **Features** to that release. Select a card to see its stories, criteria, build handoffs and outcome. [Read the progress indicators](project-console.md#read-progress) or [walk through an example](project-console.md#follow-a-feature-from-plan-to-evidence).
 
 Choose **Architecture** to inspect components and infrastructure. Use **Product** to return to the overview. **More** holds additional tools such as Docs and Export. Standalone maps open directly in the technical viewer.
 
@@ -35,7 +35,7 @@ After [independent verification](verification.md), the list shows measured outco
 
 ## Build from a specification
 
-In a launcher project with features, **Build** on a feature uses that feature’s scope for the selected MVP. From **Overview**, choose an MVP or **Original project spec**, then **Review build**. The following controls also work in the standalone technical viewer.
+In a launcher project with features, **Build** on a feature uses that feature’s scope for the selected release. From **Overview**, choose a release or **Original project spec**, then **Review build**. The following controls also work in the standalone technical viewer.
 
 With the local server running, a failed proposal enters [**Coverage → Follow-up**](follow-up.md). The queue keeps the mode and outcome. Save the detailed log separately if you need it. A cancelled run does not count as a failure.
 

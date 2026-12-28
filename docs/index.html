@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Everspec — Verify what your coding agent built</title>
-  <meta name="description" content="Plan an MVP, scope a feature for your coding agent and track implementation, validation and user outcomes on a local product map.">
+  <title>Everspec — Command center for AI-native product development</title>
+  <meta name="description" content="Plan product releases, guide coding agents and trace features through code, tests and measured user outcomes in one open-source workspace.">
   <meta name="theme-color" content="#f8f9fc">
   <link rel="icon" href="site/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site/style.css">
@@ -29,9 +29,9 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="headline">
       <div>
-        <p class="eyebrow">Open-source software factory</p>
-        <h1 id="headline">Plan the MVP.<br><em>Track the impact.</em></h1>
-        <p class="intro">Give your coding agent one feature to build. Follow it from the first user story to the code, the test results and the outcome your team measures.</p>
+        <p class="eyebrow">AI-native product development</p>
+        <h1 id="headline">Your product<br><em>command center.</em></h1>
+        <p class="intro">Define what should change for users. Plan releases, give coding agents a clear scope and trace each feature from code and tests to real-world results.</p>
         <div class="actions">
           <a class="button primary" href="#start">Get started <span aria-hidden="true">↓</span></a>
           <a class="button" href="#example"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 16 10 5 17Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>See the example</a>
@@ -60,19 +60,24 @@
             <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#read-progress">How progress works ↗</a>
           </details>
           <details>
-            <summary><span>02</span>Open a feature</summary>
+            <summary><span>02</span>Compare releases</summary>
+            <p>The team tested request intake with an MVP. An enhancement adds team routing. A maintenance release restores overdue alerts. Each has its own goal and progress.</p>
+            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#plan-a-release">Explore release types ↗</a>
+          </details>
+          <details>
+            <summary><span>03</span>Open a feature</summary>
             <p>Queue assignment is blue. The request shows the right team, but we still need to measure how often an owner takes responsibility within ten minutes.</p>
             <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#follow-a-feature-from-plan-to-evidence">Follow the feature ↗</a>
           </details>
           <details>
-            <summary><span>03</span>Inspect a failed check</summary>
+            <summary><span>04</span>Inspect a failed check</summary>
             <p>The overdue alert check failed. The server returned a successful response, but the escalation flag was still false. Open the linked criterion to prepare a focused fix.</p>
             <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#validate-a-running-app">Set up validation ↗</a>
           </details>
         </div>
         <figure>
           <a href="ai-native/product-map.png" aria-label="Open full-size product screenshot">
-            <img width="1440" height="1000" src="ai-native/product-map.png" loading="lazy" alt="Support desk map with three MVPs and separate build, validation and outcome indicators">
+            <img width="1440" height="1000" src="ai-native/product-map.png" loading="lazy" alt="Support desk map with three releases and separate build, validation and outcome indicators">
           </a>
           <figcaption><span aria-live="polite">01 / Product map</span><a href="ai-native/product-map.png">Full size ↗</a></figcaption>
         </figure>
@@ -81,10 +86,10 @@
     <section id="workflow" aria-labelledby="how">
       <div class="wrap block">
         <p class="eyebrow">How it works</p>
-        <h2 id="how">From a release goal to a code change</h2>
+        <h2 id="how">From a product goal to a measured outcome</h2>
         <div class="features">
-          <article><span class="label">01 / Plan</span><h3>Choose the first release</h3><p>Describe who needs the feature and what should change. Give later versions their own scope and progress in another MVP.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#plan-a-release">Plan an MVP ↗</a></article>
-          <article><span class="label">02 / Build</span><h3>Give the agent a clear task</h3><p>Review the stories and criteria for a feature or a whole MVP. Follow mapped files in a GitHub diff back to the features they affect.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#inspect-a-commit">Trace a change ↗</a></article>
+          <article><span class="label">01 / Plan</span><h3>Set a release goal</h3><p>Choose what belongs in this release, from a first MVP to a modernization effort or an urgent hotfix. Reuse a feature across releases with a different scope each time.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#plan-a-release">Plan a release ↗</a></article>
+          <article><span class="label">02 / Build</span><h3>Give the agent a clear task</h3><p>Review the stories and criteria for a feature or a whole release. Follow mapped files in a GitHub diff back to the features they affect.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#inspect-a-commit">Trace a change ↗</a></article>
           <article><span class="label">03 / Verify</span><h3>Check the result</h3><p>Watch local checks run, inspect independent test evidence and record what happened for users. A passing check leaves the outcome open until you measure it.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/verification.md">Explore independent tests ↗</a></article>
         </div>
       </div>
@@ -94,7 +99,7 @@
         <div>
           <p class="eyebrow">Quick start</p>
           <h2 id="try">Run it locally.</h2>
-          <p>Use Node.js 18+ with npm. Describe the product vision, name the first MVP and choose <strong>Create project</strong>. Select <strong>Add feature</strong> on the map.</p>
+          <p>Use Node.js 18+ with npm. Describe the product vision, name the first release, select its type and choose <strong>Create project</strong>. Select <strong>Add feature</strong> on the map.</p>
           <a href="https://github.com/frank-grimes-jr/everspec#bring-your-own-project">Map your own project ↗</a>
         </div>
         <div>

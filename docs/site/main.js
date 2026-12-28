@@ -1,6 +1,7 @@
 const steps = document.querySelectorAll('.steps details');
 const screens = [
-  ['product-map', 'Product map', 'Support desk map with three MVPs and separate build, validation and outcome indicators'],
+  ['product-map', 'Product map', 'Support desk map with three releases and separate build, validation and outcome indicators'],
+  ['releases', 'Releases', 'Request intake, team routing and escalation with individual release types, goals and progress'],
   ['feature-scope', 'Queue assignment', 'Queue assignment passed validation, with its ten-minute goal still unmeasured'],
   ['project-checks', 'Local validation', 'Two HTTP checks passed and the overdue escalation check failed']
 ];

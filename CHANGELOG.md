@@ -2,8 +2,10 @@
 
 ## Unreleased
 
-- New and reopened launcher projects start on a product map. Define an MVP, reuse a feature across releases and track its implementation, validation and outcome separately.
-- Review a single feature or a full MVP in Build. Follow its criteria into Coverage and jump between mapped components, GitHub diffs and affected features.
+- Compare goals and progress in **Releases**. New releases default to General. Choose MVP, Enhancement, Maintenance, Modernization or Hotfix to describe the work. Earlier MVPs retain their scope and progress.
+
+- New and reopened launcher projects start on a product map. Plan a release, reuse a feature across releases and track its implementation, validation and outcome separately.
+- Review a single feature or a full release in Build. Follow its criteria into Coverage and jump between mapped components, GitHub diffs and affected features.
 - Validate streams local HTTP or browser checks to the map. The launcher restores the latest completed results for matching requirement digests. Outcome assessments require a measure and an observation.
 - The [project console walkthrough](docs/project-console.md#follow-a-feature-from-plan-to-evidence) shows these controls with a synthetic support desk example.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Projects · Everspec</title>
+<title>Product development · Everspec</title>
 <link rel="icon" href="data:image/png;base64,__ICON__">
 <style>
 @font-face { font-family:Inter; font-weight:100 900; src:url(data:font/woff2;base64,__FONT__) }
@@ -16,7 +16,7 @@ header,.row { justify-content:space-between }
 header { padding:17px clamp(18px,5vw,80px); border-bottom:1px solid var(--line); background:white }
 .brand { font-size:21px; font-weight:720; letter-spacing:-.05em }
 .brand svg { width:32px; color:var(--blue) }
-button,input,textarea { font:inherit; color:inherit }
+button,input,textarea,select { font:inherit; color:inherit }
 button { justify-content:center; cursor:pointer; background:white; border:1px solid #cfd4e0; padding:9px 15px; font-size:14px; font-weight:560; border-radius:9px }
 button:hover { color:var(--blue); border-color:var(--blue) }
 button:disabled { opacity:.55; cursor:wait }
@@ -26,7 +26,11 @@ h1 { font-size:clamp(30px,5vw,44px); font-weight:660; line-height:1.15; letter-s
 p,small { color:var(--muted) }
 form { margin:26px 0 14px; background:white; border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:0 6px 22px #17244408,0 2px 4px #17244405 }
 label,h2 { font-size:14px; font-weight:620; letter-spacing:-.015em }
-input,textarea { width:100%; border:1px solid #cfd4e0; border-radius:9px; background:white; padding:12px; display:block; margin:7px 0 16px }
+input,textarea,select { width:100%; border:1px solid #cfd4e0; border-radius:9px; background:white; padding:12px; display:block; margin:7px 0 16px }
+.release-fields { display:grid; grid-template-columns:1.6fr 1fr; gap:0 16px }
+.release-fields > div { min-width:0 }
+.release-fields :is(input,select) {height:46px}
+@media(max-width:580px) { .release-fields {grid-template-columns:1fr} }
 textarea { resize:vertical; min-height:150px; margin-bottom:8px }
 ::placeholder { color:#717b8f }
 :focus-visible { outline:3px solid #3049ec40; outline-offset:2px; border-color:var(--blue) }
@@ -71,10 +75,10 @@ h2 { font-size:18px; margin-bottom:12px; letter-spacing:-.03em }
 </header>
 <main>
   <h1>What are you building?</h1>
-  <p>Describe the outcome you want, then map the features for your first release.</p>
+  <p>Plan a product release, coordinate work with coding agents and track outcomes.</p>
   <form>
     <label for="name">Project name</label>
-    <input id="name" required maxlength="80" placeholder="Name your application" autocomplete="off">
+    <input id="name" required maxlength="80" placeholder="Name your product or project" autocomplete="off">
     <div class="row">
       <label for="spec">Product vision</label>
       <button type="button" id="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import spec</button>
@@ -82,8 +86,12 @@ h2 { font-size:18px; margin-bottom:12px; letter-spacing:-.03em }
     </div>
     <textarea id="spec" rows="5" required aria-describedby="hint" placeholder="Who is it for? What should they be able to do?"></textarea>
     <div class="row hint" style="margin-bottom:18px"><p id="hint">Optional bullets become acceptance criteria you can link to features.</p><p id="count"></p></div>
-    <label for="mvp">First MVP</label>
-    <input id="mvp" maxlength="100" placeholder="Name the smallest useful release (optional)" autocomplete="off">
+    <div class="release-fields">
+      <div><label for="release-name">Release name</label>
+        <input id="release-name" maxlength="100" placeholder="First release (optional)" autocomplete="off"></div>
+      <div><label for="release-type">Release type</label>
+        <select id="release-type">__RELEASE_TYPES__</select></div>
+    </div>
     <div class="row actions">
       <p>Next, add a feature to your product map.</p>
       <button id="create">Create project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
@@ -114,7 +122,7 @@ function count() {
 count();
 spec.oninput = count;
 function busy(value) {
-  for (const control of document.querySelectorAll('input,textarea,button')) control.disabled = value;
+  for (const control of document.querySelectorAll('input,textarea,select,button')) control.disabled = value;
 }
 get('import').onclick = () => get('file').click();
 get('file').onchange = async event => {
@@ -142,7 +150,7 @@ async function request(body) {
   return data;
 }
 async function launch(body) {
-  if (body.action !== 'create' && (projectName.value.trim() || spec.value.trim() || get('mvp').value.trim()) &&
+  if (body.action !== 'create' && (projectName.value.trim() || spec.value.trim() || get('release-name').value.trim() || get('release-type').selectedIndex > 0) &&
       !confirm('Leave this page and discard the unsaved project draft?')) return;
   busy(true);
   statusText(body.action === 'create' ? 'Creating your blueprint…' : body.action === 'demo' ? 'Opening the demo…' : 'Opening your project…');
@@ -157,7 +165,7 @@ async function launch(body) {
 }
 document.querySelector('form').onsubmit = event => {
   event.preventDefault();
-  return launch({ action:'create', name:projectName.value, spec:spec.value, mvp:get('mvp').value.trim() });
+  return launch({ action:'create', name:projectName.value, spec:spec.value, releaseName:get('release-name').value.trim(), releaseType:get('release-type').value || 'General' });
 };
 get('demo').onclick = () => launch({ action:'demo' });
 window.addEventListener('pageshow', async () => {

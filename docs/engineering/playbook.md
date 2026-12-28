@@ -3,7 +3,7 @@
 
 ## Development sequence
 
-Run `node --test tests/start.test.mjs tests/product.test.mjs tests/console.test.mjs` to verify project isolation, MVP scopes, stale saves, local HTTP checks and GitHub response handling. After [installing the optional browser adapter](../project-console.md), set `EVERSPEC_TEST_BROWSER=1` for the same command to exercise Chromium. The browser tests use disposable projects and simulated GitHub data. Set `EVERSPEC_TEST_SHOTS` to a temporary directory to review desktop and phone layouts.
+Run `node --test tests/start.test.mjs tests/product.test.mjs tests/console.test.mjs` to verify project isolation, release scopes, stale saves, local HTTP checks and GitHub response handling. After [installing the optional browser adapter](../project-console.md), set `EVERSPEC_TEST_BROWSER=1` for the same command to exercise Chromium. The browser tests use disposable projects and simulated GitHub data. Set `EVERSPEC_TEST_SHOTS` to a temporary directory to review desktop and phone layouts.
 
 The initial tests reproduced three gaps. A changed source tree could escape review, an incomplete runbook had no release consequence, and a shared map needed a privacy boundary. The implementation started with the read-only verifier, then connected map generation, both Build modes and CI. A synthetic draft example exercises the user journey.
 

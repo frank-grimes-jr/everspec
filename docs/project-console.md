@@ -4,11 +4,26 @@ Run `npm start` from the Everspec checkout. A project opens on **Overview**. The
 
 ## Plan a release
 
-1. Describe your vision and first MVP. The full original text stays in `spec.md`. The map starts with up to 500 characters of prose. Bullets become criteria. Choose **unassigned criteria** to group existing behaviors into a feature, or **Add feature** to start fresh.
-2. Define the feature, audience, intended outcome and smallest useful scope. Everspec uses your answers to draft a story and a criterion locally. Replace the draft with observable checks, one per line. Link any existing criteria, review the planned architecture, and add a success measure, dependencies and repository paths as needed.
-3. Use **Add MVP** and choose an existing feature in **Add feature** to include it in a later release. Name, audience and outcome are shared. Each release owns its scope, stories, priority, paths, dependencies, implementation status and outcome assessment.
+A release groups features around a goal. Open **Releases** to compare goals, see how many features are complete and open the features in a release. Choose **Edit** to change the name, goal or type. Changing the type leaves scope, progress and evidence intact.
+
+![Releases for request intake, team routing and escalation, with separate goals and progress](ai-native/releases.png)
+
+| Release type | When to use it |
+| --- | --- |
+| General | Keep the default for mixed work or when you have no category in mind. |
+| MVP | Test an assumption with a minimum viable product. |
+| Enhancement | Extend an existing capability. |
+| Maintenance | Restore expected behavior or keep a system running reliably. |
+| Modernization | Replace or upgrade an underlying system. |
+| Hotfix | Address an urgent defect. |
+
+You can start with any type. Existing projects keep their earlier releases as **MVP** until you change them. Every type uses the same planning and verification workflow.
+
+1. Describe your vision and name the first release in the launcher. Choose its type. The full original text stays in `spec.md`. The map starts with up to 500 characters of prose. Bullets become criteria. Choose **unassigned criteria** to group existing behaviors into a feature, or **Add feature** to start fresh.
+2. Define the feature, audience, intended outcome and scope for this release. Everspec uses your answers to draft a story and a criterion locally. Replace the draft with observable checks, one per line. Link any existing criteria, review the planned architecture, and add a success measure, dependencies and repository paths as needed.
+3. Use **Add release** and choose an existing feature in **Add feature** to include it in a later release. Name, audience and outcome are shared. Each release owns its scope, stories, priority, paths, dependencies, implementation status and outcome assessment.
 4. Choose a feature to inspect its criteria in **Coverage**, jump to a component, prepare a build or QA handoff, or **Update progress**. The component inspector links back to affected features. A GitHub diff shows matching features for mapped files and directories. Matches are based on paths. A repository link does not infer feature ownership.
-5. **Build** from a feature reviews just that scope. From the overview, choose an MVP or the original spec. Starter patches and manual handoffs still require review. Saving a feature never starts a build.
+5. **Build** from a feature reviews just that scope. From the overview, choose a release or the original spec. Starter patches and manual handoffs still require review. Saving a feature never starts a build.
 
 ## Follow a feature from plan to evidence
 
@@ -18,14 +33,14 @@ This support desk is an example you can enter yourself. **Explore demo** opens a
 
 ### Define a small release
 
-Create a project named **Support desk**. Enter “Give every support request an owner and a clear next step” as the vision. Name the first MVP **Request intake**. Use **Add MVP** for **Team routing** and **Escalation**. Under **Team routing**, choose **Add feature**.
+Create a project named **Support desk**. Enter “Give every support request an owner and a clear next step” as the vision. Name the first release **Request intake** and choose **MVP**. Use **Add release** to create **Team routing** as **Enhancement** and **Escalation** as **Maintenance**. Under **Team routing**, choose **Add feature**.
 
 | Prompt | Example answer |
 | --- | --- |
 | What do you want to build? | Queue assignment |
 | Who is it for? | Support agents |
 | What outcome do you want? | Reduce the time requests spend waiting for an owner. |
-| What’s the smallest useful version? | Route each new request to the service desk queue. |
+| What belongs in this release? | Route each new request to the service desk queue. |
 
 Choose **Review scope**. The launcher uses your text to draft a story and a criterion without contacting an agent. Edit the story to read “An agent can see who owns an incoming request.” Use “The request shows the assigned team” as the criterion. Set the success measure to “At least 95% of requests have an owner within ten minutes.” Defer routing by specialist skill. Select **Save feature**.
 
@@ -36,7 +51,7 @@ Choose **Review scope**. The launcher uses your text to draft a story and a crit
 - Select **Queue assignment** and choose **Build** to review just that release’s scope. **Build handoff** and **QA handoff** prepare text you can inspect before sharing with an agent.
 - Select the criterion to open **Coverage**. Follow a linked component into **Architecture**. A new blueprint shows planned files. Use **Product impact** in the component inspector to return to the affected feature.
 - For an existing repository, use **Edit feature → Review scope → Repository paths** to add a relative file or directory such as `src/routing`. [Link GitHub](#inspect-a-commit) to follow matching paths from a commit diff back to the feature.
-- To add specialist routing in a later MVP, choose **Add feature** in that MVP and select **Queue assignment** from the feature list. Give this version its own scope and checks. Editing the shared audience or outcome resets the outcome assessment across MVPs.
+- To add specialist routing in a later release, choose **Add feature** in that release and select **Queue assignment** from the feature list. Give this version its own scope and checks. Editing the shared audience or outcome resets the outcome assessment across releases.
 
 ### Separate a working check from a measured result
 
@@ -58,7 +73,7 @@ Each feature shows three independent signals. The team sets implementation progr
 | Red | Blocked work, failed validation or missed outcome | Inspect the affected signal and the linked criterion or observation. |
 | Green | Built, all linked checks passed and outcome met | Keep the observation and its source with the feature. |
 
-The progress bar counts completed features in that MVP. A feature reused in two releases contributes separately to each. A green card is a summary of recorded evidence. Release approval remains with your team.
+The progress bar counts completed features in that release. A feature reused in two releases contributes separately to each. A green card is a summary of recorded evidence. Release approval remains with your team.
 
 The launcher stores the product and stories beside the criteria in the optional `product` field of `.everspec/requirements.json`. The file limit is 256 KiB and 500 criteria. Saving checks the current revision to prevent a stale tab overwriting newer changes. Removing a criterion from a story keeps it available for other stories. Existing projects retain their requirements. No sample features are added to them.
 

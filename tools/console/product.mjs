@@ -34,13 +34,21 @@ function entries(list, fn) {
     return { id:item.id, ...fn(item) };
   });
 }
-export function initialProduct(vision, mvp = '') {
-  return { vision:field(vision, 500, true), releases:[{ id:'first', name:field(mvp || 'First release', 100), goal:'' }],
+export const releaseTypes = Object.freeze(['General','MVP','Enhancement','Maintenance','Modernization','Hotfix']);
+function releaseType(type) {
+  check(releaseTypes.includes(type), 'Choose a supported release type.');
+  return type;
+}
+export function initialProduct(vision, name = '', type = 'General') {
+  return { vision:field(vision, 500, true), releases:[{ id:'first', name:field(name || 'First release', 100), type:releaseType(type), goal:'' }],
     features:[], slices:[] };
 }
 export function productFor(input, requirements) {
   const ids = new Set(requirements.map(r => r.id));
-  const releases = entries(input?.releases, r => ({ name:field(r.name,100), goal:field(r.goal,500,true) }));
+  // Before release types existed, every stored release was displayed as an MVP.
+  const releases = entries(input?.releases, r => ({
+    name:field(r.name,100), type:releaseType(r.type === undefined ? 'MVP' : r.type), goal:field(r.goal,500,true)
+  }));
   check(releases.length);
   const features = entries(input.features, f => ({
     name:field(f.name,100), audience:field(f.audience), outcome:field(f.outcome),
@@ -49,7 +57,7 @@ export function productFor(input, requirements) {
   const pairs = new Set();
   const slices = entries(input.slices, s => {
     const key = s.feature + '/' + s.release;
-    check(releaseIds.has(s.release) && featureIds.has(s.feature) && !pairs.has(key), 'Use each feature once per MVP.');
+    check(releaseIds.has(s.release) && featureIds.has(s.feature) && !pairs.has(key), 'Use each feature once per release.');
     pairs.add(key);
     const dependencies = distinct(s.dependencies, featureIds);
     check(!dependencies.includes(s.feature));
@@ -82,7 +90,7 @@ export function readProduct(root, graph) {
     const old = previous.get(r.id);
     return old?.execution && old.digest && old.digest === r.digest && !r.stale ? old : r;
   });
-  return { product, revision:digest(data), items };
+  return { product, revision:digest(data), items, releaseTypes };
 }
 export function saveProduct(root, graph, body) {
   const data = projectReader(root, manifest).manifest();
@@ -97,6 +105,11 @@ export function saveProduct(root, graph, body) {
     return { title:field(r.title), targets:links };
   });
   data.requirements.push(...added);
+  // A tab opened before the upgrade may send a plan without types.
+  const previous = new Map((data.product?.releases || []).map(r => [r.id,r.type]));
+  if (Array.isArray(body.product?.releases)) for (const r of body.product.releases) {
+    if (r && r.type === undefined && previous.get(r.id)) r.type = previous.get(r.id);
+  }
   data.product = productFor(body.product, data.requirements);
   const linked = new Set(data.product.slices.flatMap(s => s.stories.flatMap(story => story.checks)));
   check(added.every(r => linked.has(r.id)));
@@ -117,5 +130,5 @@ export function demoProduct(graph) {
     product.slices.push({ id:r.id, feature:r.id, release:'first', scope:r.title, priority:'Normal', delivery:'built',
       dependencies:[], metric:'', evidence:'', result:'unknown', deferred:'', stories:[{ id:r.id, title:name, checks:[r.id] }] });
   }
-  return { product, items };
+  return { product, items, releaseTypes };
 }

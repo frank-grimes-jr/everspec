@@ -1,7 +1,7 @@
 {
   "name": "everspec",
   "private": true,
-  "description": "Local AI-DLC workflow and codebase visualizer.",
+  "description": "Open-source command center for AI-native product development.",
   "license": "MIT",
   "engines": { "node": ">=18" },
   "scripts": {

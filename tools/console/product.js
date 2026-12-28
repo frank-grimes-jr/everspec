@@ -9,13 +9,13 @@ editor.addEventListener('keydown', e => e.stopPropagation());
 document.body.append(productView,editor);
 const switcher = el('div',undefined,'map-switch');
 switcher.id = 'pm-nav';
-switcher.innerHTML = `<button class="btn" id="pm-overview">Overview</button><button class="btn" id="pm-features">Features</button><button class="btn" id="pm-architecture">Architecture</button>`;
+switcher.innerHTML = `<button class="btn" id="pm-overview">Overview</button><button class="btn" id="pm-releases">Releases</button><button class="btn" id="pm-features">Features</button><button class="btn" id="pm-architecture">Architecture</button>`;
 document.querySelector('header .hc').prepend(switcher);
 const back = el('button','‹ Product','btn');
 back.id = 'pm-return';
 document.querySelector('header .brand').after(back);
 const validation = new Map();
-let product, revision, selected, checkedAt, frame, loadError, filter = '';
+let product, releaseTypes, revision, selected, checkedAt, frame, loadError, filter = '';
 const feature = s => product.features.find(f => f.id === s.feature);
 const release = s => product.releases.find(r => r.id === s.release);
 const reqById = id => requirements.find(r => r.id === id);
@@ -84,9 +84,9 @@ function overview() {
   const used = new Set(slices.flatMap(s => links(s).map(r => r.id)));
   const remaining = requirements.filter(r => !used.has(r.id)).length;
   const count = product.features.length;
-  return `<div class="pm-row pm-tools"><div><h1>Product map</h1><p>${count ? count + (count === 1 ? ' feature' : ' features') + ' across ' + releases.length + (releases.length === 1 ? ' MVP' : ' MVPs') : 'Start with one feature your users can try.'}
+  return `<div class="pm-row pm-tools"><div><h1>Product map</h1><p>${count ? count + (count === 1 ? ' feature' : ' features') + ' across ' + releases.length + (releases.length === 1 ? ' release' : ' releases') : 'Start with one feature your users can try.'}
       ${remaining ? editAction('suggest',remaining + (remaining === 1 ? ' unassigned criterion' : ' unassigned criteria'),'','pm-link') : ''}</p></div>
-    <div class="pm-row">${editAction('release','+ Add MVP')}${editAction('add','+ Add feature','','pm-primary')}</div></div>
+    <div class="pm-row">${editAction('release','+ Add release')}${editAction('add','+ Add feature','','pm-primary')}</div></div>
     <div class="pm-tree">
     <div class="pm-root">
       <div class="pm-row">${eyebrow(server.demo ? 'Demo product' : 'Product')}${editAction('vision','Edit vision','','pm-link')}</div>
@@ -97,7 +97,7 @@ function overview() {
       ${releases.map((r,i) => {
         const scoped = slices.filter(s => s.release === r.id).sort(byPriority);
         return `<section class="pm-branch"><div class="pm-release">
-          <div class="pm-row">${eyebrow('MVP ' + (i+1))}${editAction('release','Edit',r.id,'pm-link')}</div>
+          <div class="pm-row">${eyebrow('Release ' + (i+1) + ' · ' + r.type)}${editAction('release','Edit',r.id,'pm-link')}</div>
           <h3>${button('focus',r.name + ' ›',r.id,'pm-focus')}</h3>${r.goal ? `<p>${esc(r.goal)}</p>` : ''}${scoped.length ? rollup(scoped) : '<p>Define the first useful feature for this release.</p>'}
         </div>
         <div class="pm-stack">${scoped.map(featureCard).join('')}
@@ -107,12 +107,26 @@ function overview() {
     <div class="pm-key">${[['planned','Planned'],['building','In progress'],['complete','Complete'],['review','Needs review'],['failed','Failed or blocked']].map(([s,label]) => `<span class="pm-badge ${tone(s)}">${label}</span>`).join('')}</div>
     <p class="pm-foot">Complete means built, validated and outcome met.${checkedAt ? ' Last local validation ' + esc(new Date(checkedAt).toLocaleString()) + '.' : ''}</p>`;
 }
+function listReleases() {
+  return `<div class="pm-row pm-tools"><div><h1>Releases</h1><p>Choose a release to see its features and progress.</p></div>
+    ${editAction('release','+ Add release','','pm-primary')}</div>
+    <div class="pm-releases">${product.releases.map((r,i) => {
+      const items = product.slices.filter(s => s.release === r.id).sort(byPriority);
+      return `<article>
+        <div class="pm-row">${eyebrow('Release ' + (i+1) + ' · ' + r.type)}${editAction('release','Edit',r.id,'pm-link')}</div>
+        <h2>${button('focus',r.name + ' ›',r.id,'pm-focus')}</h2>
+        ${r.goal ? `<p>${esc(r.goal)}</p>` : ''}
+        <div class="pm-release-summary">${items.length ? rollup(items) : '<small>No features yet</small>'}</div>
+        <div class="pm-row">${button('focus','View features',r.id,'pm-link')}${editAction('add','+ Add feature',r.id)}</div>
+      </article>`;
+    }).join('')}</div>`;
+}
 function listFeatures() {
   const items = product.slices.filter(s => !filter || s.release === filter).sort(byPriority);
   const focus = product.releases.find(r => r.id === filter);
-  return `<div class="pm-row pm-tools"><h1>Features</h1><div class="pm-row"><select id="pm-filter" aria-label="Filter by MVP"><option value="">All MVPs</option>${options(product.releases,filter)}</select>
+  return `<div class="pm-row pm-tools"><h1>Features</h1><div class="pm-row"><select id="pm-filter" aria-label="Filter by release"><option value="">All releases</option>${options(product.releases,filter)}</select>
     ${editAction('add','+ Add feature',filter,'pm-primary')}</div></div>
-    ${focus ? `<article class="pm-entry"><h2>${esc(focus.name)}</h2><p>${esc(focus.goal)}</p>${rollup(items)}</article>` : ''}
+    ${focus ? `<article class="pm-entry">${eyebrow(focus.type)}<h2>${esc(focus.name)}</h2><p>${esc(focus.goal)}</p>${rollup(items)}</article>` : ''}
     ${items.map(s => `<div class="pm-entry"><small>${esc(release(s).name)} · ${s.priority} priority</small>${featureCard(s)}</div>`).join('') || '<p>No features yet. Add one to define the first user experience.</p>'}`;
 }
 const targetName = id => graph.nodes.find(n => 'n:' + n.id === id)?.label || graph.infrastructure?.resources?.find(r => r.id === id)?.name || id;
@@ -120,7 +134,7 @@ function detail(s) {
   const f = feature(s);
   const siblings = product.slices.filter(t => t.feature === f.id && t !== s);
   const targets = targetsOf(s), paths = pathsOf(s);
-  return `<div class="pm-row pm-tools"><div class="pm-row">${button('overview','‹ Product map','','pm-link')}<span> / </span>${esc(release(s).name)}</div>
+  return `<div class="pm-row pm-tools"><div class="pm-row">${button('overview','‹ Product map','','pm-link')}<span> / </span>${button('focus',release(s).name, s.release,'pm-link')} ${eyebrow(release(s).type)}</div>
     <div class="pm-row">${editAction('edit','Edit feature',s.id)}${editAction('status','Update progress',s.id,'pm-primary')}</div></div>
     <div class="pm-detail"><article>
     ${eyebrow('Feature · ' + s.priority + ' priority')}<h1>${esc(f.name)}</h1><p>${esc(f.outcome)}</p>
@@ -145,10 +159,11 @@ function detail(s) {
 function renderProduct() {
   if (productView.hidden) return;
   const s = product?.slices.find(t => t.id === selected);
-  find('pm-overview').setAttribute('aria-pressed',selected !== 'list');
+  find('pm-overview').setAttribute('aria-pressed',selected !== 'list' && selected !== 'releases');
+  find('pm-releases').setAttribute('aria-pressed',selected === 'releases');
   find('pm-features').setAttribute('aria-pressed',selected === 'list');
   productView.innerHTML = `<div class="pm-wrap">${loadError ? `<p role="alert">${esc(loadError)}</p>` :
-    !product ? '<p>Opening product map…</p>' : s ? detail(s) : selected === 'list' ? listFeatures() : overview()}</div>`;
+    !product ? '<p>Opening product map…</p>' : s ? detail(s) : selected === 'list' ? listFeatures() : selected === 'releases' ? listReleases() : overview()}</div>`;
   if (find('pm-filter')) find('pm-filter').onchange = e => { filter = e.target.value; renderProduct(); };
 }
 function refreshProgress() {
@@ -181,13 +196,14 @@ document.addEventListener('click',event => {
   if (!productView.hidden && event.target.closest('#rq-read [data-card]')) architecture();
 },true);
 back.onclick = find('pm-overview').onclick = () => showProduct();
+find('pm-releases').onclick = () => showProduct('releases');
 find('pm-features').onclick = () => { filter=''; showProduct('list'); };
 find('pm-architecture').onclick = () => architecture();
 productView.onkeydown = e => e.stopPropagation();
 productView.hidden = true;
 if (!server.demo && !location.hash && !document.querySelector('dialog[open]')) showProduct();
 function syncProduct(data) {
-  ({ product, revision } = data);
+  ({ product, revision, releaseTypes } = data);
   const changed = JSON.stringify(requirements.map(r => r.id)) !== JSON.stringify(data.items.map(r => r.id));
   requirements.splice(0,requirements.length,...data.items);
   window.dispatchEvent(new Event('everspec-criteria'));
@@ -250,12 +266,13 @@ async function persist(draft,id=selected,additions=[]) {
 function editRelease(id) {
   const draft = structuredClone(product);
   const r = draft.releases.find(r => r.id === id);
-  form(r ? 'Edit MVP' : 'Add MVP',field('Release name','name',r?.name) +
-    field('What should users be able to do by this release?','goal',r?.goal,'',false,true),'Save MVP',get => {
-    const value = { name:get('name'),goal:get('goal') };
+  form(r ? 'Edit release' : 'Add release',field('Release name','name',r?.name) +
+    select('Release type','type',releaseTypes,r?.type || 'General') +
+    field('Release goal','goal',r?.goal,'What should change when this ships?',false,true),'Save release',get => {
+    const value = { name:get('name'),type:get('type'),goal:get('goal') };
     if (r) Object.assign(r,value);
     else draft.releases.push({ id:uid(), ...value });
-    return persist(draft,'');
+    return persist(draft,selected);
   });
 }
 function progress(s) {
@@ -327,18 +344,18 @@ function editFeature(releaseId,existing,suggestions=[]) {
   const start = () => {
     const choose = !existing && product.features.length ? `<label>Feature<select name="reuse"><option value="">Create a new feature</option>${options(product.features,f.id)}</select></label>` : '';
     const first = form(existing ? 'Edit feature' : 'Add feature',`
-      <label>MVP<select name="release">${options(product.releases,s.release)}</select></label>${choose}
+      <label>Release<select name="release">${options(product.releases,s.release)}</select></label>${choose}
       ${field('What do you want to build?','name',f.name,'Feature name')}
       ${field('Who is it for?','audience',f.audience,'People who will use it',true,true)}
       ${field('What outcome do you want?','outcome',f.outcome,'What changes for them?',true,true)}
-      ${field('What’s the smallest useful version?','scope',s.scope,'Describe what belongs in this MVP.',true,true)}
-      <p>Feature name, audience and outcome apply across MVPs. Scope and progress belong to this release.</p>`,
+      ${field('What belongs in this release?','scope',s.scope,'Describe the behavior or change to deliver.',true,true)}
+      <p>Feature name, audience and outcome apply across releases. Scope and progress belong to this release.</p>`,
     'Review scope', get => {
       s.release = get('release');
       const reuse = draft.features.find(t => t.id === get('reuse'));
       if (!existing) f = reuse || { id:uid() };
       if (draft.slices.some(t => t.id !== s.id && t.feature === f.id && t.release === s.release))
-        throw Error('This feature is already in that MVP. Edit it or choose another MVP.');
+        throw Error('This feature is already in that release. Edit it or choose another release.');
       Object.assign(f,{ name:get('name'),audience:get('audience'),outcome:get('outcome') });
       s.feature = f.id;
       s.scope = get('scope');
@@ -361,7 +378,7 @@ function editFeature(releaseId,existing,suggestions=[]) {
     const story = { id:uid(), title:`${f.audience} · ${s.scope}`.slice(0,500), checks:suggestions };
     const panel = form('Review scope',`
       <div class="pm-row"><b>${esc(f.name)}</b>${button('back','‹ Back','','pm-link')}</div>
-      <p>${esc(release(s).name)} · ${esc(s.scope)}</p>
+      <p>${esc(release(s).name)} · ${esc(release(s).type)} · ${esc(s.scope)}</p>
       ${existing ? '' : `<p>Local draft from your answers. Refine the story and checks before saving.</p>${storyFields(story,seed ? '' : s.scope)}`}
       ${field('Success measure','metric',s.metric,'How will you know it worked?',false,true)}
       ${field('Deferred scope','deferred',s.deferred,'What can wait?',false,true)}
@@ -413,7 +430,7 @@ function editFeature(releaseId,existing,suggestions=[]) {
 }
 function featureSpec(s) {
   const f = feature(s);
-  const spec = [`# ${f.name}`,`Product: ${graph.project.name} — ${product.vision}`,`MVP: ${release(s).name} ${release(s).goal}`,
+  const spec = [`# ${f.name}`,`Product: ${graph.project.name} — ${product.vision}`,`Release: ${release(s).name} (${release(s).type})`,release(s).goal && `Release goal: ${release(s).goal}`,
     `Audience: ${f.audience}`,`Outcome: ${f.outcome}`,`Scope: ${s.scope}`,s.deferred && `Out of scope: ${s.deferred}`,
     s.metric && `Success measure: ${s.metric}`,s.dependencies.length && `Dependencies: ${dependencyNames(s)}`,
     ...s.stories.flatMap(story => ['## ' + story.title,...story.checks.map(reqById).map(r => `- ${r.id} ${r.title}`)]),
@@ -447,7 +464,7 @@ buildButton.onclick = async event => {
   const populated = product.releases.filter(r => product.slices.some(t => t.release === r.id));
   form('Choose what to build',`<label>Build scope<select name="release">
     ${options(populated,selected === 'list' ? filter : '')}<option value="">Original project spec</option></select></label>
-    <p>Choose an MVP to include its features, stories and criteria. Open a feature to build it individually.</p>`,
+    <p>Choose a release to include its features, stories and criteria. Open a feature to build it individually.</p>`,
   'Review build',get => {
     const id = get('release');
     review(id ? product.slices.filter(s => s.release === id).sort(byPriority).map(featureSpec).join('\n\n') : server.spec);

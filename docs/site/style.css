@@ -124,7 +124,7 @@ footer .brand { margin-right: auto; color: var(--ink); font-size: 21px }
   nav { min-height: 72px }
   .hero, .walk, .features, .install { grid-template-columns: 100%; gap: 38px }
   .hero { padding: 56px 0 36px }
-  h1 { font-size: clamp(42px, 11.55vw, 80px); margin-block: 20px }
+  h1 { font-size: clamp(35px, 11.25vw, 80px); margin-block: 20px }
   .intro { width: auto }
   .illustration { margin: 0 auto; width: min(100%, 490px) }
   .belt .wrap { flex-wrap: wrap; justify-content: center; padding-block: 24px; gap: 16px 5% }

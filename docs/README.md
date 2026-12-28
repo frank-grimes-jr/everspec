@@ -1,12 +1,14 @@
 # Everspec documentation
 
+Everspec is a local command center for AI-native product development. Use it to plan a new product, improve an existing feature or verify a fix. Product goals, agent handoffs, implementation evidence and user observations stay connected across releases.
+
 [Start Everspec locally](../README.md#quick-start) to plan a release, build a feature or verify an existing project. The launcher opens the product map. The optional **Explore demo** tour opens a separate example.
 
 ## Choose a starting point
 
 | Goal | Start here |
 | --- | --- |
-| Define a first MVP | [Create a project](getting-started.md) and [plan a release](project-console.md#plan-a-release) |
+| Plan and compare releases | [Create a project](getting-started.md) and [plan a release](project-console.md#plan-a-release) |
 | Understand the progress colors | [Follow a support desk feature](project-console.md#follow-a-feature-from-plan-to-evidence) and [read progress](project-console.md#read-progress) |
 | Work with an existing codebase | [Map the code](getting-started.md#make-your-first-map) or [inspect GitHub changes](project-console.md#inspect-a-commit) |
 | Give a coding agent a specific task | [Scope a build or QA handoff](project-console.md#plan-a-release) |

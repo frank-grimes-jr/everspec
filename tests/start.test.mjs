@@ -95,6 +95,7 @@ test('startup keeps new work, reopened projects and the opt-in demo separate', {
   assert.equal((await post(create, { origin: 'https://example.org' })).status, 403);
   assert.equal((await post(create, { 'x-everspec-token': '' })).status, 403);
   assert.equal((await post({ action: 'open', id: '../examples/ai-dlc' })).status, 400);
+  assert.equal((await post({ ...create, releaseName:'Test', releaseType:'Unknown' })).status,400);
   for (const invalid of ['# Heading', ' ', 'a'.repeat(64001), 'test\0']) {
     assert.equal((await post({ ...create, spec: invalid })).status, 400);
   }
@@ -228,9 +229,12 @@ async function checkProduct(page, base, shot) {
   await page.goto(base);
   await page.fill('#name','Nightcap');
   await page.fill('#spec','Let returning players make progress in short sessions.');
-  await page.fill('#mvp','Player economy');
+  await page.fill('#release-name','Player economy');
+  assert.equal(await page.inputValue('#release-type'),'General');
+  await page.selectOption('#release-type','Enhancement');
   await click('#create');
-  await page.locator('.pm-root').waitFor();
+  await page.locator('.pm-root').waitFor({ timeout:30000 });
+  assert.match(await page.innerText('.pm-release'), /Enhancement/i);
   assert.equal(await page.locator('dialog[open]').count(),0);
   assert.equal(await page.evaluate(() => window.Everspec.graph.requirements.items.length),0);
   const url = page.url();
@@ -251,7 +255,7 @@ async function checkProduct(page, base, shot) {
   await click('[data-act=handoff]');
   await page.fill('#es-build-agent','Builder');
   const request = await page.inputValue('#es-build-request');
-  assert.match(request,/Player economy/);
+  assert.match(request,/Release: Player economy \(Enhancement\)/);
   assert.match(request,/src\/merchant/);
   assert.match(request,/The merchant offers a treasure map/);
   await click('#es-build-back');
@@ -290,9 +294,19 @@ async function checkProduct(page, base, shot) {
   await click('[data-pm]');
   await click('#pm-overview');
   await page.locator('.pm-card.green').waitFor();
+  await click('#pm-releases');
   await click('[data-act=release]');
   await field('name').fill('Group play');
+  await field('type').selectOption('MVP');
+  await field('goal').fill('Let friends play together.');
   await save();
+  await page.locator('.pm-releases article').last().getByText('Edit',{exact:true}).click();
+  assert.equal(await field('type').inputValue(),'MVP');
+  await field('type').selectOption('Modernization');
+  await save();
+  await page.locator('.pm-releases article').last().getByText('View features').click();
+  assert.match(await page.innerText('.pm-entry'),/Modernization/i);
+  await click('#pm-overview');
   await page.locator('.pm-branch').last().locator('[data-act=add]').click();
   await field('reuse').selectOption({ label:'Treasure hunting' });
   await field('scope').fill('Share the hunt with your group.');
@@ -306,6 +320,8 @@ async function checkProduct(page, base, shot) {
   await field('release').selectOption({ label:'Group play' });
   await save();
   assert.match(await page.inputValue('#es-build-spec'),/Share the hunt/);
+  assert.match(await page.inputValue('#es-build-spec'),/Group play \(Modernization\)/);
+  assert.match(await page.inputValue('#es-build-spec'),/Release goal: Let friends play together/);
   assert.doesNotMatch(await page.inputValue('#es-build-spec'),/Buy a map/);
   await click('#es-build-close');
   await page.route('**/api/console', route => {

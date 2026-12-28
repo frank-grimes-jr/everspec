@@ -7,7 +7,7 @@ The launcher displays the storage location at the bottom of **Projects**. By def
 | File in the project folder | What it holds |
 | --- | --- |
 | `spec.md` | Original project text, including an imported spec |
-| `.everspec/requirements.json` | Acceptance criteria and the optional product plan, including MVPs, stories, feature links, progress and observations |
+| `.everspec/requirements.json` | Acceptance criteria and the optional product plan, including releases, stories, feature links, progress and observations |
 | `.everspec/console.json` | Optional repository name, test plan and latest completed local validation summary |
 | `everspec/` | Blueprint inputs, generated map and viewer files |
 

@@ -5,7 +5,7 @@ The change author owns the first check. Escalate unexpected coverage removals, u
 
 ## Diagnose
 
-If the product map fails to load, preserve the full project directory before changing files. Inspect `.everspec/requirements.json` for valid JSON, unique IDs and story references to existing criteria. Restore the plan and criteria together from the same backup. After a revision conflict, preserve pending edits, reload and compare with the latest map before saving. Reopen a feature, inspect its criteria and confirm the expected MVP is selected in Build.
+If the product map fails to load, preserve the full project directory before changing files. Inspect `.everspec/requirements.json` for valid JSON, unique IDs and story references to existing criteria. Restore the plan and criteria together from the same backup. After a revision conflict, preserve pending edits, reload and compare with the latest map before saving. Reopen a feature, inspect its criteria and confirm the expected release is selected in Build. If an older project shows MVP, use **Releases** and **Edit** to reclassify it without recreating the feature.
 
 For a missing GitHub link or validation plan, verify that you opened the project through the launcher. Check the project's `.everspec/console.json` and preserve a copy before restoring a known working version. For amber checks, confirm the local app is running and inspect the [browser prerequisites](../project-console.md). Rerun on disposable test data. Never put a token in the plan.
 

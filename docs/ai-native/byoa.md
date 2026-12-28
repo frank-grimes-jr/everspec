@@ -4,7 +4,7 @@ A build engineer should be able to use the team's existing specialist. A QA lead
 
 ## Available today
 
-In a [launcher project](../project-console.md#plan-a-release), open a feature and choose **Build handoff** or **QA handoff**. The preview includes the product vision, selected MVP, feature scope, stories, criteria and mapped paths. For a whole release, choose **Build** from **Overview**, select the MVP and choose **Review build**. Review the text for sensitive context before copying it.
+In a [launcher project](../project-console.md#plan-a-release), open a feature and choose **Build handoff** or **QA handoff**. The preview includes the product vision, release name, type and goal (when set), feature scope, stories, criteria and mapped paths. For a whole release, choose **Build** from **Overview**, select the release and choose **Review build**. Review the text for sensitive context before copying it.
 
 The [Build handoff](../using-the-map.md#use-your-own-agent) prepares a request locally for Codex, Claude Code or GitHub Copilot CLI. The user selects a task, reviews the text and takes it to the named agent. Everspec cannot confirm who handled the request or what happened after it left the tab. The existing offline starter remains the default. A manually selected agent never changes the server engine.
 
