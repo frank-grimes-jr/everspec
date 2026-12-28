@@ -1,6 +1,7 @@
 // Local adapter protocol. Read one JSON message on stdin, write one receipt on stdout.
 import fs from 'node:fs';
 import path from 'node:path';
+import { reviewRequest } from './console/review.mjs';
 import { fleet } from './console/fleet.mjs';
 import { InputError } from './console/github.mjs';
 import { readProduct } from './console/product.mjs';
@@ -28,7 +29,8 @@ try {
   const { activities } = journal(action === 'status' ? undefined : message, 'adapter');
   const item = action === 'status' ? activities.find(a => a.id === id) : activities[0];
   if (item?.source !== 'adapter') throw new InputError('Unknown adapter activity.');
-  console.log(JSON.stringify({ id:item.id, seq:item.seq, state:item.state, request:item.request ?? null }));
+  console.log(JSON.stringify({ id:item.id, seq:item.seq, state:item.state, request:item.request ?? null,
+    ...(action === 'claim' && item.review ? {prompt:reviewRequest(item.review)} : {}) }));
 } catch (err) {
   console.error(err instanceof InputError ? err.message : 'Check the project folder and JSON input.');
   process.exitCode = 1;

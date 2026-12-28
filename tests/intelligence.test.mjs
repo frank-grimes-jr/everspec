@@ -198,3 +198,119 @@ test('corrupt settings and journal errors block exports and do not overwrite his
   assert.throws(()=>call(),/unavailable/);
   assert.equal(fs.readFileSync(file,'utf8'),'invalid');
 });
+
+function requestReview(setup) {
+  const {call} = setup;
+  const first=call();
+  const targets=first.cards.filter(c=>c.kind==='skill' && c.slice && !c.reviewId).map(c=>c.id);
+  const request={version:first.version,targets,harness:'My harness',session:'alias'};
+  const preview=call('previewReview',request);
+  const result=call('queueReview',{...request,confirm:true,fingerprint:preview.fingerprint});
+  const finding={reference:JSON.parse(result.prompt.split('\n').find(l=>l.startsWith('{"reference"'))).reference,
+    kind:'skill',title:'Duplicate debit check',evidence:['E1'],reason:'Check repeated debit attempts.',trial:'Replay a debit twice. Verify a single charge.'};
+  return {first,request,preview,...result,finding};
+}
+
+test('reviews need fresh authorization, retain an audit trail and never count their own activity',t=>{
+  const setup=fixture(t);
+  const {call,record,assign,input,decide,draft}=setup;
+  assign('one','failed');
+  const before=call();
+  const details={version:before.version,targets:[before.cards[0].id],harness:'my tool'};
+  assert.throws(()=>call('queueReview',details),/confirm/);
+  assert.throws(()=>call('previewReview',{...details,targets:['bogus']}),/feature suggestion/);
+  const {claim,preview,prompt,request,finding}=requestReview(setup);
+  assert.doesNotMatch(prompt,/Private summary|Private details|Keep private|alias|Internal evidence/);
+  assert.match(prompt,/merchant debits/);
+  assert.equal(claim.fingerprint,preview.fingerprint);
+  assert.equal(record().activities[0].state,'queued');
+  assert.equal(call().stats.assignments,1);
+  assert.throws(()=>call('queueReview',{...request,confirm:true,fingerprint:claim.fingerprint}),/changed/);
+  const latest={...request,version:call().version};
+  const fresh=call('previewReview',latest);
+  assert.notEqual(fresh.fingerprint,claim.fingerprint);
+  assert.throws(()=>call('queueReview',{...latest,confirm:true,fingerprint:fresh.fingerprint}),/already active/);
+  assert.throws(()=>call('queueReview',{...latest,harness:'Other',confirm:true,fingerprint:fresh.fingerprint}),/confirm/);
+  const {id,seq}=claim;
+  assert.equal(call('readReview',{id,seq}).prompt,prompt);
+  const finish=f=>record({action:'report',id,seq,state:'completed',finding:f});
+  assert.throws(()=>finish({...finding,evidence:['E7']}),/evidence/);
+  assert.throws(()=>finish({...finding,trial:'password=hiddenValue'}),/credentials/);
+  assert.throws(()=>finish({...finding,reference:'wrong'}),/reference/);
+  assert.throws(()=>finish({...finding,run:'install'}));
+  assert.throws(()=>finish(undefined));
+  const completed=finish(finding);
+  assert.equal(completed.activities[0].finding.title,finding.title);
+  assert.equal(call().stats.assignments,1);
+  const report=call();
+  assert.equal(report.cards[0].reviewId,id);
+  assert.equal(report.cards[0].status,'open');
+  assert.equal(draft(report).patch,undefined);
+  assert.match(draft(report).guide,/Replay a debit twice/);
+  decide(report,'approve');
+  assert.ok(draft(call()).patch);
+  input.repo='other/project';
+  assert.ok(!call().cards.some(c=>c.reviewId));
+  assert.throws(()=>call('readReview',{id,seq}));
+  record({action:'rollback',id,seq:completed.activities[0].seq,target:seq,reason:'Repeat review'});
+  assert.equal(record().activities[0].finding,undefined);
+  assert.equal(record().activities[0].events[1].finding.title,finding.title);
+});
+
+test('adapter reviews respect control acknowledgments, multiple scopes, source and immutable history', t=>{
+  const setup=fixture(t);
+  const {record,input,call,folder}=setup;
+  const p=input.snapshot.product;
+  p.features.push({id:'trade',name:'Player trade',outcome:'Each player receives one item.'});
+  p.slices.push({...p.slices[0],id:'swap',feature:'trade'});
+  const {claim,prompt,finding}=requestReview(setup);
+  assert.match(prompt,/Player trade/);
+  assert.throws(()=>record({...claim,harness:'wrong'},'adapter'));
+  const a=record(claim,'adapter').activities[0];
+  const {id}=a;
+  const pause=record({action:'request',request:'pause',id,seq:a.seq}).activities[0];
+  const reply={action:'report',id,seq:pause.seq,state:'completed',finding:{...finding,kind:'agent',evidence:['E1','E2']}};
+  assert.throws(()=>record(reply,'adapter'),/controls/);
+  const stopped=record({action:'report',id,seq:pause.seq,state:'paused',detail:'Paused'},'adapter').activities[0];
+  const pending=record({action:'request',id,seq:stopped.seq,request:'resume'}).activities[0];
+  const live=record({action:'report',id,seq:pending.seq,state:'running',detail:'Ready'},'adapter').activities[0];
+  record({action:'seal',head:record().head});
+  assert.throws(()=>record({...reply,seq:live.seq}),/source/);
+  record({...reply,seq:live.seq},'adapter');
+  assert.equal(call().cards[0].citations.length,2);
+  assert.equal(call().cards[0].kind,'agent');
+  assert.equal(fleet(folder)().activities[0].state,'completed');
+  assert.ok(record().seal);
+  assert.equal(call().stats.sessions,0);
+});
+
+test('an abstention stays in history and paused observation blocks new review packets',t=>{
+  const setup=fixture(t);
+  const {call,configure,record}=setup;
+  const {claim:{id,seq},finding,request}=requestReview(setup);
+  record({action:'report',id,seq,state:'completed',finding:{...finding,kind:'none'}});
+  assert.equal(call().cards.filter(c=>c.reviewId).length,0);
+  configure(call(),{agents:false});
+  assert.throws(()=>call('previewReview',request),/Enable/);
+  configure(call(),{enabled:false});
+  assert.throws(()=>call('previewReview',request),/paused/);
+});
+
+test('a harness can claim the approved prompt and return a product observation through the CLI', t=>{
+  const setup=fixture(t);
+  const {call,root,record}=setup;
+  const {claim,prompt,finding}=requestReview(setup);
+  const cli=body=>JSON.parse(execFileSync(process.execPath,['tools/agent.mjs',root],{input:JSON.stringify(body),encoding:'utf8'}));
+  const receipt=cli(claim);
+  assert.equal(receipt.prompt,prompt);
+  assert.equal(receipt.state,'running');
+  const status=cli({action:'status',id:receipt.id});
+  assert.equal(status.prompt,undefined);
+  const answer=cli({action:'report',id:receipt.id,seq:receipt.seq,state:'completed',finding:{...finding,kind:'product'}});
+  assert.equal(answer.state,'completed');
+  const report=call(),c=report.cards[0];
+  assert.equal(c.kind,'outcome');
+  assert.equal(c.reviewId,receipt.id);
+  assert.throws(()=>call('observeDraft',{id:c.id,version:report.version}));
+  assert.equal(record().activities[0].events.length,3);
+});

@@ -58,3 +58,5 @@ There is no installed hook or persistent worker. Review digests cover declared i
 ## Everspec Intelligence
 
 The launcher projects a verified agent journal, current product snapshot, linked skill registry and latest validation into release and feature recommendations. The Observer runs local rules on demand. The browser polls while visible. No daemon, provider integration or repository write access is required. The [product handoff](../intelligence.md) is a separate export after human review.
+
+A user initiates a review from Agents or Intelligence. The viewer builds a small evidence snapshot from linked Observer cards. A queued Intelligence Agent activity owns the approved snapshot. A trusted adapter or manual handoff supplies the external reasoning step. Current findings feed the recommendation view. Review assignments never contribute to recurring work counts.

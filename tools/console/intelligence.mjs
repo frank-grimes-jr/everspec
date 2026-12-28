@@ -65,7 +65,7 @@ export function observe({snapshot, journal, lastRun, registry, config, now, repo
     stats.checks += new Set(checks.map(c => c.id)).size;
   }
   for (const a of config.agents ? journal.activities : []) {
-    if (!recent(a.at)) continue;
+    if (a.review || !recent(a.at)) continue;
     if (a.source === 'runner') {
       if (!config.release && config.checks) stats.runs++;
       continue;
@@ -111,13 +111,14 @@ export function observe({snapshot, journal, lastRun, registry, config, now, repo
       const confidence = kind === 'outcome' ? 'Direct' : distinct >= 5 && trouble.length >= 2 ? 'High' :
         recurring || failed.some(c => c.source === 'Independent') ? 'Moderate' : 'Early';
       const event = decisions.get(id);
-      let impact;
-      if (event?.action === 'adopt' && event.context === fingerprint([key,g.name,g.releaseName,repo])) {
-        const fresh = work.filter(row => row.started > event.at && ['completed','failed'].includes(row.state));
-        impact = { at:event.at, total:event.total, failures:event.failures, subsequent:fresh.length,
+      const impactSince = adoption => {
+        const fresh = work.filter(row => row.started > adoption.at && ['completed','failed'].includes(row.state));
+        return { at:adoption.at, total:adoption.total, failures:adoption.failures, subsequent:fresh.length,
           failed:fresh.filter(row => row.state === 'failed').length };
-      }
-      cards.push({ ...scope,goal,impact, id, kind, reason, reuse, confidence, samples, distinct, urgent:!!urgent,focus,trial,
+      };
+      const impact = event?.action === 'adopt' && event.context === fingerprint([key,g.name,g.releaseName,repo])
+        ? impactSince(event) : undefined;
+      cards.push({ ...scope,goal,impact,impactSince,reviewCount:work.filter(row=>row.state==='review').length, id, kind, reason, reuse, confidence, samples, distinct, urgent:!!urgent,focus,trial,
         context:fingerprint([key,g.name,g.releaseName,repo]),
         starter:kind !== 'outcome' && starter,
         checks:sortedChecks.slice(0,12), checkCount:checks.length, criteria:[...new Set([...failed.map(c => c.id),...ids])].slice(0,12), criterionCount:ids.length, evidence:work.slice(0,12),

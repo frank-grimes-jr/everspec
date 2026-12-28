@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { defaults, fingerprint, day, observe } from './intelligence.mjs';
+import { prepareReview, reviewCards, reviewRequest, scopeStamp } from './review.mjs';
 import { adoption } from './adoption.mjs';
 import { InputError } from './github.mjs';
 
@@ -101,21 +102,43 @@ export function observer(folder,journal,clock=Date.now) {
       if (polling && version === body.version && cache.version === version && now-cache.at < 60000)
         return { unchanged:true };
       // Cache only the fields used for analysis, never prompts, event details or raw sessions.
-      const activities = view.activities.map(({id,seq,at,source,state,session,agent,harness,slice,title,started,events}) =>
-        ({id,seq,at,source,state,session,agent,harness,slice,title:slice ? undefined : title,started:started ?? events[0].at}));
+      const activities = view.activities.map(({id,seq,at,source,state,session,agent,harness,slice,title,started,events,review,finding}) =>
+        ({id,seq,at,source,state,session,agent,harness,slice,review,finding,title:slice ? undefined : title,started:started ?? events[0].at}));
       cache = { policy,version,at:now,head:view.head,view:{head:view.head,activities} };
       const history = state.history.filter(e => e.at >= now-config.retention*day);
       const decisions = new Map(history.map(e => [e.id,e]));
       const report = observe({...input,config,journal:{activities},now,decisions});
       const visible = new Set();
-      for (const item of report.cards) {
+      const decorate = item => {
         visible.add(item.id);
         if (item.kind !== 'outcome') {
           const {file,guide} = adoption(item,input.snapshot,input.repo);
           item.signature = fingerprint([item.signature,file,guide]);
         }
         item.status = status(decisions.get(item.id),item,now);
+      };
+      report.cards.forEach(decorate);
+      if (['previewReview','queueReview','readReview'].includes(body.action)) {
+        check(config.agents,'Enable assignment activity in Observer settings first.');
+        if (body.action === 'readReview') {
+          const a = activities.find(a=>a.id===body.id && a.review);
+          check(a && ['queued','running'].includes(a.state) && a.seq === body.seq,'Review unavailable or changed.');
+          check(JSON.parse(a.review).every(r=>report.cards.some(c=>scopeStamp(c)===r.stamp)),'Scope changed. Prepare a fresh review.');
+          return {prompt:reviewRequest(a.review)};
+        }
+        check(body.version === version,'Evidence changed. Refresh and preview again.');
+        const {assignment,prompt} = prepareReview(report,input.snapshot,body);
+        if (body.action === 'previewReview') return {prompt,fingerprint:assignment.fingerprint};
+        check(body.confirm === true && assignment.fingerprint === body.fingerprint,'Preview and confirm this evidence first.');
+        const result = journal({...assignment,action:'queueIntelligence',harness:body.harness,
+          session:body.session,head:view.head});
+        const {id,seq,agent,harness,fingerprint:hash} = result.activities[0];
+        return {prompt,claim:{action:'claim',id,seq,agent,harness,fingerprint:hash}};
       }
+      const extra = reviewCards(report.cards,activities.filter(a=>a.at>=now-config.days*day && a.at<=now),decisions);
+      extra.forEach(decorate);
+      report.cards.unshift(...extra);
+      for (const card of report.cards) delete card.impactSince;
       if (body.action === 'observe') return { ...report,config,policy,version,repo:input.repo,
         history:history.reverse().filter(e => !config.release || visible.has(e.id)).slice(0,100),at:now,registered:input.registry?.skills?.length || 0 };
       const card = report.cards.find(c => c.id === body.id);

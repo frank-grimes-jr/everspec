@@ -1,10 +1,14 @@
 # Everspec Intelligence
 
-Open a launcher project and choose **Intelligence**. The Observer reads that project's evidence locally. It proposes a procedure for a developer to follow or a specific job for a separate reviewer. Your product team decides what to adopt.
+Open **Intelligence** to see what the team could reuse or improve. A **skill** gives someone a repeatable procedure. An **agent brief** gives an independent reviewer a job, limits and a result to return. Start with either one.
 
 ![A failed check for conflicting edits, the proposed two-tab procedure and the assignments that led to it.](ai-native/intelligence.png)
 
 [How the Observer works](observer.md) explains the evidence rules, their limits and a five-session example.
+
+## Ask your harness for a second opinion
+
+Select **Ask Intelligence Agent** to compare up to four features. You preview the evidence and choose which tool receives it. Follow the [review walkthrough](intelligence-agent.md) to record a finding in the Agent Command Center.
 
 ## Try the first recommendation
 

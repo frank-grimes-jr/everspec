@@ -39,6 +39,10 @@ The layout engine ([elkjs](https://github.com/kieler/elkjs) 0.9.3, EPL-2.0) and 
 
 Product drafts can contain feature names, intended outcomes, criterion text and the name of a suggested capability. Treat these as untrusted data. Inspect them before downloading a patch or sharing a handoff. A copied request uses the receiving harness's permissions. Confirm the destination, diff, tests and proposed push in that harness. The Observer has no GitHub write permission or tool for starting an agent.
 
+## Intelligence Agent handoffs
+
+Only queue evidence you can retain in the agent journal and share with the chosen harness. An approved request records feature and release labels, short goals and criteria, counts, result states and reuse indicators. The journal also stores the submitted finding. This data survives clearing Observer decisions. Review the [handoff and retention details](intelligence-agent.md#what-gets-recorded) before enabling immutable mode. The local adapter can read project data. Configure tool and network restrictions in the harness itself.
+
 ## Sharing an agent request
 
 [Agent Command Center](project-console.md#agent-command-center) records manual summaries, adapter reports and local validation results in the project folder. It hashes supplied session references and excludes the journal from shared maps. The launcher checks new journal entries and validation inputs for common credentials. These checks can miss sensitive content. Review text before submission, especially before enabling immutable mode.

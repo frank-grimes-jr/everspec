@@ -2,7 +2,17 @@
 
 ## Unreleased
 
-- **Everspec Intelligence** adds a local Observer, starter skills and reviewer briefs, evidence links, reuse suggestions and adoption tracking. Approved drafts can travel to a product repository as a file, Git patch or draft PR request for a Git-enabled harness.
+### Everspec Intelligence Release 2
+
+- [Ask your own agent](docs/intelligence-agent.md) to review evidence from up to four features and propose one change or explain what is missing.
+- Track the request, its evidence and the returned finding in the Agent Command Center. Use a manual handoff or connect a local adapter.
+- Review each draft before export. The Observer excludes Intelligence Agent assignments from repeated-work counts.
+
+### Everspec Intelligence Release 1
+
+- The [local Observer](docs/observer.md) suggests reusable skills and reviewer briefs, links to supporting checks and comparisons after adoption. Approved drafts can travel to a product repository as a file, a Git patch or a draft PR request.
+
+### Product planning and agent activity
 
 - The **Agent Command Center** links assignments, sessions and instructions to features and outcomes. Track handoffs manually or use the local adapter protocol. Local validation runs appear automatically.
 - Inspect state changes in **Event viewer**, check the project history and optionally make event files read-only. Roll back a manual record by appending a new event with a reason.

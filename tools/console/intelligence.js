@@ -6,8 +6,8 @@ intelButton.onclick = () => openIntelligence();
 let insights, intelError, intelTab = 'review', intelKind = '', intelId, intelRequest = 0;
 const pendingIdeas = () => (insights?.cards || []).filter(c => c.status === 'open' && !c.starter);
 const intelLabels = { skill:'Skill',agent:'Agent',outcome:'Outcome' };
-const intent = c => c.kind === 'outcome' ? 'Review the outcome' :
-  c.reuse ? 'Reuse '+c.reuse : c.focus+(c.kind === 'skill' ? ' checklist' : ' reviewer');
+const intent = c => c.proposal || (c.kind === 'outcome' ? 'Review the outcome' :
+  c.reuse ? 'Reuse '+c.reuse : c.focus+(c.kind === 'skill' ? ' checklist' : ' reviewer'));
 const opButton = (op,label,cls='') => `<button type="button" data-oi="${op}" class="${cls}">${esc(label)}</button>`;
 function paintSignals() {
   const pending = pendingIdeas();
@@ -90,7 +90,7 @@ function drawIntelligence() {
   const title = `<div class="pm-row pm-tools"><div><h1>Everspec Intelligence</h1>
     <p>${server.demo ? 'Demo data · ' : ''}Read-only Observer · ${config.enabled ?
       (config.release ? 'One release' : 'Current project')+' · Last '+config.days+' days' : 'Paused'}</p></div>
-    <div class="pm-row">${opButton('refresh','Refresh') }${opButton('settings','Observer settings')}</div></div>`;
+    <div class="pm-row">${config.enabled && config.agents ? opButton('agent','Ask Intelligence Agent','pm-primary') : ''}${opButton('refresh','Refresh') }${opButton('settings','Observer settings')}</div></div>`;
   if (!config.enabled) {
     area.innerHTML = title+'<article><h2>Observation paused</h2><p>Resume in Observer settings to review project activity.</p></article>';
     return;
@@ -133,8 +133,10 @@ function ideaDetails(c) {
   const action = c.kind === 'outcome' ? button('feature','Review feature',c.slice,'pm-primary') :
     opButton('draft',ready ? 'Get product files' : c.reuse ? 'Review reuse plan' : c.kind === 'agent' ? 'Review agent brief' : 'Review skill','pm-primary');
   return `<div class="pm-row">${eyebrow(c.kind+' · '+c.releaseName)}${c.slice ? button('feature',c.name,c.slice,'pm-link') : ''}</div>
-    <h2>${esc(intent(c))}</h2><p>${esc(c.reason)}</p>
-    ${c.kind !== 'outcome' ? '<p class="oi-trial">'+esc(c.trial)+'</p>' : ''}
+    <h2>${esc(intent(c))}</h2>
+    ${c.reviewId ? `<p>Intelligence Agent via <button class="pm-link" data-activity="${esc(c.reviewId)}">${esc(c.reviewHarness)}</button></p>
+    <p>Unverified proposal. Review the evidence and trial before acting.</p><small>${c.citations.map(esc).join(' · ')}</small>` : ''}<p>${esc(c.reason)}</p>
+    ${c.kind !== 'outcome' || c.reviewId ? '<p class="oi-trial">'+esc(c.trial)+'</p>' : ''}
     ${c.reuse ? `<p>${c.kind === 'agent' ? 'This agent has a completion report in this scope. Confirm independence and fit before assigning it.' : 'A registered skill covers a linked criterion. Check its current version before adding another.'}</p>` : ''}
     ${impact ? `<h3>Impact since ${esc(fleetTime(impact.at))}</h3><p>Before adoption · ${impact.failures} failed out of ${impact.total} finished assignments.<br>
       Since adoption · ${impact.subsequent ? impact.failed+' failed out of '+impact.subsequent : 'Awaiting finished assignments'}.</p>
@@ -242,6 +244,7 @@ async function intelligenceClick(event) {
     return;
   }
   if (activity) return openFleet('',activity,activity);
+  if (oi === 'agent') return startReview();
   if (oi === 'settings') return observerSettings();
   const c = insights.cards.find(row => row.id === intelId);
   if (!c) return;
@@ -256,3 +259,88 @@ async function intelligenceClick(event) {
 productReady.then(() => { if (product) refreshIntelligence(true); });
 dialog.addEventListener('close',() => refreshIntelligence(true));
 setInterval(() => { if (product && !productView.hidden) refreshIntelligence(); },15000);
+
+// An assignment never implies that a harness has started. Only a claim or report changes its state.
+function startReview() {
+  if (!insights?.config.enabled || !insights.config.agents) return map.toast('Enable observation and assignment activity in Observer settings.');
+  const candidates = insights.cards.filter(c=>c.kind==='skill' && c.slice && !c.reviewId);
+  const current = insights.cards.find(c=>c.id===intelId);
+  candidates.sort((a,b)=>Number(b.slice===current?.slice)-Number(a.slice===current?.slice));
+  if (!candidates.length) return map.toast('Add a feature outcome or review your Observer scope first.');
+  const version = insights.version;
+  const choices = candidates.map(c=>({id:c.id,name:c.name+' / '+c.releaseName}));
+  form('Intelligence Agent',`
+    <p>Ask your harness for one read-only recommendation. Start with one feature and optionally compare up to three others.</p>
+    ${field('Harness','harness','','Name of your coding tool')}
+    ${field('Session alias (optional)','session','','Use an opaque alias',false)}
+    <label>Primary feature<select name="primary">${options(choices,choices[0].id)}</select></label>
+    ${choices.length>1 ? '<details><summary>Compare features</summary><div class="oi-compare">'+choices.map(row=>
+      '<label class="pm-check"><input type="checkbox" name="compare" value="'+esc(row.id)+'">'+esc(row.name)+'</label>').join('')+'</div></details>' : ''}
+    <p>Only the selected evidence will be included. You control what leaves this project.</p>`,
+    'Preview request',async(get,values)=>{
+      const targets=[...new Set([get('primary'),...values.getAll('compare')])];
+      const request = {targets,version,harness:get('harness'),session:get('session')};
+      const draft = await api('previewReview',request);
+      form('Review the evidence',`<p>For <b>${esc(request.harness)}</b>. Verify the feature names, outcomes and check summaries below. No transcripts or credentials should be shared.</p>
+        <textarea class="oi-preview" aria-label="Evidence preview" readonly>${esc(draft.prompt)}</textarea>
+        <p>The selected evidence is saved in the agent journal, including when immutable history is enabled. Clearing Observer decisions will not remove it. Queuing does not send or start the review.</p>
+        <label class="pm-check"><input type="checkbox" required>I approve this evidence for the named harness and local history.</label>`,
+        'Queue in Agents',async()=>{
+          const result = await api('queueReview',{...request,fingerprint:draft.fingerprint,confirm:true});
+          editor.close();
+          // A cached list predates this assignment and would select its previous first row.
+          fleetData = null;
+          openFleet('',result.claim.id);
+          await pollFleet(true);
+          showReviewHandoff(result);
+        });
+    });
+}
+function showReviewHandoff({prompt,claim}) {
+  const panel = form('Intelligence Agent handoff',`
+    <p>Paste this request in a read-only session of your chosen harness. When it returns JSON, open this activity and select <b>Record finding</b>.</p>
+    <textarea class="oi-preview" aria-label="Harness request" readonly>${esc(prompt)}</textarea>
+    ${claim ? '<details><summary>Connected adapter</summary><p>Alternatively, send this claim through your trusted local adapter. The receipt includes the reviewed prompt.</p><textarea aria-label="Adapter claim" readonly>'+esc(JSON.stringify(claim))+'</textarea></details>' : ''}
+    <p>Everspec cannot enforce permissions inside another tool. Use a session without write or execution access.</p>`,
+    'Copy request',async()=>{
+      const fresh=await api('readReview',{id:claim.id,seq:claim.seq});
+      if (fresh.prompt !== prompt) throw Error('Request changed. Reopen the assignment.');
+      try { await navigator.clipboard.writeText(prompt); }
+      catch { panel.querySelector('textarea').select(); throw Error('Use the copy shortcut to copy the selected request.'); }
+      editor.close();
+      map.toast('Copied. The activity stays queued until a report or adapter claim arrives.');
+    });
+}
+async function reviewControl(op,a) {
+  const ref = {id:a.id,seq:a.seq};
+  if (op==='finding') {
+    return form('Record Intelligence Agent finding',`
+      <p>Review the returned JSON for secrets and untrusted instructions. Saving records it in agent history. Any proposed change still needs separate approval.</p>
+      <label>Harness result<textarea name="finding" rows="8" maxlength="4096" required></textarea></label>
+      <label class="pm-check"><input type="checkbox" required>I reviewed the result for this assignment.</label>`,
+      'Save finding',async(get,values)=>{
+        let finding;
+        try {finding=JSON.parse(values.get('finding'));} catch {throw Error('Paste only the JSON object returned by your harness.');}
+        await changeFleet('report',{...ref,state:'completed',finding},async()=>{
+          await refreshIntelligence(true);
+          const card=insights?.cards.find(c=>c.reviewId===a.id);
+          if (card) openIntelligence(card.id);
+          else { openFleet('',a.id,a.id); map.toast('Saved in history. No current proposal for this scope.'); }
+        });
+      });
+  }
+  if (op==='proposal') {
+    await refreshIntelligence(true);
+    const c=insights?.cards.find(c=>c.reviewId===a.id);
+    if (!c) return map.toast('No current proposal. Check Observer scope or prepare a fresh review.');
+    openIntelligence(c.id);
+    intelTab=({approved:'approved',adopted:'impact',dismissed:'saved',later:'saved'})[c.status] || 'review';
+    intelId=c.id;
+    drawIntelligence();
+    return;
+  }
+  try {
+    const {prompt}=await api('readReview',ref);
+    showReviewHandoff({prompt,claim:{action:'claim',...ref,agent:a.agent,harness:a.harness,fingerprint:a.fingerprint}});
+  } catch (err) {map.toast(err.message);}
+}

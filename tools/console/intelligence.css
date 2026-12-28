@@ -36,3 +36,6 @@
   .product-open header #pm-nav {max-width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
   .product-open header #pm-nav .btn {flex:none;padding:0 4px}
 }
+
+.oi-compare {max-height:190px;overflow:auto;padding:6px}
+#pm-editor [aria-label="Adapter claim"] {width:100%;min-height:96px}

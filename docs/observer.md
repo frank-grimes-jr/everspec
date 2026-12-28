@@ -58,6 +58,10 @@ One failed assignment could be a test setup problem. The Observer cannot determi
 
 These labels describe the amount and type of evidence. They are heuristics. They do not predict whether a recommendation will work. A completed assignment is a report from the harness. Local checks and independent verification remain separate. Neither alone establishes that users achieved the intended outcome.
 
+## When to ask the Intelligence Agent
+
+If several features appear to have a common problem, you can [ask your harness for a review](intelligence-agent.md). The Observer supplies a bounded evidence summary. Your chosen harness interprets the evidence and can return a recommendation or explain what is missing. The Agent Command Center records that assignment separately. The Observer excludes these assignments from its own activity counts.
+
 ## What stays under your control?
 
 The Observer has no model cost, tools for changing code or authority to approve work. It cannot infer an architectural cause across unrelated features, learn new rules from dismissals or watch sessions outside the project. Closing the viewer stops observation. The underlying project history remains available when you reopen it.

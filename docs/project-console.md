@@ -156,6 +156,8 @@ Open **Intelligence** in the project header or follow a recommendation on a feat
 
 [Review a draft and use it in your product](intelligence.md) with a single file, Git patch or draft PR request. The linked repository stays read-only in Everspec.
 
+Choose **Ask Intelligence Agent** in either workspace for a [review with your harness](intelligence-agent.md). Confirm the evidence and track the assignment in **Agents**. A connected adapter can claim the request and return a finding. Manual handoffs work with any tool that can return JSON.
+
 ## Inspect a commit
 
 Choose **GitHub**. Paste a GitHub.com repository URL or enter `owner/repository`, then select **Link repository**. Select a commit to review each file's additions and deletions. **Refresh** retrieves the latest 20 commits on the default branch. **Disconnect** removes the saved link. The demo keeps its link only in memory.

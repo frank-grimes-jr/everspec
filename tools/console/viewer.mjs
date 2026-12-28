@@ -111,7 +111,7 @@ async function handle(req, res, graph) {
     let body;
     try { body = JSON.parse(raw); } catch { return send(400, {}); }
     const root = path.dirname(folder);
-    if (['observe','observeSettings','observeDecision','observeDraft'].includes(body?.action)) {
+    if (['previewReview','queueReview','readReview','observe','observeSettings','observeDecision','observeDraft'].includes(body?.action)) {
       return send(200,intelligence(body,() => {
         const { repo,lastRun } = settings();
         return { snapshot:demo ? demoProduct(graph) : readProduct(root,graph),repo,lastRun,

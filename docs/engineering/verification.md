@@ -78,3 +78,5 @@ These checks exercise the local tool. They provide no production deployment evid
 ## Everspec Intelligence
 
 On Windows with Node.js 24.17.0, the disposable launcher walkthrough exercised a failing local check, a linked product target, a draft PR preview, approval, patch download, adoption, dismissal, restoration and pausing. The focused Observer suite applied both a skill patch and a reviewer brief to a temporary Git repository and compared each file to its preview. It rejected stale approvals, changed repositories and corrupt inputs. No branch was pushed or live PR opened.
+
+The Windows review tests ran the actual adapter CLI against a disposable launcher project. A matching claim returned the approved prompt. A product finding appeared without export rights. Separate tests covered stale requests, unknown references, duplicate reviews, manual rollback, control acknowledgements, abstention, sealed event replay and approval before skill export. Browser tests used synthetic results. No live provider was invoked.

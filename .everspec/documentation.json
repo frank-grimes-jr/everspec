@@ -5,11 +5,11 @@
       "id": "n:everspec",
       "label": "Local map and Build",
       "review": {
-        "digest": "42815d2fea368efb8622d2a52df0a9b56ade3340d564e74b21fa06f375844342",
-        "assessment": "Reviewed the Observer boundary, project history, launcher and product adoption walkthrough. Verified the documentation recovery drill."
+        "digest": "9179b6b16b27d0ef37088470f87243c84177ec60eec61e1ed1361a0a3030f7a6",
+        "assessment": "Reviewed the distinction between local Observer rules and external harness execution, release scope, project privacy, review request retention and recovery evidence. Verified package checksums."
       },
       "drill": {
-        "digest": "a9e0eff4afaedd01d22c6bc63102cdfc120f7ef645d839343af5acb6a5e4be87",
+        "digest": "2ee4d0ab9174163d933e8e8225266f88af7313c7f931f444fcdee6cdcd6247e2",
         "environment": "Disposable Windows fixture with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
@@ -36,11 +36,11 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "c931ba35aad1f40f6851374d7d444bb576bdf6691008d8d88bbbe760dbe17604",
-        "assessment": "Checked skill and reviewer suggestions, scope and evidence limits against the worked example. Verified draft approvals and product patch application in disposable repositories."
+        "digest": "dbc8ca75ada9cec93a3f6f3d869964c1045db58fdd6f31e0ce136176e0f1e1fc",
+        "assessment": "Reviewed the Release 2 handoff, evidence and approval boundaries against the agent journal and adapter. Checked the product walkthrough, release notes and 178 local documentation links. Confirmed the recovery rehearsal on a disposable project."
       },
       "drill": {
-        "digest": "bcf77e62c53f5078ac30a6ae32309a76fbf209317d5f2ef357052a7309d587a5",
+        "digest": "34c63c9099f7075764032d9828a65f3a72054b99c9808e2a20b2ed9fb9e439ca",
         "environment": "Disposable Windows project with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"

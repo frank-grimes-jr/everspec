@@ -144,7 +144,7 @@ The tests use Node's built-in test runner, so there's nothing to install (`npm t
 | `product.test.mjs` | Product storage, legacy requirements, feature reuse, outcome evidence and stale saves |
 | `console.test.mjs` | GitHub response handling, local validation and optional browser journeys |
 | `fleet.test.mjs` | Journal integrity and recovery, concurrent adapters, session correlation, immutable mode, rollback and rejection of sensitive fields |
-| `intelligence.test.mjs` | Observer evidence, reuse, retention, scope, approval, product patch application and PR handoff boundaries |
+| `intelligence.test.mjs` | Observer evidence, harness review requests, CLI claims, structured findings, reuse, retention, scope, approval, product patch application and PR handoff boundaries |
 | `sandboxed.test.mjs` | a map whose browser refuses storage, the clipboard or new windows (a sandboxed frame, strict settings): settings kept in memory for the visit, no tour on its own, `#tour=0`, "Copied" only when it was, the address shown when a window is blocked, and nothing changed where storage works (the page's own code run against a pretend browser, not a real frame) |
 
 Sample projects are written to a temp folder by `helpers.mjs` (`shopApp()`) or copied from `tests/fixtures/`. Anything secret-looking is assembled at runtime, so no real-looking key is ever committed.

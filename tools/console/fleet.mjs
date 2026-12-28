@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { privateText } from './private-text.mjs';
+import { reviewKey, validateFinding, validateReview } from './review.mjs';
 import { InputError } from './github.mjs';
 
 const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -12,8 +13,8 @@ const states = ['queued','running','paused','review','completed','failed','cance
 const terminal = new Set(['completed','failed','cancelled']);
 const requests = { running:['pause','cancel'], paused:['resume','cancel'], queued:['cancel'], review:['resume','cancel'] };
 const sources = ['operator','adapter','runner'];
-const eventFields = new Set(['seq','previous','at','source','kind','detail','id','state','assignment','target','reason','request','digest']);
-const assignmentFields = new Set(['agent','harness','title','instruction','outcome','source','session','slice','fingerprint']);
+const eventFields = new Set(['seq','previous','at','source','kind','detail','id','state','assignment','target','reason','request','digest','finding']);
+const assignmentFields = new Set(['agent','harness','title','instruction','outcome','source','session','slice','fingerprint','review']);
 function requireValue(condition, message = problem) {
   if (!condition) throw new InputError(message);
 }
@@ -94,7 +95,15 @@ function checkRecord(event, item) {
   requireValue(typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id) && states.includes(state));
   if (assignment !== undefined) {
     requireValue(assignment && Object.entries(assignment).every(([k,v]) =>
-      assignmentFields.has(k) && typeof v === 'string' && v.length > 0 && v.length <= 500));
+      assignmentFields.has(k) && typeof v === 'string' && v.length > 0 && v.length <= (k === 'review' ? 6000 : 500)));
+  }
+  if (assignment?.review) {
+    requireValue(kind === 'assigned' && source === 'operator' || kind === 'rollback' && assignment.review === item?.review);
+    validateReview(assignment);
+  }
+  if (event.finding !== undefined) {
+    requireValue(kind === 'report' && state === 'completed' && item?.review);
+    validateFinding(item.review,event.finding);
   }
   if (kind === 'assigned') {
     requireValue(!item && assignment?.source === source && assignment.title && assignment.agent &&
@@ -134,6 +143,7 @@ function project(events) {
     if (assignment) Object.assign(item,assignment);
     item.events.push(event);
     Object.assign(item,{ seq, at, state, detail, request });
+    if (item.review) item.finding = kind === 'rollback' ? item.events.find(e=>e.seq===event.target)?.finding : event.finding;
   }
   return { activities:[...activities.values()].sort((a,b) => b.seq-a.seq), seal, count:events.length,
     head:events.at(-1)?.digest ?? null };
@@ -146,12 +156,18 @@ function transition(view, body, source) {
     requireValue(!view.seal && body.head === view.head, 'History changed. Refresh before sealing.');
     return { kind:'seal', detail:'Immutable mode enabled for project agent history.' };
   }
-  if (action === 'assign') {
+  if (action === 'assign' || action === 'queueIntelligence' && operator) {
     const assignment = {
       agent:clean(body.agent,100), harness:clean(body.harness,100), title:clean(body.title,100),
       instruction:clean(body.instruction), outcome:clean(body.outcome), source,
       session:body.session ? hash([clean(body.harness,100),clean(body.session,256)]).slice(0,20) : randomUUID(),
     };
+    if (action === 'queueIntelligence') {
+      requireValue(body.review && body.head === view.head,'Activity changed. Preview the request again.');
+      requireValue(!view.activities.some(a=>a.review && !terminal.has(a.state) && reviewKey(a.review)===reviewKey(body.review)),
+        'This review is already active. Open Agents to check its progress.');
+      assignment.review = body.review;
+    }
     if (body.slice) assignment.slice = clean(body.slice,64);
     if (body.fingerprint) {
       requireValue(typeof body.fingerprint === 'string' && /^[a-f0-9]{64}$/.test(body.fingerprint),'Invalid handoff digest.');
@@ -178,6 +194,7 @@ function transition(view, body, source) {
   if (action === 'rollback' && operator && item.source === 'operator') {
     const target = item.events.find(e => e.seq === body.target && e.seq < item.seq);
     requireValue(target, 'Choose a prior event from this assignment.');
+    if (item.review && target.kind === 'rollback') throw new InputError('Choose the original review event.');
     const assignment = Object.assign({},...item.events.filter(e => e.seq <= target.seq).map(e => e.assignment));
     return { id, kind:'rollback', state:target.state, target:target.seq, detail:target.detail, reason:clean(body.reason), assignment };
   }
@@ -189,6 +206,13 @@ function transition(view, body, source) {
   requireValue(action === 'report' && source === item.source && states.includes(state) && state !== 'queued',
     'Only the reporting source can update this activity.');
   // A heartbeat must not consume an unacknowledged control.
+  if (body.finding !== undefined) {
+    requireValue(item.review && state === 'completed' && !item.request && item.state !== 'paused',
+      'Resume the active review and resolve outstanding controls before returning a finding.');
+    validateFinding(item.review,body.finding);
+    return {id,kind:'report',state,finding:body.finding,detail:'Intelligence review returned. '+body.finding.title};
+  }
+  requireValue(!item.review || state !== 'completed','Return the structured finding or choose a different state.');
   const pending = item.request;
   const acknowledged = terminal.has(state) || state === ({ pause:'paused', resume:'running' })[pending];
   return { id, kind:'report', state, detail:clean(body.detail), ...(pending && !acknowledged ? { request:pending } : {}) };

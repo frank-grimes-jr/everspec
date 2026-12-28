@@ -1,8 +1,12 @@
 # Everspec documentation
 
-Everspec is a local command center for AI-native product development. Use it to plan a new product, improve an existing feature or verify a fix. Product goals, agent handoffs, implementation evidence and user observations stay connected across releases.
+[Start Everspec locally](../README.md#quick-start) and choose **Explore demo** for sample work, or create a project and name your first release.
 
-[Start Everspec locally](../README.md#quick-start) to plan a release, build a feature or verify an existing project. The launcher opens the product map. The optional **Explore demo** tour opens a separate example.
+## Follow one feature
+
+1. **Plan** the [outcome and release scope](project-console.md#plan-a-release). Define what should change for a user.
+2. **Trace** the [assignment](project-console.md#agent-command-center) and [check the result](project-console.md#validate-a-running-app). Record user evidence separately.
+3. **Improve** the next attempt. [Inspect local suggestions](observer.md), [ask your own agent for a review](intelligence-agent.md) or [take a reviewed change into your product](intelligence.md#bring-it-into-the-product).
 
 ## Choose a starting point
 
@@ -14,6 +18,7 @@ Everspec is a local command center for AI-native product development. Use it to 
 | Give a coding agent a specific task | [Scope a build or QA handoff](project-console.md#plan-a-release) |
 | Track assignments across coding tools | [Agent Command Center](project-console.md#agent-command-center) and [adapter setup](project-console.md#connect-a-harness) |
 | Understand the Observer, its inputs and limits | [What is the Observer?](observer.md) |
+| Run a review with your own harness | [Intelligence Agent](intelligence-agent.md) |
 | Review suggested skills and agents and prepare a product PR | [Everspec Intelligence](intelligence.md) |
 | Review events or correct an activity record | [History and rollback](project-console.md#protect-and-restore-history) |
 | Investigate a failed check | [Validate a local app](project-console.md#validate-a-running-app) or [inspect independent test evidence](verification.md) |
