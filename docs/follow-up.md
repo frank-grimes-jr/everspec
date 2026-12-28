@@ -6,7 +6,7 @@
 
 To make a prevention step part of a reusable skill, [register the skill and its owner](skill-updates.md) before the first run. Choose **Skill updates** on an improved case to see its proposal. You can also link an existing case later. Historical runs without recorded skill use cannot serve as a version baseline.
 
-1. Start the local viewer with `npm start`. In a second terminal run `npm run verify -- --watch`. Use `npm.cmd` on Windows if necessary.
+1. Start the local viewer with `npm start` and select **Explore demo**. In a second terminal run `npm run verify -- --watch`. Use `npm.cmd` on Windows if necessary.
 2. Open **Coverage → Follow-up**. Select **DR-3**. The conflict check in the sample fails when a second tab overwrites the only copy of a draft. **Recent evidence** identifies the run, build and test fingerprints.
 3. Record the decision owner, observed cause, proposed change, rationale and a concrete prevention step. Explain why the evidence favors this change. Save the decision before testing it. An outdated form cannot silently overwrite a more recent decision.
 4. Apply the reviewed change through your normal engineering process. The watcher observes changes to approved inputs. With a one-shot command, run the same verifier twice on the candidate build.

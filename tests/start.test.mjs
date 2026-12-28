@@ -1,0 +1,334 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { launchBrowser } from '../tools/console/validate.mjs';
+import { REPO, makeProject, readGraph } from './helpers.mjs';
+
+// Run the delivered form script against the live launcher, with a minimal DOM for the controls.
+async function submit(home, base, name, spec) {
+  const fields = {};
+  const element = id => fields[id] ||= { value: '', setCustomValidity() {} };
+  const form = { reset() {} };
+  let target;
+  vm.runInNewContext(/<script>([\s\S]+?)<\/script>/.exec(home)[1], {
+    document: { getElementById: element, querySelector: () => form, querySelectorAll: () => Object.values(fields) },
+    window: { addEventListener() {} }, location: { assign(url) { target = url; } },
+    TextDecoder, fetch: (url, options) => fetch(base + url, options),
+  });
+  const file = element('file');
+  const bytes = Buffer.from(spec);
+  file.files = [{ name: 'Bookstore.md', size: bytes.length, arrayBuffer: async () => bytes }];
+  await file.onchange({ target: file });
+  assert.equal(element('name').value, 'Bookstore');
+  assert.equal(element('spec').value, spec);
+  element('name').value = name;
+  await form.onsubmit({ preventDefault() {} });
+  assert.match(target, /^http:\/\/127\.0\.0\.1:\d+\/$/, element('status').textContent);
+  return new URL(target).origin;
+}
+
+function checkBuild(page, server) {
+  const controls = {};
+  const dialog = {
+    setAttribute() {}, addEventListener() {}, showModal() { this.open = true; },
+    querySelector: key => controls[key] ||= { add() {}, value: 'starter' },
+  };
+  const source = page.split('/* ui/45-build.js */')[1].split('</script>')[0];
+  const mount = { appendChild() {} };
+  vm.runInNewContext(source, {
+    window: { Everspec: { on() {}, addHeaderButton() {} }, EVERSPEC_SERVER: server },
+    location: { search: '?build', pathname: '/', hash: '' }, history: { replaceState() {} },
+    document: { createElement: tag => tag === 'dialog' ? dialog : {}, body: mount, head: mount },
+    Option: function () {},
+  });
+  assert.equal(dialog.open, true);
+  assert.equal(controls['#es-build-spec'].value, server.spec);
+  assert.equal(controls['#es-build-accept'].disabled, false);
+}
+
+test('startup keeps new work, reopened projects and the opt-in demo separate', { timeout: 120000 }, async t => {
+  const root = makeProject({});
+  if (process.env.EVERSPEC_TEST_BROWSER) {
+    fs.cpSync(path.join(REPO, 'node_modules/playwright-core'), path.join(root, 'node_modules/playwright-core'), { recursive:true });
+  }
+  for (const file of ['tools/start.mjs', 'tools/home.html', 'tools/console', 'skills/everspec', 'examples/ai-dlc']) {
+    fs.cpSync(path.join(REPO, file), path.join(root, file), { recursive: true,
+      filter: src => src !== path.join(REPO, 'examples/ai-dlc/everspec') });
+  }
+  const child = spawn(process.execPath, ['tools/start.mjs', '--no-open', '--port', '0'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
+  t.after(async () => {
+    if (child.exitCode === null && child.kill()) await once(child, 'exit');
+    fs.rmSync(root, { force: true, recursive: true, maxRetries: 5 });
+  });
+  const base = await new Promise((resolve, reject) => {
+    child.stdout.on('data', data => {
+      const url = /Everspec: (http:\/\/127\.0\.0\.1:\d+)/.exec(data);
+      if (url) resolve(url[1]);
+    });
+    child.on('exit', code => reject(Error('Launcher exited ' + code)));
+  });
+  const home = await (await fetch(base)).text();
+  assert.match(home, /Content-Security-Policy/);
+  assert.match(home, /Create project/);
+  assert.match(home, /Explore demo/);
+  assert.doesNotMatch(home, /DR-3|window\.EVERSPEC = /);
+  const token = /"token":"([a-f0-9]+)"/.exec(home)[1];
+  const post = (body, headers = {}) => fetch(base + '/api/projects', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-everspec-token': token, ...headers },
+    body: JSON.stringify(body),
+  });
+  const call = async body => {
+    const response = await post(body);
+    const data = await response.json();
+    assert.equal(response.status, 200, data.error);
+    return data;
+  };
+  const list = () => call({ action: 'list' }).then(d => d.projects);
+  assert.deepEqual(await list(), []);
+  const name = '../Market </script>';
+  const spec = '# Wishlist\n- Add a book\n- Escape </script> and $&';
+  const create = { action: 'create', name, spec };
+  assert.equal((await post(create, { origin: 'https://example.org' })).status, 403);
+  assert.equal((await post(create, { 'x-everspec-token': '' })).status, 403);
+  assert.equal((await post({ action: 'open', id: '../examples/ai-dlc' })).status, 400);
+  for (const invalid of ['# Heading', ' ', 'a'.repeat(64001), 'test\0']) {
+    assert.equal((await post({ ...create, spec: invalid })).status, 400);
+  }
+  assert.equal(fs.existsSync(path.join(root, '.everspec-projects')), false);
+  const url = await submit(home, base, name, spec);
+  const [{ id }] = await list();
+  const dir = path.join(root, '.everspec-projects', id);
+  assert.equal(path.dirname(dir), path.join(root, '.everspec-projects'));
+  assert.equal(fs.readFileSync(path.join(dir, 'spec.md'), 'utf8'), spec);
+  const graph = readGraph(dir);
+  assert.equal(graph.project.name, name);
+  assert.equal(graph.meta.blueprint.source, 'spec.md');
+  assert.equal(graph.requirements.sample, false);
+  assert.deepEqual(graph.requirements.items.map(r => [r.id, r.status]), [['AC-1','Planned'], ['AC-2','Planned']]);
+  const page = await (await fetch(url)).text();
+  assert.ok(!page.includes(name));
+  const config = text => JSON.parse(/window.EVERSPEC_SERVER=(.+?);<\/script>/.exec(text)[1]);
+  assert.equal(config(page).spec, spec);
+  assert.equal(config(page).home, base);
+  assert.equal(config(page).cli, false);
+  checkBuild(page, config(page));
+  assert.match(page, /btn-validate/);
+  assert.match(page, /btn-github/);
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, 'everspec/index.html'), 'utf8'), /btn-validate/);
+  const consolePost = (base, token, body, origin = base) => fetch(base + '/api/console', {
+    method: 'POST', headers: { 'Content-Type':'application/json', 'x-everspec-token':token, origin },
+    body:JSON.stringify(body),
+  });
+  const local = body => consolePost(url, config(page).token, body);
+  assert.equal((await consolePost(url, token, { action:'settings' })).status, 403);
+  assert.equal((await consolePost(url, config(page).token, {}, 'https://example.org')).status, 403);
+  assert.equal((await local({ action:'link', repo:'https://example.org/owner/repo' })).status, 400);
+  const { id:criterion, title } = graph.requirements.items[0];
+  const plan = { url:base, checks:[{ id:criterion, title, kind:'http', path:'/', expect:'Create project' }] };
+  const run = async response => (await response.text()).trim().split('\n').map(line => JSON.parse(line));
+  const events = await run(await local({ action:'validate', plan }));
+  assert.deepEqual(events.map(e => e.state || e.complete), ['running','passed','review',true]);
+  assert.deepEqual((await (await local({ action:'settings' })).json()).plan, plan);
+  assert.equal((await call({ action: 'open', id })).url, url);
+  assert.equal(fs.existsSync(path.join(root, 'examples/ai-dlc/everspec')), false);
+  const demo = await call({ action: 'demo' });
+  assert.notEqual(demo.url, url);
+  const sample = config(await (await fetch(demo.url)).text());
+  assert.equal(sample.demo, true);
+  assert.equal(sample.spec, undefined);
+  const demoEvents = await run(await consolePost(demo.url, sample.token, { action:'validate' }));
+  assert.deepEqual(demoEvents.map(e => e.state || e.complete), ['running','passed','running','failed','review',true]);
+  assert.deepEqual(await (await consolePost(demo.url, sample.token, { action:'settings' })).json(), {});
+  assert.deepEqual((await list()).map(p => p.id), [id]);
+  const other = await call({ ...create, spec: 'Buy a book.' });
+  assert.notEqual(other.id, id);
+  assert.equal((await list()).length, 2);
+  assert.equal(fs.readFileSync(path.join(dir, 'spec.md'), 'utf8'), spec);
+  if (process.env.EVERSPEC_TEST_BROWSER) await checkConsole(demo.url, url, base);
+});
+
+async function checkConsole(demo, project, base) {
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({ viewport:{ width:1366, height:800 } });
+    page.setDefaultTimeout(6000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const shot = async name => {
+      if (process.env.EVERSPEC_TEST_SHOTS) await page.screenshot({
+        path:path.join(process.env.EVERSPEC_TEST_SHOTS, name + '.png'), animations:'disabled',
+      });
+    };
+    await page.goto(demo);
+    await page.locator('#btn-validate').click();
+    await page.locator('#ec-run').click();
+    await page.locator('#ec-summary').getByText(/1 passed · 1 failed · 1 needs review/).waitFor();
+    await shot('demo-results');
+    await page.locator('#ec-close').click();
+    await page.goto(project);
+    await page.locator('#btn-validate').click();
+    await page.locator('#ec-edit').click();
+    await page.locator('#ec-url').fill(base);
+    await page.locator('#ec-fields select').first().selectOption('browser');
+    await page.locator('#ec-fields input[name=expect]').first().fill('Create project');
+    await shot('setup');
+    await page.locator('#ec-run').click();
+    await page.locator('#ec-summary').getByText(/1 passed · 0 failed · 1 needs review/).waitFor({ timeout:30000 });
+    await page.locator('#ec-close').click();
+    await page.route('**/api/console', route => {
+      const { action } = route.request().postDataJSON();
+      if (action === 'link') return route.fulfill({ json:{ repo:'org/app', commits:[
+        { sha:'a'.repeat(40), subject:'Save the draft', date:'2026-12-27', author:'Team' },
+      ] } });
+      if (action === 'diff') return route.fulfill({ json:{ files:[
+        { path:'app.js', status:'modified', added:1, removed:1, patch:'@@ -1 +1 @@\n-old\n+<img src=x>' },
+      ] } });
+      return route.continue();
+    });
+    await page.locator('#btn-github').click();
+    await page.locator('#ec-repo').fill('org/app');
+    await page.locator('#ec-link button').click();
+    await page.locator('#ec-list button').click();
+    assert.equal((await page.locator('#ec-diff .added').innerText()).trim(), '+<img src=x>');
+    assert.equal(await page.locator('#ec-diff img').count(), 0);
+    await shot('repository');
+    await page.locator('#ec-close').click();
+    await page.locator('#pm-architecture').click();
+    for (const width of [1550,1280,1024,768,390,320]) {
+      await page.setViewportSize({ width, height:800 });
+      if (width <= 480) await page.locator('#ec-menu #filters-btn').waitFor({state:'attached'});
+      const { x, y, width:w } = await page.locator('#btn-panel').boundingBox();
+      assert.ok(x + w <= width, 'Header exceeds ' + width + 'px');
+      assert.ok(Math.abs(y - (await page.locator('#btn-validate').boundingBox()).y) < 10, 'Wrapped tools at ' + width);
+      if ([1280,390].includes(width)) await shot('map-' + width);
+    }
+    await page.locator('#btn-more').click();
+    await page.locator('#ec-menu #filters-btn').click();
+    await page.locator('#legend.open').waitFor();
+    await page.locator('#btn-validate').click();
+    await shot('phone');
+    assert.equal(await page.locator('#es-console').evaluate(d => d.scrollWidth <= d.clientWidth), true);
+    await page.setViewportSize({ width:1366, height:800 });
+    await checkProduct(page, base, shot);
+    assert.deepEqual(errors, []);
+  } finally { await browser.close(); }
+}
+
+async function checkProduct(page, base, shot) {
+  const click = selector => page.locator(selector).first().click();
+  const field = key => page.locator('#pm-editor [name=' + key + ']');
+  const save = async () => {
+    await click('#pm-editor .pm-primary');
+    await page.locator('#pm-editor').waitFor({ state:'hidden' });
+  };
+  await page.goto(base);
+  await page.fill('#name','Nightcap');
+  await page.fill('#spec','Let returning players make progress in short sessions.');
+  await page.fill('#mvp','Player economy');
+  await click('#create');
+  await page.locator('.pm-root').waitFor();
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  assert.equal(await page.evaluate(() => window.Everspec.graph.requirements.items.length),0);
+  const url = page.url();
+  await click('[data-act=add]');
+  await field('name').fill('Treasure hunting');
+  await field('outcome').fill('Give players a reason to spend platinum.');
+  await field('audience').fill('Returning players');
+  await field('scope').fill('Buy a map from one merchant.');
+  await click('#pm-editor .pm-primary');
+  await field('criteria').fill('The merchant offers a treasure map.');
+  await field('paths').locator('..').locator('..').locator('summary').click();
+  await field('paths').fill('src/merchant');
+  await save();
+  await click('.pm-card');
+  await click('#btn-build');
+  assert.match(await page.inputValue('#es-build-spec'),/The merchant offers a treasure map/);
+  await click('#es-build-close');
+  await click('[data-act=handoff]');
+  await page.fill('#es-build-agent','Builder');
+  const request = await page.inputValue('#es-build-request');
+  assert.match(request,/Player economy/);
+  assert.match(request,/src\/merchant/);
+  assert.match(request,/The merchant offers a treasure map/);
+  await click('#es-build-back');
+  await click('[data-act=criterion]');
+  assert.match(await page.innerText('#rq-read'),/The merchant offers a treasure map/);
+  await page.keyboard.press('Escape');
+  await click('[data-act=status]');
+  await field('delivery').selectOption('built');
+  await save();
+  await click('[data-act=validate]');
+  await page.fill('#ec-url',base);
+  await page.selectOption('#ec-fields select','http');
+  await page.fill('#ec-fields input[name=expect]','absent-text');
+  await click('#ec-run');
+  await page.locator('#ec-cards [data-state=failed]').waitFor();
+  await click('#ec-watch');
+  await page.locator('.pm-card.red').waitFor();
+  await click('#btn-validate');
+  await click('#ec-edit');
+  await page.fill('#ec-fields input[name=expect]','Create project');
+  await click('#ec-run');
+  await page.locator('#ec-cards [data-state=passed]').waitFor();
+  await click('#ec-watch');
+  await page.reload();
+  await page.locator('.pm-card.blue').waitFor();
+  assert.match(await page.innerText('.pm-card'),/Passed/);
+  assert.match(await page.innerText('.pm-card'),/Unmeasured/);
+  await click('.pm-card');
+  await click('[data-act=status]');
+  await field('result').selectOption('met');
+  await field('metric').fill('Ten players return this week.');
+  await field('evidence').fill('Playtest recorded 12 returning players.');
+  await save();
+  await click('[data-act=target]');
+  await page.getByText('Product impact',{exact:true}).waitFor();
+  await click('[data-pm]');
+  await click('#pm-overview');
+  await page.locator('.pm-card.green').waitFor();
+  await click('[data-act=release]');
+  await field('name').fill('Group play');
+  await save();
+  await page.locator('.pm-branch').last().locator('[data-act=add]').click();
+  await field('reuse').selectOption({ label:'Treasure hunting' });
+  await field('scope').fill('Share the hunt with your group.');
+  await click('#pm-editor .pm-primary');
+  await save();
+  await page.goto(url);
+  await page.locator('.pm-card.gray').waitFor();
+  assert.equal(await page.locator('.pm-card.green').count(),1);
+  assert.equal(await page.locator('.pm-card').count(),2);
+  await click('#btn-build');
+  await field('release').selectOption({ label:'Group play' });
+  await save();
+  assert.match(await page.inputValue('#es-build-spec'),/Share the hunt/);
+  assert.doesNotMatch(await page.inputValue('#es-build-spec'),/Buy a map/);
+  await click('#es-build-close');
+  await page.route('**/api/console', route => {
+    const { action } = route.request().postDataJSON();
+    if (action === 'link') return route.fulfill({ json:{ repo:'org/app', commits:[
+      { sha:'a'.repeat(40), subject:'Update shop', date:'2026-12-27', author:'Team' },
+    ] } });
+    if (action === 'diff') return route.fulfill({ json:{ files:[
+      { path:'src/merchant/shop.js', status:'modified', added:1, removed:0, patch:'+map' },
+    ] } });
+    return route.fallback();
+  });
+  await click('#btn-github');
+  await page.fill('#ec-repo','org/app');
+  await click('#ec-link button');
+  await click('#ec-list button');
+  await click('#ec-diff button');
+  assert.match(await page.innerText('.pm-detail'),/Buy a map/);
+  await click('#pm-overview');
+  await shot('product');
+  for (const width of [1024,768,390,320]) {
+    await page.setViewportSize({ width,height:800 });
+    assert.ok(await page.locator('#product-map').evaluate(el => el.scrollWidth <= el.clientWidth));
+    assert.ok(await page.locator('header').evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+}

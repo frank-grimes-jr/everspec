@@ -5,6 +5,10 @@ The change author owns the first check. Escalate unexpected coverage removals, u
 
 ## Diagnose
 
+For a missing GitHub link or validation plan, verify that you opened the project through the launcher. Check the project's `.everspec/console.json` and preserve a copy before restoring a known working version. For amber checks, confirm the local app is running and inspect the [browser prerequisites](../project-console.md). Rerun on disposable test data. Never put a token in the plan.
+
+If a project is absent from **Projects**, check the checkout and the folder printed on the launcher page. Each project needs `spec.md`, `everspec/architecture.json`, `everspec/graph.json` and `everspec/index.html`. Check the terminal for errors and preserve the folder before rebuilding. The default `.everspec-projects/` directory is ignored by Git.
+
 For missing skill attribution, compare the harness project root, plan, profile and registry with the verification command. Inspect the status in Run evidence. Keep the map's `.cache/skill-events` claim files with verification receipts. See [local callback recovery](../skill-attribution.md) before clearing a stale lock or starting a new session.
 
 For missing or inconsistent skill evidence preserve `.cache/skill-updates` alongside the folders below. Stop concurrent writers and compare the registered file with both hashes shown in the proposal. Verify the external registry and owner identity separately. Restore a consistent backup if interrupted during application. Use [owner-signed rollback](../skill-updates.md) only on the exact applied version. Refresh the registry, rebuild the map and verify attribution before comparing outcomes again.
@@ -16,6 +20,8 @@ For a missing test result, first confirm the map was built with `verify.mjs`. In
 From the repository root run node skills/everspec/scripts/build.mjs . --docs-check --all-files. Inspect the first failing unit, its source paths and rows. Compare tracked changes and new files with the reviewed revision. A stale browser tab may show an older snapshot.
 
 ## Recover
+
+After a launcher restart, open the new startup URL and reselect the project. Viewer ports can change. For a damaged blueprint, back up the project first. From the checkout, run `node skills/everspec/scripts/plan.mjs PROJECT` and then `node skills/everspec/scripts/build.mjs PROJECT --agent none`, replacing PROJECT with the saved project directory. If the inputs are missing, restore them from backup or import the saved spec as a separate project.
 
 Preserve failed receipts and any unsaved Build draft. Review the plan outside the mapped project, confirm the intended build files and check the failing test in isolation. Rebuild the application before running the [verification command](../verification.md) again. Stop on unexpected code, missing inputs or a stale snapshot. Never copy a passing receipt into place to clear a failure.
 

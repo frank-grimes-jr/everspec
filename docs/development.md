@@ -42,6 +42,8 @@ skills/everspec/
     logo.png, favicon.png
     vendor/        bundled layout engine (elkjs) and fonts, with their licenses
 tests/                 regression tests and the sample projects they map
+tools/start.mjs        serves the project launcher and starts one viewer per open project
+tools/console/         project toolbar, GitHub reader, validation stream and optional browser adapter
 tools/checksums.mjs    writes CHECKSUMS.txt for a release, and checks an installed copy against it
 CHECKSUMS.txt          SHA-256 of every file the plugin runs from, as of the last release
 docs/                  these guides
@@ -49,7 +51,7 @@ docs/                  these guides
 
 ## Try your working copy
 
-Run `npm start` for the [local workflow example](../README.md#quick-start). The `--workflow` build reads the supplied architecture directly. It skips source scanning, screen detection and code Health. The commands below apply to optional code maps.
+Run `npm start` to create or reopen a project. Select **Explore demo** for the [local workflow example](../README.md#try-the-demo). The `--workflow` build reads the supplied architecture directly. It skips source scanning, screen detection and code Health. The commands below apply to optional code maps.
 
 Install from your local folder instead of GitHub:
 
@@ -138,6 +140,7 @@ The tests use Node's built-in test runner, so there's nothing to install (`npm t
 | `supply-chain.test.mjs` | Checks the [installation boundary](is-it-safe.md), including no installed hooks, MCP servers or dependencies, no outbound requests, the approved program and script lists, and the vendored layout engine |
 | `skill-updates.test.mjs` | Exercises opt-in harness events, build and version matching, the signed owner workflow, rollback and first-pass comparisons |
 | `touch.test.mjs` | touch gestures: a drag follows one finger and ends on a cancelled touch, two-finger pinch and pan, nothing re-fits the map mid-gesture (checks on the built page, not a real screen) |
+| `start.test.mjs` | Checkout launcher, local project storage, request validation, blueprint creation, Coverage and demo isolation |
 | `sandboxed.test.mjs` | a map whose browser refuses storage, the clipboard or new windows (a sandboxed frame, strict settings): settings kept in memory for the visit, no tour on its own, `#tour=0`, "Copied" only when it was, the address shown when a window is blocked, and nothing changed where storage works (the page's own code run against a pretend browser, not a real frame) |
 
 Sample projects are written to a temp folder by `helpers.mjs` (`shopApp()`) or copied from `tests/fixtures/`. Anything secret-looking is assembled at runtime, so no real-looking key is ever committed.

@@ -6,9 +6,9 @@ Plugins for Claude Code and Codex can run code on your computer, so it's worth a
 
 - **No hooks installed.** The plugin ships no active hooks. A separate [opt-in command](skill-attribution.md) prints settings for teams who want to observe local skill use. These only run if you add them to a harness. Inspect the script paths and permissions first.
 - **No MCP servers.** Everspec has none, so it never starts a server that downloads its newest version with `npx`.
-- **No dependencies, no install scripts.** The package scripts build and serve the local example and run tests with Node.
-- **Never downloads anything, and never runs code from the internet.** No `eval`, no loading code at run time, no encoded payloads.
-- **Never changes your code.** Everspec writes its own `everspec/` folder and, in Claude Code and only if you say yes, a marked section of `CLAUDE.local.md`. The optional test runner also creates and removes temporary snapshots. See [What's in your project](project-files.md).
+- **No dependencies, no install scripts.** The package scripts start the local project launcher, build or verify the example and run tests with Node.
+- **No automatic package downloads.** The plugin uses bundled code. Browser journeys in the checkout use a separately installed Playwright Core adapter. Everspec never applies or executes GitHub patches.
+- **Never changes your code.** **Create project** writes a new folder in `.everspec-projects/` with the original spec, requirements and blueprint. The plugin writes its own `everspec/` folder and, in Claude Code and only if you say yes, a marked section of `CLAUDE.local.md`. The optional test runner also creates and removes temporary snapshots. See [What's in your project](project-files.md).
 - **No analytics or tracking.**
 
 ## Everything it does
@@ -19,8 +19,9 @@ An optional `.everspec/documentation.json` tells the builder which project files
 
 The plugin listings link to [the Everspec repository](https://github.com/frank-grimes-jr/everspec). The Codex listing also links to the [privacy guide](privacy-and-security.md). The local viewer does not fetch those pages.
 
+- **The checkout launcher** (`tools/start.mjs`) binds to loopback. Its API checks the host, origin and a per-launch token. It starts the local plan and build scripts and a separate viewer for the selected project with agents disabled. **Explore demo** builds the example on demand. Project folders are local plain text, so omit secrets.
 - **The map's server** (`everspec/serve.mjs`) listens on `127.0.0.1` only, so other machines can't reach it. It answers only to `127.0.0.1` and `localhost` at its own port, and its API needs a token that only the map page receives.
-- **No outbound service requests.** The browser uses the map server for local operations. The layout engine and fonts are built into the file.
+- **Optional project connections.** The [project console](project-console.md) reads commit metadata and patches from api.github.com when you link or inspect a repository. The optional token stays on the server and is sent only to that API. **Validate** contacts the local app you specify and can start a fresh browser to interact with it. Only use trusted test environments. The app under test can contact other services or modify data. The layout engine and fonts remain bundled.
 - **The page enforces that itself.** Every map carries a Content-Security-Policy: only the page's own scripts run (each is allowed by its SHA-256 hash, computed when the page is written), and images and fonts can only come from inside the file. An **exported copy** may contact nothing at all (`connect-src 'none'`); `everspec/index.html` and the page the map's server serves may contact only that local server (`connect-src 'self'`), for asking questions, live reload, flows and Export. So even if text from a repository ever slipped past the map's escaping and became script, it couldn't send the map anywhere. The copy made for the Claude app (`--artifact`) has no policy of its own, because the Claude app runs its own code in that page and applies its own rules.
 
 Optional AI engines may send questions, accepted build specifications and code to their providers. Only an explicit engine selection enables CLI discovery and version checks. The sample uses `--engine none`. The Build button defaults to an offline starter. Implementation mode reuses the read-only CLI and returns a patch for review. The server never applies or executes it.

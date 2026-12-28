@@ -11,6 +11,8 @@ Exit 1 blocks release. No scan, generated map or agent is required. The addition
 
 ## Independent build tests
 
+The launcher's `POST /api/console` endpoint uses the same viewer token and origin checks as the other local endpoints. GitHub actions accept a repository name or a full commit SHA. Validation accepts an HTTP loopback origin and checks bound to requirement IDs and exact titles. Results are newline-delimited JSON with a terminal completion record. An interrupted stream leaves unresolved requirements for review. See the [project console](../project-console.md) for the limits of each check.
+
 Use `verify.mjs ROOT --plan PATH --json` after producing the application artifacts. The build result includes a verification object with a run ID, input fingerprints, runner, aggregate counts, receipt path when available and a list of requirements and checks. Only a complete passing set returns exit code zero. Failed, stale and blocked test attempts still publish coverage when the map inputs are valid. The separate documentation policy is unchanged.
 
 ## Trust

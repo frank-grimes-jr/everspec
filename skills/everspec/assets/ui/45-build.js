@@ -12,6 +12,7 @@
 
   function mapSpec() {
     if (pilot) return pilot.spec;
+    if (server?.spec !== undefined) return server.spec;
     const g = map.graph;
     const parts = g.nodes.filter(n => !n.parent).map(n => '- ' + n.label + (n.summary ? ' — ' + n.summary : ''));
     return ['# ' + g.project.name, g.project.summary, parts.length ? '## Scope\n' + parts.join('\n') : '']
@@ -233,7 +234,9 @@
       dialog.innerHTML = markup;
       document.body.appendChild(dialog);
       dialog.addEventListener('keydown', ev => ev.stopPropagation());
-      get('guide').textContent = 'Review the draft below, paste your spec or load a Markdown or text file. List acceptance criteria as bullets.';
+      get('guide').textContent = server?.spec !== undefined
+        ? 'Review your saved spec. Edits here apply to this tab only. Close to see your blueprint and planned requirements.'
+        : 'Review the draft below, paste your spec or load a Markdown or text file. List acceptance criteria as bullets.';
       get('spec').value = mapSpec();
       if (engine) get('mode').add(new Option('Implementation · ' + engine, 'harness'));
       get('mode').add(new Option('My agent · manual handoff', 'handoff'));
@@ -528,7 +531,8 @@
       open();
       returnToBuild = get('run').hidden ? 'review' : 'run';
       const heading = get('heading').textContent;
-      get('back').textContent = 'Back to coverage';
+      get('back').textContent = document.body.classList?.contains('product-open') && !document.getElementById('rq-search')?.closest('dialog')?.open
+        ? 'Back to feature' : 'Back to coverage';
       dialog.addEventListener('close', () => {
         get('handoff').hidden = true;
         get('request').value = get('diff').value = handoffSpec = '';
@@ -541,5 +545,9 @@
     });
     map.addHeaderButton({ id:'btn-build', label:'Build', title:'Review specification and build',
       svg:'<path d="M6 4v16l13-8z"/>', onClick: () => { window.EverspecTour?.end(); map.closeMenus(); open(); } });
+    if (server?.home && !server.demo && location.search === '?build') {
+      history.replaceState(null, '', location.pathname + location.hash);
+      open();
+    }
   } else document.getElementById('build-preview').onclick = open;
 })();

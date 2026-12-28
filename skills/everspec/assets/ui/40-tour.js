@@ -1,4 +1,4 @@
-// "Start here": a calm one-minute tour on first open. What the app is, its main parts, the outside
+// "Start here": an optional one-minute tour. What the app is, its main parts, the outside
 // services it leans on, then one real path traced end to end. Steps come from graph.tour (written by
 // Claude in architecture.json) or are built from the map itself.
 (() => {
@@ -6,7 +6,6 @@
   if (!SC) return;
   const G = SC.graph;
   const { h } = SC;
-  const SEEN = 'tour-seen:' + (G.project?.name || G.meta?.rootName || 'map');
 
   const style = document.createElement('style');
   style.textContent = `
@@ -138,13 +137,11 @@
     if (!active()) return;
     at = -1;
     card.hidden = true;
-    SC.store.set(SEEN, true);
     if (SC.state.container === 'root') SC.select(null);
   }
   function start() {
     steps = buildSteps();
     if (steps.length < 2) { SC.toast('There is not enough on this map for a tour yet.'); return; }
-    SC.store.set(SEEN, true);
     show(0);
   }
 
@@ -160,19 +157,12 @@
   // a guided flow takes over the canvas: step aside
   SC.on('render', () => { if (active() && SC.state.flow) end(); });
 
-  // First visit: start on its own, unless the link points somewhere specific (any #… address, including the
-  // #tour=0 a page embedding the map can add to say "not on its own"). Where the browser won't keep anything
-  // between visits (a sandboxed frame, strict settings), it can't tell a first visit from the hundredth, so it
-  // never starts on its own there: Start here is always one press away.
-  let auto = false;
-  const maybeAuto = () => {
-    if (auto) return;
-    auto = true;
-    if (SC.store.persistent === false || SC.store.get(SEEN, false) || location.hash.length > 1) return;
-    setTimeout(() => { if (!active() && !SC.state.flow && SC.state.container === 'root') start(); }, 700);
-  };
-  SC.on('ready', maybeAuto);
-  if (SC.state.layout) maybeAuto();
+  // Only the launcher's explicit demo action requests a tour. Reloads stay on the map.
+  if (window.EVERSPEC_SERVER?.demo && location.search === '?tour' && !location.hash) {
+    history.replaceState(null, '', location.pathname);
+    if (SC.state.layout) start();
+    else SC.on('ready', start);
+  }
 
   window.EverspecTour = { start, end, active };
 })();

@@ -31,7 +31,7 @@ The next coding agent may never see today’s code review. Everspec turns a veri
 
 ## Quick start
 
-Use Node.js 18+ with npm. The local example needs no package installation, agent, account or API key.
+Use Node.js 18+ with npm. The local app needs no package installation, agent, account or API key.
 
 ```sh
 git clone https://github.com/frank-grimes-jr/everspec.git
@@ -39,7 +39,17 @@ cd everspec
 npm start
 ```
 
-Open **Coverage → DR-3 → Read evidence** in the viewer. To reproduce the failure, use Node.js 22.13+ and run this in a second terminal from the same checkout.
+Name your product, describe the outcome you want and optionally name the first MVP. **Import spec** accepts Markdown or text. Bullets become acceptance criteria. **Create project** opens the **Product map**.
+
+Choose **Add feature**, describe the audience, outcome and smallest useful version, then review the proposed story and checks. Select a feature to follow its criteria into **Coverage** or inspect its **Architecture**. **Build** uses the selected feature, or lets you choose an MVP from the overview. The map tracks implementation, validation and measured outcomes separately.
+
+In the [project console](docs/project-console.md), **GitHub** links a repository for read-only commit history and diffs. **Validate** checks a running local app against your requirements. HTTP checks work immediately. Browser journeys use optional Playwright Core and Chrome or Edge. Each card shows a pass, a failure or a request for human review.
+
+Use **Projects** to reopen saved work. Each project has its own folder under `.everspec-projects/`, ignored by Git. Back it up before removing the checkout. Edits in the Build dialog are for the current tab.
+
+### Try the demo
+
+Choose **Explore demo** for the guided example. Open **Coverage → DR-3 → Read evidence** in the viewer. To reproduce the failure, use Node.js 22.13+ and run this in a second terminal from the same checkout.
 
 ```sh
 npm run verify
@@ -50,7 +60,7 @@ npm run verify
 <details>
 <summary><strong>Viewer controls, Windows tips and more things to try</strong></summary>
 
-`npm start` builds the example and opens a local server at `http://127.0.0.1:4378` or the next free port. Press Ctrl+C to stop it. On Windows, use `npm.cmd start` if PowerShell blocks npm scripts. Use `npm start -- --no-open` to print the URL without opening a browser.
+`npm start` opens the project launcher at `http://127.0.0.1:4378` or the next free port. Press Ctrl+C to stop it. On Windows, use `npm.cmd start` if PowerShell blocks npm scripts. Use `npm start -- --no-open` to print the URL without opening a browser.
 
 - Double-click a stage to open it. Select a step to see who makes the decision and what moves forward.
 - Use the [Legend](docs/using-the-map.md#legend) at the bottom to highlight a card or line type. In **Construction**, select **Decisions and feedback** to see where a failed check sends the work.
@@ -78,7 +88,7 @@ npm run verify
 
 ## Make it yours
 
-Edit [examples/ai-dlc/architecture.json](examples/ai-dlc/architecture.json). This is an editable example, with no live project data or automatic progress tracking.
+To customize the demo, edit [examples/ai-dlc/architecture.json](examples/ai-dlc/architecture.json). This is an editable example, with no live project data or automatic progress tracking.
 
 | Field | What to change |
 | --- | --- |
@@ -104,7 +114,7 @@ node /path/to/project/everspec/serve.mjs --engine none
 
 ## Local behavior
 
-The starter reads supported local infrastructure files alongside the workflow without running the application scanner or code checks. It needs no account, agent discovery, signup, telemetry or external requests. Fonts and layout code are bundled. The local server provides live reload and export.
+The demo reads supported local infrastructure files alongside the workflow without running the application scanner or code checks. It needs no account, agent discovery, signup, telemetry or external requests. Fonts and layout code are bundled. The local server provides live reload and export.
 
 The original code mapping tools are available separately. They support [local code analysis](docs/development.md#try-your-working-copy), [blueprints](docs/getting-started.md#plan-something-you-havent-built-yet) and [automation](docs/unattended.md). Existing generated maps need a rebuild with this checkout to pick up the new viewer and server.
 

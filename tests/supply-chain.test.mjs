@@ -56,9 +56,9 @@ test('nothing to install: no dependencies and no install scripts', () => {
   assert.deepEqual(pkg.scripts, {
     build: 'node skills/everspec/scripts/build.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none',
     verify: 'node skills/everspec/scripts/verify.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none --plan tools/verification/ai-dlc.json',
-    start: 'npm run build && node examples/ai-dlc/everspec/serve.mjs --engine none',
+    start: 'node tools/start.mjs',
     test: 'node --test',
-  }, `package.json scripts: only the local example and tests. ${UPDATE}`);
+  }, `package.json scripts: only the local launcher, example and tests. ${UPDATE}`);
   assert.ok(!allFiles(REPO).some((f) => /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$/.test(f)), 'no lockfile, because nothing is installed');
 });
 

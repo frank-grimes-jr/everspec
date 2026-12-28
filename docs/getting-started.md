@@ -1,6 +1,14 @@
 # Getting started
 
-From the checkout, run `npm start` with Node.js 18+ to open the [AI-DLC example](../README.md#quick-start). No plugins or accounts are needed. Edit the example JSON and run `npm run build` to redraw it.
+Run `npm start` in the checkout with Node.js 18+ to open **Projects**. No plugins or accounts are needed.
+
+1. Name the application. Type a description or import a Markdown or text file of up to 64,000 characters.
+2. Describe the product vision in prose. Add optional bullets for testable requirements and name the first MVP.
+3. Choose **Create project**, then **Add feature**. Review the draft user story and criteria or link existing requirements. Use **Save feature** to add it to the map.
+4. Open a feature to inspect stories, update progress or prepare a scoped handoff. Choose **Build** from the overview to review an MVP or the original spec. **Architecture** opens the technical map.
+5. Use **Projects** to return to the launcher. Each project lives in its own Git-ignored folder under `.everspec-projects/`. Save any Build output before leaving the tab.
+
+For a guided example, choose [**Explore demo**](../README.md#try-the-demo). Edit the example JSON and run `npm run build` to redraw it.
 
 ## Install
 
@@ -33,7 +41,7 @@ Start a new session to load the skill. You can also [run the scripts directly](d
 
    A small app takes a few minutes, a large one longer. You may be asked to let it run Everspec's scripts (`node …`); allow them.
 
-4. **Look around.** The map opens by itself, in the app's browser pane or your web browser. A one-minute **Start here** tour runs the first time. The reply sums up how your app fits together and points out anything serious the Health check found.
+4. **Look around.** The map opens by itself, in the app's browser pane or your web browser. Choose **Start here** for a one-minute tour. The reply sums up how your app fits together and points out anything serious the Health check found.
 
 See [Using the map](using-the-map.md) for everything you can do on it.
 

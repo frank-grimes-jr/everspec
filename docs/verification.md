@@ -14,9 +14,9 @@ Open `examples/ai-dlc/everspec/index.html` and choose **Coverage → DR-3 → Ru
 
 ![Independent tests and the separate project record for DR-3](ai-native/verification.png)
 
-For live updates, start the viewer with `npm start`. In a second terminal run `npm run verify -- --watch`. On Windows use `npm.cmd` if needed. The watcher runs once, then checks for changed build inputs or requirement records every two seconds. It reruns the entire approved suite serially. Stop with Ctrl+C. Review test and plan edits and restart the watcher to accept them.
+For live updates, run `npm start` and select **Explore demo**. In a second terminal run `npm run verify -- --watch`. On Windows use `npm.cmd` if needed. The watcher runs once, then checks for changed build inputs or requirement records every two seconds. It reruns the entire approved suite serially. Stop with Ctrl+C. Review test and plan edits and restart the watcher to accept them.
 
-The served viewer reopens Coverage at the selected requirement after a rebuild. It defers automatic reload if a Build draft, handoff or proposal could be lost. Save that work before refreshing. A standalone file needs a manual refresh. An ordinary `npm run build` or `npm start` creates a record-only map, so start the viewer before starting the watcher.
+The served viewer reopens Coverage at the selected requirement after a rebuild. It defers automatic reload if a Build draft, handoff or proposal could be lost. Save that work before refreshing. A standalone file needs a manual refresh. An ordinary `npm run build` or the first launch of **Explore demo** creates a record-only map, so start the viewer before starting the watcher.
 
 ## Connect a project
 
@@ -86,4 +86,4 @@ Each attempt writes a new `everspec/.cache/verification/<run-id>.json` in the ma
 
 Only run tests and application code you trust. Each check starts the current Node executable directly with a fresh temporary directory, read-only file permissions for that directory, a minimal environment and a 128 MiB old-space limit. The default check timeout is 10 seconds, configurable from 250 ms to 30 seconds. The suite has a two-minute execution budget and each process has a 64 KiB output limit. Plans support up to 100 checks and 50 named files per check. Inputs must be regular nonempty files, at most 16 MiB each with a 128 MiB read budget per input set. Links and traversal are rejected.
 
-The [Node permission model](https://nodejs.org/api/permissions.html) limits accidental access. It cannot contain hostile code or guarantee network isolation. Use an isolated, network-restricted CI environment without secrets for untrusted builds. Production services, package-manager commands and test frameworks other than `node:test` are outside this adapter. The ordinary map builder, agent handoffs, shared exports and viewer have no authority to start a test.
+The [Node permission model](https://nodejs.org/api/permissions.html) limits accidental access. It cannot contain hostile code or guarantee network isolation. Use an isolated, network-restricted CI environment without secrets for untrusted builds. Production services, package-manager commands and test frameworks other than `node:test` are outside this adapter. The map builder, agent handoffs, shared exports and viewer cannot start an independent verification plan. The [project console](project-console.md) runs separate HTTP and browser checks against a local test app.

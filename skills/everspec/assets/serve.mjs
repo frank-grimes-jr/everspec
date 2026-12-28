@@ -16,16 +16,19 @@ import crypto from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 // written next to this file by the build: how data goes into the page, and the page's Content-Security-Policy
-import { scriptJson, withPolicy, editorTemplate } from './page-safety.mjs';
+import { scriptJson, scriptCode, withPolicy, editorTemplate } from './page-safety.mjs';
 import { improvements, recordDecision, recordBuildEvent } from './improvements.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, '..');
 const argv = process.argv.slice(2);
 // a JSON file in this folder; one a person or an agent saved with a byte order mark at the start (Windows PowerShell does) reads the same
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 const opt = (name, dflt) => { const i = argv.indexOf('--' + name); return i < 0 ? dflt : argv[i + 1]; };
 const has = (name) => argv.includes('--' + name);
+// The checkout launcher runs this trusted server from the selected map's directory.
+const homePort = process.send && Number(opt('home-port', 0));
+const here = homePort ? process.cwd() : path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+if (homePort) process.on('disconnect', () => process.exit(0));
 const stateFile = path.join(here, '.cache', 'server.json');
 const readState = () => { try { return readJson(stateFile); } catch { return null; } };
 if (has('stop')) {
@@ -209,13 +212,22 @@ const buildMode = {
   } },
   file: path.join(here, '.cache', 'build-schema.json'),
 };
-const inject = `<script>window.EVERSPEC_SERVER=${scriptJson({ token, cli: !!cli, engine, want, version, model: model || null, change: canChange, build: canChange, editor })};</script>`;
-let page, G, core, MODES;
+const launcher = homePort ? { home: 'http://127.0.0.1:' + homePort, demo: has('demo') } : {};
+if (homePort && !launcher.demo) launcher.spec = fs.readFileSync(path.join(root, 'spec.md'), 'utf8');
+const inject = `<script>window.EVERSPEC_SERVER=${scriptJson({ token, cli: !!cli, engine, want, version, model: model || null, change: canChange, build: canChange, editor, ...launcher })};</script>`;
+let page, G, core, MODES, projectConsole;
+// Only the checkout entry point supplies these capabilities. Generated maps and exports stay standalone.
+export function attachConsole(extension) {
+  if (!homePort || projectConsole) throw Error('Expected a launcher session');
+  projectConsole = extension;
+  load();
+}
 function load() {
-  const html = fs.readFileSync(path.join(here, 'index.html'), 'utf8');
+  let html = fs.readFileSync(path.join(here, 'index.html'), 'utf8');
+  if (projectConsole) html = html.replace('</body>', () => '<script>' + scriptCode(projectConsole.script) + '</script></body>');
   const g = readJson(path.join(here, 'graph.json'));
   // Local viewing, reload and export need neither a model nor the agent's query code.
-  page = withPolicy(html.replace('</head>', inject + '</head>'), 'local');
+  page = withPolicy(html.replace('</head>', () => inject + '</head>'), 'local');
   G = g;
   if (!cli) return;
   const coreSrc = fs.readFileSync(path.join(here, 'query.mjs'), 'utf8').split('// ---- cli ----')[0];
@@ -558,6 +570,7 @@ const server = http.createServer((req, res) => {
     // EventSource can't send headers, so the events stream takes the token in the query string
     const given = req.headers['x-everspec-token'] || (url.pathname === '/api/events' ? url.searchParams.get('token') : null);
     if (!sameOrigin || given !== token) { res.writeHead(403); return res.end(); }
+    if (projectConsole && url.pathname === '/api/console') return projectConsole.handle(req, res, G);
     if (req.method === 'GET' && url.pathname === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
       res.write('retry: 1000\n\n'); // reconnect quickly after a restart
@@ -679,6 +692,7 @@ server.on('error', (e) => {
 });
 server.listen(port, '127.0.0.1');
 server.on('listening', () => {
+  port = server.address().port;
   const u = `http://127.0.0.1:${port}`;
   try {
     fs.mkdirSync(path.dirname(stateFile), { recursive: true });
@@ -688,6 +702,7 @@ server.on('listening', () => {
   process.on('exit', forget);
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(0));
   console.log(`Everspec: ${u}`);
+  if (homePort) process.send(u);
   if (want !== 'none') console.log(cli
     ? `asking via ${ENGINES[engine].name} ${version || ''} (${cli.path})${model ? `, model ${model}` : ''}`
     : `${ENGINES[want].name} not found. Ask is disabled.`);

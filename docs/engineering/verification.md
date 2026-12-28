@@ -1,6 +1,14 @@
 <!-- everspec:local -->
 # Local verification evidence
 
+## Project launcher
+
+On 2026-12-27 the console checks ran with Node.js 24.17.0 and Playwright Core 1.62.1 on Windows. The browser filled a field, submitted a form and checked visible text. A separate disposable project exercised the setup form, validation stream, repository preview and responsive header at 320 through 1550 pixels. The sample HTTP run returned one pass, one failure and one manual review. GitHub calls used fixtures, including markup in patches. The independent documentation recovery test restored its synthetic runbook successfully.
+
+On 2026-12-27, Windows and Node.js 24.17.0 ran the launcher against a disposable checkout. The test exercised the served form and Build scripts with simulated controls and live local HTTP requests. It checked Markdown import, exact spec transfer, planned Coverage, duplicate project names, reopening, request rejection and isolation of the opt-in demo. The tour test checked explicit demo startup and manual tours. These checks do not cover browser rendering.
+
+The documentation recovery rehearsal passed again on this checkout. Rebuilding a disposable Library project with the documented plan and build commands produced a fresh map with two planned files and both original requirements. The spec checksum was unchanged. The focused run passed 63 tests. The host restricted directory-link creation, so that separate check was skipped.
+
 ## Recovery rehearsal
 
 On 2026-12-24 the Node.js 24.17.0 test runner on Windows exercised a disposable project in `tests/documentation.test.mjs`. The intact policy passed. Removing the Recover and Verify instructions blocked the check. Restoring the saved guide returned the check to passing and the rebuilt graph reported current documentation. The source and policy remained byte-identical.
@@ -42,5 +50,11 @@ Offline Chrome opened the rebuilt AI-DLC example and the design preview. The che
 The legend regression in `tests/infrastructure.test.mjs` verified projection, highlighting, selection, filter changes and switching maps. Chrome exercised the rebuilt workflow, a disposable code map and its standalone export. Checks included light and dark themes, keyboard focus, phone taps, collapse across reloads, blocked storage, guided flows and preserving manual zoom. In Construction, the dashed arrow returned from review to implementation. The Operations runbook still showed Unverified after opening Docs.
 
 The focused suite covered changed source files, evidence invalidation, an unsafe junction, incomplete decision history, missing regression guidance, unowned Git files and local-only previews. Chrome opened the Operations guide from the draft API, displayed the incident on a narrow screen and generated a starter patch with a runbook.
+
+## Product map
+
+On Windows with Node.js 24.17.0 the browser tests used a disposable project to check feature planning, separate MVP scopes, build and QA controls, requirement navigation, a failed local assertion followed by a passing rerun, outcome evidence and a simulated GitHub diff. The map restored the last matching check after reload and kept the second MVP independent. The suite checked layout down to 320 pixels. Product tests rejected stale saves and invalid links and preserved legacy criteria.
+
+The documentation rehearsal detected the damaged guide and passed after restoration. Six documentation checks passed. The host prevented the directory link test from running. Two parser timing tests exceeded their thresholds during the concurrent suite and passed separately.
 
 These checks exercise the local tool. They provide no production deployment evidence or application recovery guarantee. CI reruns the disposable rehearsal on each change.

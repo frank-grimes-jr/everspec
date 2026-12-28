@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects · Everspec</title>
+<link rel="icon" href="data:image/png;base64,__ICON__">
+<style>
+@font-face { font-family:Inter; font-weight:100 900; src:url(data:font/woff2;base64,__FONT__) }
+:root { font:15px/1.5 Inter,system-ui,sans-serif; color:#141828; background:#f8f9fc; --blue:#3049ec; --muted:#596378; --line:#dce0e9 }
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+body { min-height:100vh }
+header,.row,.brand,button { display:flex; align-items:center; gap:10px }
+header,.row { justify-content:space-between }
+header { padding:17px clamp(18px,5vw,80px); border-bottom:1px solid var(--line); background:white }
+.brand { font-size:21px; font-weight:720; letter-spacing:-.05em }
+.brand svg { width:32px; color:var(--blue) }
+button,input,textarea { font:inherit; color:inherit }
+button { justify-content:center; cursor:pointer; background:white; border:1px solid #cfd4e0; padding:9px 15px; font-size:14px; font-weight:560; border-radius:9px }
+button:hover { color:var(--blue); border-color:var(--blue) }
+button:disabled { opacity:.55; cursor:wait }
+svg { width:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+main { width:min(740px,92%); margin:clamp(36px,7vh,86px) auto 56px }
+h1 { font-size:clamp(30px,5vw,44px); font-weight:660; line-height:1.15; letter-spacing:-.055em; margin-bottom:10px }
+p,small { color:var(--muted) }
+form { margin:26px 0 14px; background:white; border:1px solid var(--line); border-radius:18px; padding:24px; box-shadow:0 6px 22px #17244408,0 2px 4px #17244405 }
+label,h2 { font-size:14px; font-weight:620; letter-spacing:-.015em }
+input,textarea { width:100%; border:1px solid #cfd4e0; border-radius:9px; background:white; padding:12px; display:block; margin:7px 0 16px }
+textarea { resize:vertical; min-height:150px; margin-bottom:8px }
+::placeholder { color:#717b8f }
+:focus-visible { outline:3px solid #3049ec40; outline-offset:2px; border-color:var(--blue) }
+#import { color:var(--blue); border:0; padding:5px 0; font-size:13px; gap:6px }
+#import:hover { text-decoration:underline }
+#file,[hidden] { display:none }
+.hint { font-size:13px; flex-wrap:wrap; gap:4px }
+#count { font-variant-numeric:tabular-nums }
+.actions { margin-top:23px; gap:16px }
+.actions p { font-size:13px; max-width:370px }
+#create { background:var(--blue); color:white; border:0; padding:13px 19px; flex:none }
+#create:hover { background:#2036c8 }
+#status { color:var(--blue); margin:12px 0; font-size:14px }
+#status.error { color:#aa3025 }
+#saved { margin:34px 0 16px }
+h2 { font-size:18px; margin-bottom:12px; letter-spacing:-.03em }
+#list button { border:0; border-top:1px solid var(--line); width:100%; border-radius:0; background:transparent; padding:15px 4px; text-align:left }
+#list span { flex:1; overflow-wrap:anywhere }
+#list small { font-weight:400; font-size:13px; max-width:44%; text-align:right }
+.location { display:flex; align-items:baseline; gap:7px; color:var(--muted); font-size:12px; overflow-wrap:anywhere }
+.location svg { width:15px; align-self:flex-start; margin-top:1px }
+@media(max-width:580px) {
+  header { padding:14px 4% }
+  main { margin-top:32px }
+  form { padding:16px }
+  .actions { flex-direction:column; align-items:stretch; margin-top:16px }
+  .brand { font-size:18px; gap:6px }
+  .brand svg { width:26px }
+  button { padding:8px 12px }
+  input,textarea { font-size:16px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9C19 9 13 20 25 20H32M8 31C19 31 13 20 25 20" stroke-width="5"/>
+      <g fill="currentColor" stroke="none"><rect x="1" y="3" width="13" height="12" rx="3.5"/><rect x="1" y="25" width="13" height="12" rx="3.5"/><rect x="26" y="14" width="13" height="12" rx="3.5"/></g>
+    </svg>Everspec
+  </div>
+  <button id="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8z"/></svg>Explore demo</button>
+</header>
+<main>
+  <h1>What are you building?</h1>
+  <p>Describe the outcome you want, then map the features for your first release.</p>
+  <form>
+    <label for="name">Project name</label>
+    <input id="name" required maxlength="80" placeholder="Name your application" autocomplete="off">
+    <div class="row">
+      <label for="spec">Product vision</label>
+      <button type="button" id="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Import spec</button>
+      <input type="file" id="file" accept=".md,.markdown,.txt,text/plain,text/markdown" aria-label="Import a Markdown or text file">
+    </div>
+    <textarea id="spec" rows="5" required aria-describedby="hint" placeholder="Who is it for? What should they be able to do?"></textarea>
+    <div class="row hint" style="margin-bottom:18px"><p id="hint">Optional bullets become acceptance criteria you can link to features.</p><p id="count"></p></div>
+    <label for="mvp">First MVP</label>
+    <input id="mvp" maxlength="100" placeholder="Name the smallest useful release (optional)" autocomplete="off">
+    <div class="row actions">
+      <p>Next, add a feature to your product map.</p>
+      <button id="create">Create project <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+    </div>
+  </form>
+  <p id="status" role="status"></p>
+  <section id="saved" hidden>
+    <h2>Your projects</h2>
+    <div id="list"></div>
+  </section>
+  <p class="location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h6l3 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></svg><span id="folder"></span></p>
+</main>
+<script>
+'use strict';
+const config = __CONFIG__;
+const get = id => document.getElementById(id);
+const spec = get('spec'), projectName = get('name');
+get('folder').textContent = 'Projects are saved locally in ' + config.projects;
+function statusText(text, error = false) {
+  get('status').className = error ? 'error' : '';
+  get('status').textContent = text;
+}
+function count() {
+  get('count').textContent = spec.value.length.toLocaleString() + ' / 64,000';
+  spec.setCustomValidity(spec.value.length > 64000 ? 'Shorten the spec to 64,000 characters.' : '');
+  statusText('');
+}
+count();
+spec.oninput = count;
+function busy(value) {
+  for (const control of document.querySelectorAll('input,textarea,button')) control.disabled = value;
+}
+get('import').onclick = () => get('file').click();
+get('file').onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  busy(true);
+  try {
+    if (file.size > 256000) throw Error();
+    const text = new TextDecoder('utf-8', { fatal:true }).decode(await file.arrayBuffer());
+    if (!text.trim() || text.length > 64000 || text.includes('\0')) throw Error();
+    if (spec.value.trim() && !confirm('Replace the current description with the imported spec?')) return;
+    spec.value = text;
+    if (!projectName.value.trim()) projectName.value = file.name.replace(/\.[^.]+$/, '').slice(0,80);
+    count();
+  } catch { statusText('Choose a nonempty Markdown or text file up to 64,000 characters.', true); }
+  finally { event.target.value = ''; busy(false); }
+};
+async function request(body) {
+  const response = await fetch('/api/projects', {
+    method:'POST', headers:{ 'Content-Type':'application/json', 'x-everspec-token':config.token }, body:JSON.stringify(body),
+  });
+  if (response.status === 403) throw Error('The server restarted. Refresh this page to reconnect.');
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error);
+  return data;
+}
+async function launch(body) {
+  if (body.action !== 'create' && (projectName.value.trim() || spec.value.trim() || get('mvp').value.trim()) &&
+      !confirm('Leave this page and discard the unsaved project draft?')) return;
+  busy(true);
+  statusText(body.action === 'create' ? 'Creating your blueprint…' : body.action === 'demo' ? 'Opening the demo…' : 'Opening your project…');
+  try {
+    const { url } = await request(body);
+    if (body.action === 'create') {
+      document.querySelector('form').reset();
+      count();
+    }
+    location.assign(url + (body.action === 'demo' ? '/?tour' : '/'));
+  } catch (error) { statusText(error.message, true); busy(false); }
+}
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  return launch({ action:'create', name:projectName.value, spec:spec.value, mvp:get('mvp').value.trim() });
+};
+get('demo').onclick = () => launch({ action:'demo' });
+window.addEventListener('pageshow', async () => {
+  busy(false);
+  count();
+  try {
+    const { projects } = await request({ action:'list' });
+    get('saved').hidden = !projects.length;
+    get('list').replaceChildren(...projects.map(project => {
+      const button = document.createElement('button');
+      const name = document.createElement('span');
+      name.textContent = project.name;
+      const modified = document.createElement('small');
+      modified.textContent = new Date(project.modified).toLocaleString(undefined, { dateStyle:'medium', timeStyle:'short' });
+      button.title = project.id;
+      button.append(name, modified, '→');
+      button.onclick = () => launch({ action:'open', id:project.id });
+      return button;
+    }));
+  } catch (error) { statusText(error.message, true); }
+});
+</script>
+</body>
+</html>

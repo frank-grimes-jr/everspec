@@ -79,7 +79,8 @@ export function requirementCoverage(root, graph) {
     errors.push('Check .everspec/requirements.json for invalid JSON, unsafe links or a file over 256 KiB.');
     return result;
   }
-  if (!fields(data, ['version', 'requirements', 'sample']) || data.version !== 1 ||
+  // Product planning metadata stays local to the launcher. Never include it in graph exports.
+  if (!fields(data, ['version', 'requirements', 'sample', 'product']) || data.version !== 1 ||
       (data.sample !== undefined && typeof data.sample !== 'boolean') ||
       !Array.isArray(data.requirements) || data.requirements.length > 500) {
     errors.push('Expected version 1 and a requirements array with at most 500 entries.');

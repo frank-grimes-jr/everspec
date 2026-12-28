@@ -2,7 +2,7 @@
 
 Open **Docs** (the book icon) on the local map. Select a component or resource to read its guides and see what needs attention. **Propose update** prepares a request you can edit and hand to a coding agent. It sends nothing automatically.
 
-Try the [training project](../examples/ai-dlc/.everspec/documentation.json) with `npm start`. Under **Decisions**, compare the accepted writer-control rule with the proposed retry strategy. Under **Runbooks**, Operations still needs a recovery drill. The incident explains what led to the next regression case.
+Try the [training project](../examples/ai-dlc/.everspec/documentation.json) with `npm start` and **Explore demo**. Under **Decisions**, compare the accepted writer-control rule with the proposed retry strategy. Under **Runbooks**, Operations still needs a recovery drill. The incident explains what led to the next regression case.
 
 ## Enroll an application
 

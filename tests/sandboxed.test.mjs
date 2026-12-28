@@ -109,7 +109,7 @@ test('when storage reads but won\'t save (full, or private-mode limits), the set
 // ---------- the tour ----------
 
 /** Runs the built page's tour against a pretend viewer with this store and address; returns whether it started on its own, and the Start here button's handler. */
-function tourOn({ store, hash = '' }) {
+function tourOn({ store, hash = '', demo = false, search = '' }) {
   const a = html.indexOf('/* ui/40-tour.js */');
   assert.ok(a > 0, 'the tour is in the built page');
   const src = html.slice(a, html.indexOf('</script>', a));
@@ -125,16 +125,22 @@ function tourOn({ store, hash = '' }) {
     addHeaderButton: (o) => { onClick = o.onClick; return el(); },
   };
   const ctx = { document: { createElement: el, head: { appendChild() {} }, body: { appendChild() {} }, getElementById: () => null }, location: { hash }, setTimeout: (fn) => fn(), innerHeight: 800, addEventListener() {} };
-  ctx.window = Object.assign(ctx, { Everspec: SC });
+  ctx.location.search = search;
+  ctx.history = { replaceState() {} };
+  ctx.window = Object.assign(ctx, { Everspec: SC, EVERSPEC_SERVER: { demo } });
   vm.runInNewContext(src, ctx);
   for (const fn of listeners.ready || []) fn({});
   return { autoStarted: ctx.EverspecTour.active(), press: () => { onClick(); return ctx.EverspecTour.active(); }, toasts, went };
 }
 
-test('with storage available, a first visit still starts the tour on its own, and a later one does not (unchanged)', () => {
+test('a tour requires a deliberate choice even on the first visit', () => {
   const b = browser({ storage: 'ok' });
-  assert.equal(tourOn({ store: b.store }).autoStarted, true, 'first visit: the tour starts on its own');
-  assert.equal(tourOn({ store: b.store }).autoStarted, false, 'it was remembered as seen, so the next visit does not');
+  const tour = tourOn({ store: b.store });
+  assert.equal(tour.autoStarted, false);
+  assert.equal(tourOn({ store: b.store, demo: true, search: '?tour' }).autoStarted, true);
+  assert.equal(tourOn({ store: b.store, search: '?tour' }).autoStarted, false);
+  assert.equal(tour.press(), true);
+  assert.equal(tourOn({ store: b.store }).autoStarted, false);
   assert.equal(tourOn({ store: browser({ storage: 'ok' }).store, hash: '#v=n%3Aapi' }).autoStarted, false, 'a link to somewhere specific does not start it');
 });
 

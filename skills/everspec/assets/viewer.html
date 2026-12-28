@@ -2590,6 +2590,16 @@ if (!EXPORTED) loadCustomFlows();
 
 // ======================= boot =======================
 $('#proj-name').textContent = revealHidden(G.project.name);
+if (!EXPORTED && window.EVERSPEC_SERVER?.home) {
+  const logo = $('.brand .mark');
+  const link = document.createElement('a');
+  link.className = 'btn soft';
+  link.href = window.EVERSPEC_SERVER.home;
+  link.title = 'Back to projects';
+  link.setAttribute('aria-label', link.title);
+  logo.replaceWith(link);
+  link.append(logo, Object.assign(document.createElement('span'), { className: 'bl', textContent: 'Projects' }));
+}
 if (EXPORTED) {
   document.body.classList.add('exported');
   const at = new Date(EXPORTED.at);

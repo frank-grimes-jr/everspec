@@ -5,11 +5,11 @@
       "id": "n:everspec",
       "label": "Local map and Build",
       "review": {
-        "digest": "5ae078e3561a0b51fe88fda413a0f0f9ca946bbda53b5bf3f9d4c74203ee5d59",
-        "assessment": "Reviewed Everspec identifiers, project paths and API. Checked that both plugins point to frank-grimes-jr/everspec and load the local skill. Validated Claude Code manifests, verified the starter patch and reran the disposable runbook recovery."
+        "digest": "57d9e20295d552839847d9bb416e1d43b532a83f93ccd5593a9ce0fea97265ec",
+        "assessment": "Reviewed the local product metadata boundary, live requirement indexing, component navigation and feature handoff behavior. Verified the recovery drill and checked plugin fingerprints."
       },
       "drill": {
-        "digest": "a29d7249a6b583ba24ca7a012458c8c8c6f3397db0055351a0e61a17e606bae5",
+        "digest": "3ed213cb0d05360c0e64b307967978f03a4b30b9073b8f83b136f6c693d8d865",
         "environment": "Disposable Windows fixture with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
@@ -36,8 +36,14 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "85c60271be0aa9cab48b2e8d297e97e07c13d0819a0374b1ac60dfed542f8a6f",
-        "assessment": "Reviewed the MIT notices, README acknowledgments and site footer against the upstream license and contribution terms. Release tests now check both copyright notices and the Floorplan credit. The development guide reflects that coverage. Runtime and recovery procedures are unchanged."
+        "digest": "a4e8bea37728813c9fff1518a1406aaeb4af1fc195b4eced915420e69359a8f6",
+        "assessment": "Reviewed launcher and console storage, feature and MVP scoping, revision checks, GitHub path matching and validation status. Browser tests exercised scoped builds, independent outcomes, reload and responsive layouts. The recovery drill passed."
+      },
+      "drill": {
+        "digest": "6de4720a87fc625c6186979ddfbfc49c67f0978b11b3a8c2656bd093367a441a",
+        "environment": "Disposable Windows project with Node.js 24.17.0",
+        "result": "passed",
+        "evidence": "docs/engineering/verification.md"
       },
       "sources": [
         "tools",
@@ -62,10 +68,8 @@
         "technical": "docs/engineering/contract.md",
         "architecture": "docs/engineering/architecture.md",
         "playbook": "docs/engineering/playbook.md",
-        "verification": "docs/engineering/verification.md"
-      },
-      "exceptions": {
-        "runbook": "The delivery files run no persistent service. The Local map and Build runbook covers recovery and revalidation."
+        "verification": "docs/engineering/verification.md",
+        "runbook": "docs/engineering/runbook.md"
       }
     }
   ]

@@ -15,18 +15,23 @@
   for (const r of graph.infrastructure?.resources || []) cards.set(r.id, r.name);
   // Roll requirements up to their enclosing stages without double-counting shared children.
   const byCard = new Map();
-  for (const row of items) {
-    const owners = new Set();
-    for (const id of row.targets) {
-      for (let p = id; cards.has(p) && !owners.has(p); p = map.parentOf(p)) owners.add(p);
-    }
-    for (const id of owners) {
-      if (!byCard.has(id)) byCard.set(id, []);
-      byCard.get(id).push(row);
+  function indexItems() {
+    byCard.clear();
+    for (const row of items) {
+      const owners = new Set();
+      for (const id of row.targets) {
+        for (let p = id; cards.has(p) && !owners.has(p); p = map.parentOf(p)) owners.add(p);
+      }
+      for (const id of owners) {
+        if (!byCard.has(id)) byCard.set(id, []);
+        byCard.get(id).push(row);
+      }
     }
   }
+  indexItems();
+  if (server?.home) window.addEventListener('everspec-criteria', indexItems);
   const listed = id => id ? byCard.get(id) || [] : items;
-  const done = r => r.status === 'Recorded' && (!run || r.execution.status === 'Passed') &&
+  const done = r => r.status === 'Recorded' && (!run || r.execution?.status === 'Passed') &&
     !followUp?.items.some(i => i.requirement === r.id && !i.closed);
   const state = r => r.execution?.status || r.status;
   const badge = status => {
@@ -386,7 +391,7 @@
           `<input name="by" required maxlength="100" placeholder="${hint}">`}</label>`).join('')}
         <p>Keep secrets out. The decision stays with this local map. Saving starts a new comparison and cannot change test results.</p>
         <button class="rq-primary">Save decision</button><p role="alert" class="rq-error" id="rq-decision-error"></p></form>` : ''}
-      ${editable && !server ? '<div class="rq-note">Open the map through its local server to record a decision. For this checkout, run npm start.</div>' : ''}
+      ${editable && !server ? '<div class="rq-note">Open the map through its local server to record a decision. For the example, run npm start and choose Explore demo.</div>' : ''}
       <details><summary>Recent evidence · ${item.recent.length} runs</summary>
       ${item.recent.map(e => `<div class="rq-log">${badge(e.status)} · ${h(when(e.at))}<p>${h(e.reason)}</p>
         <code>Run ${h(e.run)}</code>${e.build ? `<code>Build ${h(e.build)}</code>` : ''}
@@ -500,6 +505,7 @@
   }
   function execution(row) {
     if (!run) return '';
+    if (!row.execution) return '<p>No independent run for this criterion yet.</p>';
     const { checks, reason, stale } = row.execution;
     const date = new Date(run.finished).toLocaleString();
     return `<div class="rq-run">
@@ -555,7 +561,7 @@
       ${digest ? `<p>Current digest</p><code>${h(digest)}</code>
       <p>After reviewing these inputs and rechecking changes, set <code>digest</code> on this entry in .everspec/requirements.json and rebuild.</p>` : ''}
       </details>`;
-    if (run) get('save').onclick = () => {
+    if (run && row.execution) get('save').onclick = () => {
       const evidence = { run, requirement: { id, title, ...row.execution } };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' }));

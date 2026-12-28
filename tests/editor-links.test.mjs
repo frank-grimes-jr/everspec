@@ -41,7 +41,8 @@ function pageLinks(html, G, server) {
   return vm.runInNewContext(html.slice(a, b) + '\n;({ editorUrl, EDITOR, EDITOR_SCHEMES })', ctx);
 }
 const page = (root) => fs.readFileSync(path.join(root, 'everspec', 'index.html'), 'utf8');
-const rootPath = (root) => encodeURI(readGraph(root).meta.root.replace(/\\/g, '/'));
+// A temporary directory can itself contain a fragment marker or query delimiter.
+const rootPath = (root) => encodeURI(readGraph(root).meta.root.replace(/\\/g, '/')).replace(/[#?&=+]/g, encodeURIComponent);
 
 test('editor settings: named editors and link templates in an editor\'s scheme are taken, anything else is named', () => {
   assert.deepEqual(editorTemplate(undefined), { template: null });

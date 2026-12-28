@@ -1,0 +1,121 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import { maskSecrets } from '../../skills/everspec/scripts/lib/health.mjs';
+import { projectReader } from '../../skills/everspec/scripts/lib/documentation.mjs';
+import { requirementCoverage } from '../../skills/everspec/scripts/lib/requirements.mjs';
+import { InputError } from './github.mjs';
+
+const manifest = '.everspec/requirements.json';
+const digest = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
+function check(ok, message = 'Check the product map and its links.') {
+  if (!ok) throw new InputError(message);
+}
+function field(value, limit = 500, optional = false) {
+  check(typeof value === 'string' && value.length <= limit && (optional || value.trim()) &&
+    !/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(value) && maskSecrets(value) === value,
+    'Use plain text without credentials. Keep names under 100 characters and descriptions under 500.');
+  return value.trim();
+}
+function choice(value, options) {
+  check(options.includes(value));
+  return value;
+}
+function distinct(list, allowed) {
+  check(Array.isArray(list) && new Set(list).size === list.length && list.every(id => allowed.has(id)));
+  return list;
+}
+function entries(list, fn) {
+  check(Array.isArray(list) && list.length <= 500);
+  const seen = new Set();
+  return list.map(item => {
+    check(typeof item?.id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(item.id) && !seen.has(item.id));
+    seen.add(item.id);
+    return { id:item.id, ...fn(item) };
+  });
+}
+export function initialProduct(vision, mvp = '') {
+  return { vision:field(vision, 500, true), releases:[{ id:'first', name:field(mvp || 'First release', 100), goal:'' }],
+    features:[], slices:[] };
+}
+export function productFor(input, requirements) {
+  const ids = new Set(requirements.map(r => r.id));
+  const releases = entries(input?.releases, r => ({ name:field(r.name,100), goal:field(r.goal,500,true) }));
+  check(releases.length);
+  const features = entries(input.features, f => ({
+    name:field(f.name,100), audience:field(f.audience), outcome:field(f.outcome),
+  }));
+  const releaseIds = new Set(releases.map(r => r.id)), featureIds = new Set(features.map(f => f.id));
+  const pairs = new Set();
+  const slices = entries(input.slices, s => {
+    const key = s.feature + '/' + s.release;
+    check(releaseIds.has(s.release) && featureIds.has(s.feature) && !pairs.has(key), 'Use each feature once per MVP.');
+    pairs.add(key);
+    const dependencies = distinct(s.dependencies, featureIds);
+    check(!dependencies.includes(s.feature));
+    const stories = entries(s.stories, story => ({ title:field(story.title), checks:distinct(story.checks, ids) }));
+    const metric = field(s.metric,500,true), evidence = field(s.evidence,500,true);
+    const paths = s.paths ?? [];
+    check(Array.isArray(paths) && paths.length <= 50 && paths.every(p => field(p) === p &&
+      !/[\\:?#]/.test(p) && p.split('/').every(part => part && part !== '..' && part !== '.')),
+      'Use up to 50 repository-relative file or directory paths, with forward slashes.');
+    check(s.result === 'unknown' || (metric && evidence), 'Add a success measure and an observation before assessing the outcome.');
+    return { feature:s.feature, release:s.release, scope:field(s.scope), deferred:field(s.deferred,500,true),
+      metric, evidence, stories, dependencies, paths:[...new Set(paths)], priority:choice(s.priority,['High','Normal','Low']),
+      delivery:choice(s.delivery,['planned','building','built','blocked']),
+      result:choice(s.result,['unknown','met','missed','review']) };
+  });
+  check(features.every(f => slices.some(s => s.feature === f.id)));
+  return { vision:field(input.vision,500,true), releases, features, slices };
+}
+
+// Keep trace links and criteria in one atomic write. Never replace imported evidence with a UI draft.
+export function readProduct(root, graph) {
+  const data = projectReader(root, manifest).manifest();
+  const report = requirementCoverage(root, graph);
+  check(report && !report.errors.length, 'Review the setup errors in Coverage before editing the product map.');
+  const product = data.product ? productFor(data.product, data.requirements) :
+    initialProduct((graph.project.summary || '').replace(/\s+/g,' ').slice(0,500));
+  // Preserve verifier results only while their inputs still match the rebuilt map.
+  const previous = new Map((graph.requirements?.items || []).map(r => [r.id,r]));
+  const items = report.items.map(r => {
+    const old = previous.get(r.id);
+    return old?.execution && old.digest && old.digest === r.digest && !r.stale ? old : r;
+  });
+  return { product, revision:digest(data), items };
+}
+export function saveProduct(root, graph, body) {
+  const data = projectReader(root, manifest).manifest();
+  check(digest(data) === body.revision, 'This project changed in another window. Refresh before saving your changes.');
+  const targets = new Set([...graph.nodes.map(n => 'n:' + n.id), ...(graph.infrastructure?.resources || []).map(r => r.id)]);
+  const ids = new Set(data.requirements.map(r => r.id));
+  const added = entries(body.additions || [], r => {
+    check(/^P-[a-f0-9-]{36}$/.test(r.id) && !ids.has(r.id));
+    check(typeof r.title === 'string' && r.title.trim().length, 'Enter a criterion.');
+    const links = distinct(r.targets, targets);
+    check(links.length <= 50);
+    return { title:field(r.title), targets:links };
+  });
+  data.requirements.push(...added);
+  data.product = productFor(body.product, data.requirements);
+  const linked = new Set(data.product.slices.flatMap(s => s.stories.flatMap(story => story.checks)));
+  check(added.every(r => linked.has(r.id)));
+  const bytes = JSON.stringify(data);
+  check(data.requirements.length <= 500 && Buffer.byteLength(bytes) <= 256 * 1024, 'This map supports 500 criteria and 256 KiB total.');
+  const file = path.join(root, manifest), tmp = file + '.' + randomUUID();
+  fs.writeFileSync(tmp, bytes, { flag:'wx', mode:0o600 });
+  try { fs.renameSync(tmp,file); } finally { fs.rmSync(tmp,{force:true}); }
+  return readProduct(root, graph);
+}
+
+export function demoProduct(graph) {
+  const product = initialProduct('Help writers recover their work and keep both edits when drafts conflict.', 'Reliable drafts');
+  const items = graph.requirements.items;
+  for (const r of items) {
+    const name = { 'DR-1':'Restore a draft', 'DR-3':'Resolve conflicting edits', 'DR-4':'Manual recovery' }[r.id] || r.title;
+    product.features.push({ id:r.id, name, audience:'Writers', outcome:r.title });
+    product.slices.push({ id:r.id, feature:r.id, release:'first', scope:r.title, priority:'Normal', delivery:'built',
+      dependencies:[], metric:'', evidence:'', result:'unknown', deferred:'', stories:[{ id:r.id, title:name, checks:[r.id] }] });
+  }
+  return { product, items };
+}

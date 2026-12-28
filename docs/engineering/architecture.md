@@ -1,7 +1,15 @@
 <!-- everspec:local -->
 # How documentation reaches the map
 
+## Starting a project
+
+`npm start` runs `tools/start.mjs` on loopback. The launcher serves `tools/home.html` and lists complete projects under `.everspec-projects/`. Creating a project saves the specification, planned requirements and blueprint inputs in a unique directory. The standard planner and builder produce a map for the offline starter's feature and acceptance test files. The first visit opens Build with the saved specification. Later visits open the blueprint.
+
+Each open project has its own local viewer process and port. The launcher starts the server from this checkout and supplies the map directory as its working directory. The local server adds the Projects link and saved Build input to the served page. Those fields stay out of standalone exports. The example uses a separate directory and starts only through **Explore demo**. Closing the launcher disconnects its viewers.
+
 ## Inputs
+
+The checkout entry point in `tools/console/viewer.mjs` attaches one script and a token-protected POST handler to the served map. The standalone server has no handler registered. The launcher stores the repository identifier and test plan outside the served directory. It reads GitHub data on demand and streams check results to the requesting tab. The optional browser adapter resolves from the checkout. Validation does not write independent verification receipts.
 
 The project owns Markdown and the review policy. The plugin owns the validation rules. A unit uses its map ID to connect guides to components, workflow steps or infrastructure. Multiple IDs can share one owner.
 
