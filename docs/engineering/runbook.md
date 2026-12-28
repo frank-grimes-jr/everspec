@@ -23,6 +23,8 @@ From the repository root run node skills/everspec/scripts/build.mjs . --docs-che
 
 ## Recover
 
+For a journal integrity error, stop the launcher and all agent adapters. Preserve the project folder for diagnosis. Check for a stale `.everspec/agent-events.lock` only after confirming all writers have stopped. Restore `.everspec/agent-events/` and `.everspec/agent-head.json` from one trusted snapshot, retaining read-only permissions. Reopen **Agents** and select **History**. Compare the count and digest with the independent record for that snapshot. Stop on any mismatch. A rollback appends a new event and cannot repair a broken chain.
+
 After a launcher restart, open the new startup URL and reselect the project. Viewer ports can change. For a damaged blueprint, back up the project first. From the checkout, run `node skills/everspec/scripts/plan.mjs PROJECT` and then `node skills/everspec/scripts/build.mjs PROJECT --agent none`, replacing PROJECT with the saved project directory. If the inputs are missing, restore them from backup or import the saved spec as a separate project.
 
 Preserve failed receipts and any unsaved Build draft. Review the plan outside the mapped project, confirm the intended build files and check the failing test in isolation. Rebuild the application before running the [verification command](../verification.md) again. Stop on unexpected code, missing inputs or a stale snapshot. Never copy a passing receipt into place to clear a failure.

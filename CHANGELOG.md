@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The **Agent Command Center** links assignments, sessions and instructions to features and outcomes. Track handoffs manually or use the local adapter protocol. Local validation runs appear automatically.
+- Inspect state changes in **Event viewer**, check the project history and optionally make event files read-only. Roll back a manual record by appending a new event with a reason.
+
 - Compare goals and progress in **Releases**. New releases default to General. Choose MVP, Enhancement, Maintenance, Modernization or Hotfix to describe the work. Earlier MVPs retain their scope and progress.
 
 - New and reopened launcher projects start on a product map. Plan a release, reuse a feature across releases and track its implementation, validation and outcome separately.

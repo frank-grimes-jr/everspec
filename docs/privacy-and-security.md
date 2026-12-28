@@ -35,6 +35,10 @@ The layout engine ([elkjs](https://github.com/kieler/elkjs) 0.9.3, EPL-2.0) and 
 
 ## Sharing an agent request
 
+[Agent Command Center](project-console.md#agent-command-center) records manual summaries, adapter reports and local validation results in the project folder. It hashes supplied session references and excludes the journal from shared maps. The launcher checks new journal entries and validation inputs for common credentials. These checks can miss sensitive content. Review text before submission, especially before enabling immutable mode.
+
+Only use adapters you trust with the project's files. An adapter runs with local filesystem privileges. The event source distinguishes operator, adapter and runner updates but does not authenticate individual users. For independent comparison, save the verified head digest outside the project. A person with write access to the directory can replace both the journal and its local head.
+
 [Skill recommendations](skill-updates.md) include private decision notes and verification evidence. Only the reviewed prevention step and a Markdown heading are appended to the registered file. Keep the approval key outside the project and limit access to its owner. Review the registry separately. Anyone who can replace a trusted owner key or modify the skill directly can bypass the intended review process.
 
 The [failure queue](follow-up.md) stores local decision notes, event times, owner names and evidence references. The server receives proposal mode and outcome for both starter and implementation attempts. The queue excludes raw specifications, exceptions and agent logs. Case downloads contain private decision text. A confirmed prevention step and check name enter a handoff only when selected. Review the preview first.

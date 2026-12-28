@@ -77,6 +77,79 @@ The progress bar counts completed features in that release. A feature reused in 
 
 The launcher stores the product and stories beside the criteria in the optional `product` field of `.everspec/requirements.json`. The file limit is 256 KiB and 500 criteria. Saving checks the current revision to prevent a stale tab overwriting newer changes. Removing a criterion from a story keeps it available for other stories. Existing projects retain their requirements. No sample features are added to them.
 
+## Agent Command Center
+
+Open **Agents** for the project or **Agent activity** on a feature. **Activities** shows the latest state of each assignment. **Event viewer** shows individual changes in reverse order. Filter by state, harness or feature, search for an agent, or select a session to see related work. The page refreshes every four seconds while visible. The demo uses temporary example assignments.
+
+![Agent Command Center with six assignments and a running investigation linked to Overdue alerts](ai-native/agent-command-center.png)
+
+| Source | How work appears | Available controls |
+| --- | --- | --- |
+| Manual tracking | Choose **Track activity** or **Track in Agents** from a feature's build or QA handoff. | Revise a queued assignment without a handoff fingerprint, record confirmed updates or roll back a manual record. |
+| Harness adapter | An adapter starts an activity or claims a queued assignment. | Request pause, resume or cancellation. The adapter must poll and acknowledge. |
+| Local validation | **Validate** records a run and its result automatically. | Pause between checks, resume or stop from the same viewer. |
+
+An assignment stores the agent and harness names, a session reference, instruction summary and intended outcome. Linking a feature captures its current outcome. Tracking a handoff also stores the SHA-256 digest of the preview. Copy or save the request separately to give it to the agent. Changing a fingerprinted request requires a new handoff. Everspec never launches an external agent from this view.
+
+**Completed** describes the reported task. Product outcome, validation and independent verification remain separate. A failed check makes a local run **Failed**. A finished run with outstanding manual checks and no failures shows **Needs review**. An unexpected process exit can leave the last reported state visible. Confirm with the harness before acting on an old event.
+
+### Follow a failed check into a session
+
+In the [support desk example](#follow-a-feature-from-plan-to-evidence), validation reports that the escalation flag is missing. The screenshots use simulated reports sent through the local adapter. **Explore demo** uses a separate draft editor with its own assignments.
+
+1. Open **Agents** and choose **Failed** to find the validation run. Select **All activities** to see the work that followed.
+2. Open **Restore overdue alerts**. Check the assigned outcome and instructions. Select the feature name to return to **Overdue alerts** in the **Escalation** release.
+3. The reviewer needs a decision on which time zone to use. In the running activity, choose **Request pause** and confirm. The state stays **Running** while the adapter processes the request.
+4. Open **Event viewer** and filter by **Overdue alerts**. The operator request and the adapter’s **Paused** report are separate events. Select the session to inspect related events, or expand **Correlation IDs** for the activity and event references.
+
+![Event viewer showing the operator’s pause request and the adapter’s confirmation for the same assignment](ai-native/agent-events.png)
+
+### Protect and restore history
+
+Open **History** to inspect the verified event count and latest digest. Store a copy of the digest outside the project for independent comparison. **Enable immutable mode** permanently marks old and new event files read-only in that project. Test it in a disposable project first. This local control cannot prevent someone with filesystem privileges from replacing the journal and its head together. It provides no authenticated operator identity or compliance retention guarantee.
+
+For a manually tracked activity, open its latest record in **Activities** and select **Roll back to this event** on the timeline. Check the previous agent, instructions, outcome and state. Enter a reason and confirm. The restoration appends an event and preserves the earlier versions, including in immutable mode. It cannot rewind an external harness, undo a deployment, change validation evidence or restore code. Use the repository's own recovery process for code changes.
+
+The launcher stores summaries as plain text under `.everspec/agent-events/` with a separate `.everspec/agent-head.json` in the project. Back up both together. Keep credentials, private prompts and customer data out of summaries. A supplied session reference is hashed with the harness name. Use an opaque alias. A blank reference generates a new correlation ID. The launcher excludes the journal from map exports. Existing [skill attribution](skill-attribution.md), build outcomes and verification receipts retain their own history. Earlier turns cannot be reconstructed from them.
+
+If integrity checks fail, stop writers and compare the files to a trusted backup. Restore the journal and head together. A crash during a write can leave a mismatched head or a stale `.everspec/agent-events.lock`. Remove only a confirmed stale lock after all viewers and adapters have stopped.
+
+### Connect a harness
+
+Run `node tools/agent.mjs PROJECT_DIRECTORY` from the checkout for each message. Use the launcher project directory containing `.everspec` and `everspec`. Write one JSON object to standard input. The command returns a receipt with `id`, `seq`, `state` and `request`. Only connect trusted local tools. No session directories are scanned.
+
+For example, a PowerShell adapter can start work with this message. Substitute your own project path.
+
+```powershell
+$project = '.everspec-projects/your-project-id'
+$task = @{
+  action = 'assign'
+  agent = 'Routing reviewer'
+  harness = 'Team CLI'
+  session = 'review-12'
+  title = 'Check assignment'
+  instruction = 'Submit an unassigned support request.'
+  outcome = 'Every request has an owner.'
+}
+$run = $task | ConvertTo-Json -Compress | node tools/agent.mjs $project | ConvertFrom-Json
+```
+
+Use the optional `slice` ID from **Correlation IDs** to bind the activity to a feature and use its saved outcome. To start an existing queued assignment instead, send `claim` with its `id`, current event number as `seq`, exact `agent` and `harness`, and the preview's `fingerprint` when present. Claiming transfers updates to the adapter.
+
+```powershell
+$status = @{ action = 'status'; id = $run.id } | ConvertTo-Json -Compress |
+  node tools/agent.mjs $project | ConvertFrom-Json
+```
+
+Poll during execution and while paused. A pending `pause`, `resume` or `cancel` is a request for the adapter to act. Once the harness has acted, send `report` with the latest sequence number, the confirmed state and a short description. For example, after a successful pause, send the following.
+
+```powershell
+@{ action = 'report'; id = $run.id; seq = $status.seq; state = 'paused'; detail = 'Paused before submission.' } |
+  ConvertTo-Json -Compress | node tools/agent.mjs $project
+```
+
+Report `running` to confirm resume or `cancelled` to confirm cancellation. Other reports can use `review`, `failed` or `completed`. Completed, failed and cancelled runs are final. A stale report exits with an error. Read status again and reconcile the request before retrying.
+
 ## Inspect a commit
 
 Choose **GitHub**. Paste a GitHub.com repository URL or enter `owner/repository`, then select **Link repository**. Select a commit to review each file's additions and deletions. **Refresh** retrieves the latest 20 commits on the default branch. **Disconnect** removes the saved link. The demo keeps its link only in memory.

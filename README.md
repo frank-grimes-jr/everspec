@@ -2,9 +2,9 @@
 
 [![Everspec, your command center for AI-native product development](docs/site/everspec.svg)](https://frank-grimes-jr.github.io/everspec/)
 
-**Everspec is an open-source command center for AI-native product development.** Define what should change for users, plan releases and give your coding agent a feature to build. Trace each feature through its stories, code and tests, then record what changed for users and decide what to improve next.
+**Everspec is an open-source command center for AI-native product development.** Plan releases around user outcomes. See which agents are working on each feature, trace the work through code and tests, and record what changed for users.
 
-[View the walkthrough](https://frank-grimes-jr.github.io/everspec/#example) · [Quick start](#quick-start) · [Product map guide](docs/project-console.md) · [Documentation](docs/README.md)
+[View the walkthrough](https://frank-grimes-jr.github.io/everspec/#example) · [Quick start](#quick-start) · [Agent Command Center](#agent-command-center) · [Product map guide](docs/project-console.md) · [Documentation](docs/README.md)
 
 ## Plan releases around product outcomes
 
@@ -24,6 +24,18 @@ In this example, a support team wants every request to have an owner and a clear
 
 The map shows **Build**, **Validation** and **Outcome** separately. A feature turns green when the team marks it built, its linked checks pass and the team records evidence that the outcome was met. The example uses synthetic data.
 
+## Agent Command Center
+
+The overdue alert failed its check. Who’s investigating, what were they asked to fix, and what’s waiting on a decision? Open **Agents** for the project or select **Agent activity** on a feature to see its assignments across coding tools.
+
+[![Agent Command Center showing a failed validation run, an active fix and a request for review.](docs/ai-native/agent-command-center.png)](https://frank-grimes-jr.github.io/everspec/#agents)
+
+- **Activities** shows the latest report for each assignment. Filter by state, harness or feature and open a session to see related work.
+- **Event viewer** shows the most recent changes first. When a team requests a pause, the assignment stays **Running** until the adapter confirms the change.
+- **History** checks the local event journal. Optional immutable mode makes event files read-only. Rolling back a manual record adds a new event and leaves code and external jobs unchanged.
+
+Local validation runs appear automatically. For external agents, record updates manually or [connect a local adapter](docs/project-console.md#connect-a-harness). Tracking a handoff saves the assignment locally. You still send the request to the agent. [Explore the example](https://frank-grimes-jr.github.io/everspec/#agents) or [review the history controls](docs/project-console.md#protect-and-restore-history).
+
 ## Quick start
 
 Use Node.js 18+ with npm. The local app needs no package installation, agent, account or API key.
@@ -37,7 +49,8 @@ npm start
 1. **Create a project.** Describe the product vision and name your first release. Choose a release type. You can also import Markdown or plain text. Bullets become acceptance criteria.
 2. **Add a feature.** Describe the audience, the change you want for them and the scope for this release. Review the local draft and link existing criteria or write your own.
 3. **Choose a build scope.** Open the feature and select **Build** for that feature alone. From **Overview**, select **Build** to review a release or the original spec. Review the patch or prepare a handoff for [Codex](docs/codex.md#install), [Claude Code](docs/getting-started.md#install) or [GitHub Copilot CLI](docs/ai-native/byoa.md).
-4. **Check the result.** Run **Validate** against a local test app. Choose **View product map** to watch progress. Use **Update progress** to record implementation status and a measured outcome.
+4. **Track the assignment.** Select **Track in Agents** from a feature handoff or open **Agents** to see the [Agent Command Center](docs/project-console.md#agent-command-center). Review activity by harness, session and feature. Local adapters can report progress and acknowledge control requests.
+5. **Check the result.** Run **Validate** against a local test app. Choose **View product map** to watch progress. Use **Update progress** to record implementation status and a measured outcome.
 
 [Walk through the support desk example](docs/project-console.md#follow-a-feature-from-plan-to-evidence) or [link GitHub](docs/project-console.md#inspect-a-commit) for read-only commits, diffs and links to affected features.
 
@@ -45,7 +58,7 @@ npm start
 
 ### Try the demo
 
-Choose **Explore demo** for the guided example. Open **Coverage → DR-3 → Read evidence** in the viewer. To reproduce the failure, use Node.js 22.13+ and run this in a second terminal from the same checkout.
+Choose **Explore demo** for the guided example. Open **Agents** to inspect sample assignments and switch to **Event viewer** to follow individual reports. Open **Coverage → DR-3 → Read evidence** in the viewer. To reproduce the failure, use Node.js 22.13+ and run this in a second terminal from the same checkout.
 
 ```sh
 npm run verify

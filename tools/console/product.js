@@ -9,6 +9,7 @@ editor.addEventListener('keydown', e => e.stopPropagation());
 document.body.append(productView,editor);
 const switcher = el('div',undefined,'map-switch');
 switcher.id = 'pm-nav';
+const agentsPage = Symbol('agents');
 switcher.innerHTML = `<button class="btn" id="pm-overview">Overview</button><button class="btn" id="pm-releases">Releases</button><button class="btn" id="pm-features">Features</button><button class="btn" id="pm-architecture">Architecture</button>`;
 document.querySelector('header .hc').prepend(switcher);
 const back = el('button','‹ Product','btn');
@@ -148,7 +149,7 @@ function detail(s) {
     <article><div class="pm-row"><h2>Stories &amp; acceptance</h2>${editAction('story','+ Add story',s.id,'pm-link')}</div>
     ${s.stories.map(story => `<section class="pm-story"><div class="pm-row"><b>${esc(story.title)}</b>${editAction('story','Edit',story.id,'pm-link')}</div>
       ${story.checks.map(reqById).map(r => `<button data-act="criterion" data-id="${esc(r.id)}"><span>${esc(r.title)}</span>${badge(testState(r))}</button>`).join('') || '<p>No criteria linked.</p>'}</section>`).join('') || '<p>Add a story to describe the behavior a user should see.</p>'}
-    <div class="pm-row pm-actions">${button('handoff','Build handoff',s.id)}${button('qa','QA handoff',s.id)}${button('validate','Validate')}</div></article>
+    <div class="pm-row pm-actions">${button('handoff','Build handoff',s.id)}${button('qa','QA handoff',s.id)}${button('validate','Validate')}${button('agents','Agent activity',s.id,'pm-link')}</div></article>
     <article><h2>Architecture &amp; code</h2>
     ${s.paths?.length ? `<p>Linked repository paths</p>${s.paths.map(p => `<code>${esc(p)}</code>`).join('')}` : ''}
     <p>${graph.meta.blueprint ? 'Blueprint · planned components and paths' : 'Components and implementation files'}</p>
@@ -159,9 +160,11 @@ function detail(s) {
 function renderProduct() {
   if (productView.hidden) return;
   const s = product?.slices.find(t => t.id === selected);
-  find('pm-overview').setAttribute('aria-pressed',selected !== 'list' && selected !== 'releases');
+  find('pm-overview').setAttribute('aria-pressed',selected !== 'list' && selected !== 'releases' && selected !== agentsPage);
   find('pm-releases').setAttribute('aria-pressed',selected === 'releases');
   find('pm-features').setAttribute('aria-pressed',selected === 'list');
+  find('pm-agents')?.setAttribute('aria-pressed',selected === agentsPage);
+  if (selected === agentsPage) return mountFleet();
   productView.innerHTML = `<div class="pm-wrap">${loadError ? `<p role="alert">${esc(loadError)}</p>` :
     !product ? '<p>Opening product map…</p>' : s ? detail(s) : selected === 'list' ? listFeatures() : selected === 'releases' ? listReleases() : overview()}</div>`;
   if (find('pm-filter')) find('pm-filter').onchange = e => { filter = e.target.value; renderProduct(); };
@@ -440,6 +443,7 @@ function featureSpec(s) {
 }
 function handoff(s,role) {
   map.prepareHandoff(featureSpec(s),role,message => map.toast(message));
+  trackHandoff(s);
 }
 // Use the existing review console for both scoped and whole-project builds.
 // Preserve any edited tab draft and any in-flight build or handoff.
@@ -489,6 +493,7 @@ productView.onclick = event => {
     case 'story': return editStory(s,id);
     case 'handoff': return handoff(s,'build');
     case 'qa': return handoff(s,'qa');
+    case 'agents': return openFleet(id);
     case 'validate': return open(false);
     case 'github': return open(true);
     case 'target': return architecture(id);

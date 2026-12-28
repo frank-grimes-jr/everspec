@@ -1,0 +1,35 @@
+// Local adapter protocol. Read one JSON message on stdin, write one receipt on stdout.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fleet } from './console/fleet.mjs';
+import { InputError } from './console/github.mjs';
+import { readProduct } from './console/product.mjs';
+
+try {
+  if (!process.argv[2]) throw new InputError('Specify the launcher project directory.');
+  const root = path.resolve(process.argv[2]);
+  const journal = fleet(path.join(root,'.everspec'));
+  let raw = '';
+  process.stdin.setEncoding('utf8');
+  for await (const chunk of process.stdin) {
+    raw += chunk;
+    if (raw.length > 16384) throw new InputError('Message too large.');
+  }
+  const message = JSON.parse(raw);
+  const { action, id } = message;
+  if (!['assign','claim','status','report'].includes(action)) throw new InputError('Expected assign, claim, status or report.');
+  if (action === 'assign' && message.slice) {
+    const graph = JSON.parse(fs.readFileSync(path.join(root,'everspec/graph.json'),'utf8'));
+    const { product } = readProduct(root,graph);
+    const slice = product.slices.find(s => s.id === message.slice);
+    if (!slice) throw new InputError('Unknown feature scope.');
+    message.outcome = product.features.find(f => f.id === slice.feature).outcome;
+  }
+  const { activities } = journal(action === 'status' ? undefined : message, 'adapter');
+  const item = action === 'status' ? activities.find(a => a.id === id) : activities[0];
+  if (item?.source !== 'adapter') throw new InputError('Unknown adapter activity.');
+  console.log(JSON.stringify({ id:item.id, seq:item.seq, state:item.state, request:item.request ?? null }));
+} catch (err) {
+  console.error(err instanceof InputError ? err.message : 'Check the project folder and JSON input.');
+  process.exitCode = 1;
+}

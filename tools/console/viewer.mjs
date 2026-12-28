@@ -5,12 +5,74 @@ import { attachConsole } from '../../skills/everspec/assets/serve.mjs';
 import { InputError, github, repository } from './github.mjs';
 import { planFor, validate } from './validate.mjs';
 import { readProduct, saveProduct, demoProduct } from './product.mjs';
+import { fleet } from './fleet.mjs';
 
 const demo = process.argv.includes('--demo');
 const folder = path.resolve('..', '.everspec');
 const file = path.join(folder, 'console.json');
 const read = name => fs.readFileSync(new URL(name, import.meta.url), 'utf8');
 let busy = false, sample = {};
+const journal = fleet(demo ? null : folder);
+let runner;
+
+if (demo) {
+  for (const [harness,agent,title,slice,state,instruction,detail] of [
+    ['Codex','Storage builder','Save a draft','DR-1','completed','Persist the latest draft on this device.','Reload restored the last saved draft.'],
+    ['Claude Code','Recovery reviewer','Review recovery options','DR-4','paused','Check the recovery steps with a writer.','Waiting for a sample recovery decision.'],
+    ['Copilot','Conflict tester','Replay concurrent saves','DR-3','failed','Save conflicting versions from two tabs.','The older tab overwrote the latest version.'],
+    ['Codex','Storage builder','Protect newer edits','DR-3','running','Check the revision before each save.','Adding a revision guard to the save path.'],
+  ]) {
+    const [item] = journal({ action:'assign', agent, harness, title, slice, instruction, session:agent,
+      outcome:slice === 'DR-1' ? 'Restore saved work after reloading.' : 'Keep both edits when drafts conflict.' }).activities;
+    journal({ action:'report', id:item.id, seq:item.seq, state, detail });
+  }
+}
+
+function fleetView(view = journal()) {
+  return { ...view, runner:runner?.id };
+}
+
+// Pause at check boundaries. Cancellation also interrupts the active check.
+function trackValidation(count, control) {
+  const [run] = journal({ action:'assign', title:'Application validation', agent:'Validation runner',
+    harness:'Everspec', instruction:'Evaluate ' + count + ' acceptance criteria against the local app.',
+    outcome:'Confirm expected behavior and identify checks that need review.' },'runner').activities;
+  let seq = run.seq, wake, pending = false;
+  function report(state, detail) {
+    seq = journal({ action:'report', id:run.id, seq, state, detail },'runner').activities[0].seq;
+  }
+  control.signal.addEventListener('abort', () => wake?.(), { once:true });
+  return {
+    id:run.id,
+    command(body) {
+      if (body.id !== run.id || body.seq !== seq || control.signal.aborted) throw new InputError('Refresh the active run.');
+      if (body.request === 'cancel') {
+        report(wake ? 'paused' : 'running','Stopping validation.');
+        control.abort();
+      } else if (body.request === 'pause' && !pending) {
+        report('running','Pause requested after the current check.');
+        pending = true;
+      } else if (body.request === 'resume' && pending) {
+        report('running','Validation resumed.');
+        pending = false;
+        wake?.();
+        wake = undefined;
+      } else throw new InputError('Refresh the active run.');
+    },
+    beforeCheck() {
+      if (!pending) return;
+      report('paused','Validation paused before the next check.');
+      return new Promise(resolve => { wake = resolve; });
+    },
+    finish(results) {
+      if (control.signal.aborted) return report('cancelled','Validation stopped before all checks finished.');
+      if (!results) return report('failed','The local runner could not finish validation.');
+      const total = state => [...results.values()].filter(s => s === state).length;
+      report(total('failed') ? 'failed' : total('review') ? 'review' : 'completed',
+        total('passed') + ' passed, ' + total('failed') + ' failed, ' + total('review') + ' need review.');
+    },
+  };
+}
 
 function settings() {
   if (demo) return sample;
@@ -46,8 +108,26 @@ async function handle(req, res, graph) {
     }
     let body;
     try { body = JSON.parse(raw); } catch { return send(400, {}); }
-    const config = settings();
     const root = path.dirname(folder);
+    if (body?.action === 'fleet') {
+      const view = fleetView(body.runner === runner?.id ? journal(body) : journal());
+      return send(200, body.head === view.head && body.runner === view.runner ? { unchanged:true } : view);
+    }
+    if (body?.action === 'runner') {
+      if (!runner) throw new InputError('This viewer has no active validation.');
+      runner.command(body);
+      return send(200, fleetView());
+    }
+    if (['assign','revise','report','rollback','seal','request'].includes(body?.action)) {
+      if (body.action === 'assign' && body.slice) {
+        const { product, revision } = demo ? demoProduct(graph) : readProduct(root,graph);
+        const scope = product.slices.find(s => s.id === body.slice);
+        if (!scope || revision !== body.revision) throw new InputError('The feature changed. Reload before assigning work.');
+        body.outcome = product.features.find(f => f.id === scope.feature).outcome;
+      }
+      return send(200, fleetView(journal(body)));
+    }
+    const config = settings();
     const snapshot = ['product','saveProduct','validate','settings'].includes(body?.action)
       ? (demo ? demoProduct(graph) : readProduct(root,graph)) : null;
     const requirements = snapshot?.items || [];
@@ -84,12 +164,13 @@ async function handle(req, res, graph) {
         if (!requirements.length) throw new InputError('Add a feature with acceptance criteria first.');
         if (body.revision && body.revision !== snapshot.revision) throw new InputError('The product map changed. Refresh and review the checks.');
         const plan = demo ? null : planFor(body.plan, requirements);
-        if (plan) save({ plan, lastRun:undefined });
-        busy = true;
         const control = new AbortController();
         res.on('close', () => control.abort());
-        let app;
+        runner = trackValidation(requirements.length,control);
+        busy = true;
+        let app, finished;
         try {
+          if (plan) save({ plan, lastRun:undefined });
           if (demo) app = await (await import('./demo.mjs')).openDemo(requirements);
           res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
           const results = new Map();
@@ -97,13 +178,20 @@ async function handle(req, res, graph) {
             results.set(event.id,event.state);
             res.write(JSON.stringify(event) + '\n');
           };
-          await validate(plan || app.plan, requirements, emit, control.signal);
+          await validate(plan || app.plan, requirements, emit, control.signal, undefined, runner.beforeCheck);
           if (!demo && !control.signal.aborted) {
             const items = requirements.map(({ id, digest }) => ({ id, digest, state:results.get(id) }));
             save({ lastRun:{ at:Date.now(), items } });
           }
-          res.end('{"complete":true}\n');
-        } finally { app?.close(); busy = false; }
+          finished = results;
+        } finally {
+          const current = runner;
+          runner = undefined;
+          busy = false;
+          app?.close();
+          current.finish(finished);
+        }
+        res.end(control.signal.aborted ? '' : '{"complete":true}\n');
         return;
       }
       default: return send(400, { error: 'Unknown action.' });
@@ -115,5 +203,5 @@ async function handle(req, res, graph) {
   }
 }
 
-attachConsole({ script: '(() => { const css = ' + JSON.stringify(read('console.css') + '\n' + read('product.css')) +
-  ';\n' + read('console.js') + '\n' + read('product.js') + '\n})();', handle });
+attachConsole({ script: '(() => { const css = ' + JSON.stringify(read('console.css') + '\n' + read('product.css') + '\n' + read('fleet.css')) +
+  ';\n' + read('console.js') + '\n' + read('product.js') + '\n' + read('fleet.js') + '\n})();', handle });

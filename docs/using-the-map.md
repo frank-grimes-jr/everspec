@@ -4,6 +4,8 @@
 
 When you open a project through `npm start`, **Overview** shows the product vision, releases and feature cards. Open **Releases** to compare goals and progress or edit a release type. Select a release name to filter **Features** to that release. Select a card to see its stories, criteria, build handoffs and outcome. [Read the progress indicators](project-console.md#read-progress) or [walk through an example](project-console.md#follow-a-feature-from-plan-to-evidence).
 
+Choose **Agents** to open the [Agent Command Center](project-console.md#agent-command-center). From a feature, **Agent activity** filters the list to that feature and release. Follow an assignment back to the feature by selecting its name in the details panel.
+
 Choose **Architecture** to inspect components and infrastructure. Use **Product** to return to the overview. **More** holds additional tools such as Docs and Export. Standalone maps open directly in the technical viewer.
 
 The [optional demo](../README.md#try-the-demo) opens on a board of stages. Double-click a stage to see the steps inside. Select a card for details or use **Flows** for a narrated example. Use Filters to toggle handoffs or decisions and feedback.

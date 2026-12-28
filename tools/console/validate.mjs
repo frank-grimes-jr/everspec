@@ -1,4 +1,4 @@
-import { maskSecrets } from '../../skills/everspec/scripts/lib/health.mjs';
+import { privateText } from './private-text.mjs';
 import { InputError } from './github.mjs';
 
 export function planFor(input, requirements) {
@@ -17,7 +17,7 @@ export function planFor(input, requirements) {
     const check = { id: req.id, title: req.title, kind: c.kind };
     for (const key of c.kind === 'http' ? ['path', 'expect'] : ['path', 'label', 'value', 'click', 'expect']) {
       const value = c[key] ?? '';
-      if (typeof value !== 'string' || value.length > 500 || /[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(value) || maskSecrets(value) !== value)
+      if (typeof value !== 'string' || value.length > 500 || /[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(value) || privateText(value))
         throw new InputError('Use short test values without credentials or hidden characters.');
       check[key] = value.trim();
     }
@@ -99,11 +99,16 @@ export async function browserCheck(browser, url, check, signal) {
   }
 }
 
-export async function validate(plan, requirements, emit, signal, launch = launchBrowser) {
+export async function validate(plan, requirements, emit, signal, launch = launchBrowser, beforeCheck) {
   let browser, tried = false;
-  const deadline = Date.now() + 120000;
+  let deadline = Date.now() + 120000;
   try {
     for (const req of requirements) {
+      if (beforeCheck && !signal.aborted) {
+        const start = Date.now();
+        await beforeCheck();
+        deadline += Date.now() - start;
+      }
       if (signal.aborted) break;
       const check = plan.checks.find(c => c.id === req.id && c.title === req.title);
       if (!check || Date.now() > deadline) {

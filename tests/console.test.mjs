@@ -37,7 +37,8 @@ test('rejects remote hosts, cross-origin paths, stale titles and empty assertion
   const url = 'http://localhost:3000';
   for (const host of ['http://example.org:3000', 'http://me@localhost:3000', url+'/path', 'file:///app'])
     assert.throws(() => planFor({ url:host, checks:[check] }, reqs));
-  for (const change of [{ path:'//other' },{ path:'/\\other' },{ title:'Old' },{ expect:' ' },{ kind:'shell' }])
+  for (const change of [{ path:'//other' },{ path:'/\\other' },{ title:'Old' },{ expect:' ' },{ kind:'shell' },
+    {expect:'Authorization: Bearer fixture-only'},{kind:'browser',label:'Field',value:'password=sample-synthetic'}])
     assert.throws(() => planFor({ url, checks:[{ ...check, ...change }] }, reqs));
   assert.throws(() => planFor({ url, checks:[check,check] }, reqs));
 });

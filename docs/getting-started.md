@@ -6,7 +6,8 @@ Run `npm start` in the checkout with Node.js 18+ to open **Projects**. No plugin
 2. Describe the product vision in prose. Add optional bullets for testable requirements and name the first release. Leave the type as **General** or choose a [release type](project-console.md#plan-a-release).
 3. Choose **Create project**, then **Add feature**. Review the draft user story and criteria or link existing requirements. Use **Save feature** to add it to the map.
 4. Open a feature to inspect stories, update progress or prepare a scoped handoff. Choose **Build** from the overview to review a release or the original spec. **Architecture** opens the technical map.
-5. Use **Projects** to return to the launcher. Each project lives in its own Git-ignored folder under `.everspec-projects/`. Save any Build output before leaving the tab.
+5. Open **[Agents](project-console.md#agent-command-center)** to see validation runs and tracked assignments. To try it without an agent, open **Explore demo** and choose **Agents** in the product view.
+6. Use **Projects** to return to the launcher. Each project lives in its own Git-ignored folder under `.everspec-projects/`. Save any Build output before leaving the tab.
 
 [Follow the support desk walkthrough](project-console.md#follow-a-feature-from-plan-to-evidence) to try the product map with example answers, a success measure and a testable requirement.
 

@@ -11,6 +11,15 @@
 | A check needs review | Confirm the local URL, browser prerequisites and exact expected text. A manual check remains amber. [See check types](project-console.md#validate-a-running-app). |
 | A diff shows no affected feature | Check the repository-relative path under **Edit feature → Review scope → Repository paths**. Linking GitHub alone does not assign features to files. |
 
+### Agent Command Center
+
+| Symptom | What to check |
+| --- | --- |
+| An agent is working but the list is empty | Clear the filters and confirm the project. Everspec does not discover external sessions. Use **Track activity** or [connect an adapter](project-console.md#connect-a-harness). |
+| A pause is still pending | Check that the adapter is polling and has reported the confirmed state. Local validation pauses between checks. |
+| A report says the activity changed | Read the latest event, then compare the current state and pending request before retrying. |
+| History is unavailable | Stop writers and compare the journal and head with a trusted backup. Follow the [recovery steps](project-console.md#protect-and-restore-history) before resuming. |
+
 ### Optional Ask controls
 
 The local viewer hides Ask, Change and requests for new flows. To enable questions for a generated code map, select an engine explicitly when starting the server. An optional path override goes with the engine flag.

@@ -1,6 +1,18 @@
 <!-- everspec:local -->
 # Local verification evidence
 
+## Agent Command Center
+
+The support desk walkthrough uses a disposable launcher project, local HTTP checks and synthetic reports submitted through `tools/agent.mjs`. After the overdue alert failed, the browser requested a pause on the linked repair. The adapter saw a pending request while the task was running. Its paused report enabled the resume control. The site displayed both activity and event views independently of the four product walkthrough steps. Both views and their full-size links loaded at 320, 390, 768, 830, 1024 and 1400 pixels.
+
+On 2026-12-28, Node.js 24.17.0 and Playwright Core 1.62.1 on Windows exercised the launcher with disposable projects. A second browser tab could not replace a newer activity report. Markup in a report appeared as text. The viewer rejected a foreign origin, tokens belonging to the launcher and demo, and an operator update claiming the local runner as its source. The shared map omitted the activity ID and Command Center.
+
+Two adapter processes submitted different results for the same sequence. One update succeeded and the other reported a conflict. Tests also exercised handoff claims, control acknowledgements, cancellation, pause and resume during local validation, and rejection of synthetic credentials. The host prevented hard-link creation, so the link-count check used simulated metadata. The separate directory junction test was skipped.
+
+The recovery rehearsal copied a sealed journal and its head to a private temporary directory. Pairing an older head with a newer event set blocked reads. Restoring the matching backup to a separate folder preserved the digest and read-only flags. A new update and rollback survived reopening. The backup stayed unchanged. The documentation rehearsal also rejected a damaged runbook and passed after restoration.
+
+A local sample of 500 synthetic assignments took 811 ms for a full read and 846 ms for an append. Ten unchanged background polls averaged 4.9 ms. These timings describe one workstation and one journal size. The local harness tests use fixtures and do not establish provider behavior or tamper resistance against filesystem administrators.
+
 ## Project launcher
 
 On 2026-12-27 the console checks ran with Node.js 24.17.0 and Playwright Core 1.62.1 on Windows. The browser filled a field, submitted a form and checked visible text. A separate disposable project exercised the setup form, validation stream, repository preview and responsive header at 320 through 1550 pixels. The sample HTTP run returned one pass, one failure and one manual review. GitHub calls used fixtures, including markup in patches. The independent documentation recovery test restored its synthetic runbook successfully.

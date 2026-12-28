@@ -7,6 +7,8 @@
 
 The launcher reads the product plan from `.everspec/requirements.json`. A feature can belong to several releases. Each feature and release pair has its own scope, stories and progress. A story links to criteria by ID. The viewer indexes those links against mapped components and matches repository paths against GitHub diffs. Opening a feature limits Build to that scope. Overview offers a release or the original spec.
 
+The viewer, validation runner and local adapter CLI share a per-project journal through `tools/console/fleet.mjs`. The journal records assignments and reports in sequence. The Activities view derives each current state from those events. The Event viewer shows the assignment as it stood at the selected event. A feature scope ID links an assignment to its release. The demo keeps events in memory. Standalone exports omit the journal.
+
 The project console reads the latest matching local validation results from `.everspec/console.json`. It combines them with implementation status and outcome observations on the map. It does not infer production impact from a successful test.
 
 Each open project has its own local viewer process and port. The launcher starts the server from this checkout and supplies the map directory as its working directory. The local server adds the Projects link and saved Build input to the served page. Those fields stay out of standalone exports. The example uses a separate directory and starts only through **Explore demo**. Closing the launcher disconnects its viewers.

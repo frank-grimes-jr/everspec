@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Everspec — Command center for AI-native product development</title>
-  <meta name="description" content="Plan product releases, guide coding agents and trace features through code, tests and measured user outcomes in one open-source workspace.">
+  <meta name="description" content="Plan product releases, track agent activity across tools and trace features through code, tests and measured user outcomes in one open-source workspace.">
   <meta name="theme-color" content="#f8f9fc">
   <link rel="icon" href="site/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="site/style.css">
@@ -17,6 +17,7 @@
       <a class="brand" href="#top"><img src="site/mark.svg" width="36" height="36" alt="">Everspec</a>
       <div class="links">
         <a href="#example">Walkthrough</a>
+        <a href="#agents">Agent Command Center</a>
         <a href="#workflow">How it works</a>
         <a href="https://github.com/frank-grimes-jr/everspec/tree/main/docs">Docs ↗</a>
       </div>
@@ -31,7 +32,7 @@
       <div>
         <p class="eyebrow">AI-native product development</p>
         <h1 id="headline">Your product<br><em>command center.</em></h1>
-        <p class="intro">Define what should change for users. Plan releases, give coding agents a clear scope and trace each feature from code and tests to real-world results.</p>
+        <p class="intro">Plan releases around user outcomes. See which agents are working on each feature, follow changes into code and tests, and measure what improved for users.</p>
         <div class="actions">
           <a class="button primary" href="#start">Get started <span aria-hidden="true">↓</span></a>
           <a class="button" href="#example"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 16 10 5 17Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>See the example</a>
@@ -83,13 +84,40 @@
         </figure>
       </div>
     </section>
+    <section id="agents" aria-labelledby="agent-heading">
+      <div class="wrap block">
+        <p class="eyebrow">Agent Command Center</p>
+        <h2 id="agent-heading">Who’s working on <em>the failed check?</em></h2>
+        <p class="summary">The support team follows the missed alert into a coding session. Switch views to see how the team pauses work while a reviewer checks the deadline.</p>
+        <div class="walk">
+          <div class="agent-story">
+            <div class="agent-toggle" role="group" aria-label="Agent Command Center view" hidden>
+              <button type="button" aria-pressed="true" data-view="activity">Activities</button>
+              <button type="button" aria-pressed="false" data-view="events">Event viewer</button>
+            </div>
+            <div id="agent-copy" aria-live="polite">
+              <h3>Find the assignment</h3>
+              <p>The validation runner flagged a failure. The Alerts builder is tracing it. Open the assignment to see the agent, session, instructions and intended outcome for the Escalation release.</p>
+            </div>
+            <p>Track work manually or connect a local adapter to report progress and respond to control requests. The example uses simulated agent reports.</p>
+            <a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#agent-command-center">Explore controls and history ↗</a>
+          </div>
+          <figure>
+            <a href="ai-native/agent-command-center.png" aria-label="Open full-size Agent Command Center screenshot">
+              <img width="1440" height="1000" loading="lazy" src="ai-native/agent-command-center.png" alt="Six activities across four harnesses. The Alerts builder is investigating a failed escalation check.">
+            </a>
+            <figcaption><span>Activities</span><a href="ai-native/agent-command-center.png">Full size ↗</a></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
     <section id="workflow" aria-labelledby="how">
       <div class="wrap block">
         <p class="eyebrow">How it works</p>
         <h2 id="how">From a product goal to a measured outcome</h2>
         <div class="features">
           <article><span class="label">01 / Plan</span><h3>Set a release goal</h3><p>Choose what belongs in this release, from a first MVP to a modernization effort or an urgent hotfix. Reuse a feature across releases with a different scope each time.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#plan-a-release">Plan a release ↗</a></article>
-          <article><span class="label">02 / Build</span><h3>Give the agent a clear task</h3><p>Review the stories and criteria for a feature or a whole release. Follow mapped files in a GitHub diff back to the features they affect.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#inspect-a-commit">Trace a change ↗</a></article>
+          <article><span class="label">02 / Build</span><h3>Trace the assignment</h3><p>Give an agent the criteria for a feature. Follow its reports in Agents and use a GitHub diff to trace changed files back to the product map.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/project-console.md#inspect-a-commit">Trace a change ↗</a></article>
           <article><span class="label">03 / Verify</span><h3>Check the result</h3><p>Watch local checks run, inspect independent test evidence and record what happened for users. A passing check leaves the outcome open until you measure it.</p><a href="https://github.com/frank-grimes-jr/everspec/blob/main/docs/verification.md">Explore independent tests ↗</a></article>
         </div>
       </div>

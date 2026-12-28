@@ -12,6 +12,8 @@ Everspec is a local command center for AI-native product development. Use it to 
 | Understand the progress colors | [Follow a support desk feature](project-console.md#follow-a-feature-from-plan-to-evidence) and [read progress](project-console.md#read-progress) |
 | Work with an existing codebase | [Map the code](getting-started.md#make-your-first-map) or [inspect GitHub changes](project-console.md#inspect-a-commit) |
 | Give a coding agent a specific task | [Scope a build or QA handoff](project-console.md#plan-a-release) |
+| Track assignments across coding tools | [Agent Command Center](project-console.md#agent-command-center) and [adapter setup](project-console.md#connect-a-harness) |
+| Review events or correct an activity record | [History and rollback](project-console.md#protect-and-restore-history) |
 | Investigate a failed check | [Validate a local app](project-console.md#validate-a-running-app) or [inspect independent test evidence](verification.md) |
 | Find or restore a project | [Saved files](project-files.md#launcher-projects) and [troubleshooting](troubleshooting.md#project-launcher) |
 
