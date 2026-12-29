@@ -13,13 +13,13 @@ permissions:
 
 jobs:
   test:
-    name: Node 22 on macos-latest
+    name: Node 24 on macos-latest
     runs-on: macos-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
       - run: node skills/everspec/scripts/build.mjs . --docs-check --all-files
       - run: node --test

@@ -77,6 +77,10 @@ These checks exercise the local tool. They provide no production deployment evid
 
 ## Everspec Intelligence
 
+On 2026-12-29 the Windows Node.js 24.17.0 tests used disposable SQLite projects. The first import recovered legacy settings, a decision and the latest available run. Reopening after clearing history did not import them again. A duplicate check rolled back the entire run. The launcher kept two completed validations after cancellation of a third. Checks sharing a release counted once, and moving a feature did not move its past results. Tests covered retention, pause, an unknown schema and a database with a second hard link.
+
+The recovery test copied a closed database in a disposable project, corrupted the working database and verified that the Observer rejected it without changing its contents. Restoring the copy recovered the decision and policy. The foreign key check returned no errors and a new decision succeeded. Node.js 18.20.8 rejected both launcher entry points with the upgrade message.
+
 On Windows with Node.js 24.17.0, the disposable launcher walkthrough exercised a failing local check, a linked product target, a draft PR preview, approval, patch download, adoption, dismissal, restoration and pausing. The focused Observer suite applied both a skill patch and a reviewer brief to a temporary Git repository and compared each file to its preview. It rejected stale approvals, changed repositories and corrupt inputs. No branch was pushed or live PR opened.
 
 The Windows review tests ran the actual adapter CLI against a disposable launcher project. A matching claim returned the approved prompt. A product finding appeared without export rights. Separate tests covered stale requests, unknown references, duplicate reviews, manual rollback, control acknowledgements, abstention, sealed event replay and approval before skill export. Browser tests used synthetic results. No live provider was invoked.

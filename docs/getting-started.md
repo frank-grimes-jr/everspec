@@ -1,6 +1,6 @@
 # Getting started
 
-Run `npm start` in the checkout with Node.js 18+ to open **Projects**. No plugins or accounts are needed.
+Run `npm start` in the checkout with Node.js 24+ to open **Projects**. No plugins or accounts are needed. The standalone mapping tools below still support Node.js 18+.
 
 1. Name the application. Type a description or import a Markdown or text file of up to 64,000 characters.
 2. Describe the product vision in prose. Add optional bullets for testable requirements and name the first release. Leave the type as **General** or choose a [release type](project-console.md#plan-a-release).

@@ -5,6 +5,9 @@ CLAUDE.local.md
 # A map of this repo (root only: skills/everspec/ is the plugin)
 /everspec/
 /.everspec-projects/
+**/.everspec/intelligence.db
+**/.everspec/intelligence.db-*
+**/.everspec/intelligence.json*
 
 # OS and editor clutter
 .DS_Store

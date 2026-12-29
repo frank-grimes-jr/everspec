@@ -61,4 +61,18 @@ The Observer checks for changes every 15 seconds while the viewer is visible and
 
 **Observer settings** lets you pause observation, choose one release, toggle assignment or check inputs, choose a 7, 30 or 90 day activity window and clear review decisions. Defaults include all releases, both sources and 30 days of activity. The Observer tab shows recent activity and decisions.
 
-Only explicit settings and decisions write to `.everspec/intelligence.json`. The launcher keeps up to 1,000 decisions for 90 days by default. Expired entries are ignored and pruned on the next save. Clearing decisions removes baselines and approvals without touching the original [agent history](project-console.md#agent-command-center) or previously exported files. Demo decisions stay in memory.
+### Local history
+
+The launcher uses Node.js 24+ and creates `.everspec/intelligence.db` on first observation or validation in a saved project. Each project has its own SQLite database. The demo stays in memory. The [agent journal](project-console.md#agent-command-center) owns the original reports and submitted findings. The database holds IDs, digests, counts and states for analysis.
+
+Open **Intelligence → Observer → Local validation history** for the number of completed runs and check results across versions. Counts reflect the selected window and available history. Each criterion counts once per run even if several stories link to it in the selected release. Release links are captured when the run starts. Aborted runs and independent receipts do not enter these totals. Recommendations still use the latest matching local results and current independent evidence.
+
+In **Observer settings**, choose 7, 30, 90 (default) or 180 days of retention. The launcher prunes older history when it next opens the database and keeps up to 1,000 review decisions. A shorter retention period takes effect on save. Pausing observation or disabling checks stops new validation history. The console still keeps its latest result. Release selection filters reports across the saved project runs.
+
+- **Download private history** saves JSON for all releases, including earlier versions of checks and recommendation summaries. Keep it private. Use a [project backup](project-files.md#launcher-projects) for restoration.
+- **Clear decisions** removes approvals, deferrals and adoption baselines. **Delete validation history and recorded observations** clears saved analytics. Select both to remove both kinds of history. Pause first if you want to prevent new observations of current evidence.
+- These controls leave the journal, console summary, prior exports and pre-upgrade files intact. Current suggestions can reappear from the underlying evidence.
+
+### Upgrading an existing project
+
+Stop older launchers and [back up the project](project-files.md#launcher-projects) before opening it. The first migration imports existing Observer settings and decisions, plus the available last local run if observation and checks are enabled. That run has no historical release links, so it appears only under all releases. Earlier overwritten results cannot be recovered. After migration, edits to `intelligence.json` have no effect. Keep the old file private or move it to your private backup once you verify the import.

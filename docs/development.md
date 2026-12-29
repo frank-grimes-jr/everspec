@@ -82,7 +82,7 @@ For a material change, update [the engineering record](documentation.md#maintain
 npm test
 ```
 
-The tests use Node's built-in test runner, so there's nothing to install (`npm test` is the same as `node --test`). GitHub runs them on every push and pull request on Linux and Windows with Node 18, 20 and 22, and on macOS weekly and on demand (Actions → macOS → Run workflow), since its macOS machines are often all busy.
+Use Node.js 24+ for the complete suite. The tests use Node's built-in test runner, so there's nothing to install (`npm test` is the same as `node --test`). GitHub runs the suite on Linux and Windows with Node 24 and checks standalone compatibility and the launcher diagnostic with Node 18, 20 and 22. macOS runs on Node 24 weekly and on demand (Actions → macOS → Run workflow).
 
 | File | What it checks |
 |---|---|
@@ -174,7 +174,7 @@ An engine must be read-only in a way its CLI enforces, not only because the prom
 
 ## Guidelines
 
-- **No dependencies.** The scripts must run anywhere Node 18+ does, with nothing to install.
+- **No dependencies.** Keep standalone mapping scripts and the portable viewer compatible with Node 18+. Only the checkout launcher requires Node 24+ for built-in SQLite. Keep the database outside the served map.
 - **Plain language first.** Anything the map shows people should make sense to an app's owner, not just its engineers.
 - **Never store or print secret values.** Health findings record where a secret is and a masked hint, never the value.
 - **One description of the process.** `workflow.json` describes the same steps as SKILL.md, for running Everspec without an agent session ([unattended.md](unattended.md)). When you change one, change the other, and point at `references/` rather than repeating them.

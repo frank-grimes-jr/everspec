@@ -21,7 +21,7 @@ function paintSignals() {
     if (box.id === 'oi-observer') {
       const state = intelError ? 'Unavailable' : !insights ? 'Checking' : !insights.config.enabled ? 'Paused' :
         insights.config.agents ? 'Observing this project' : 'Agent observation off';
-      box.innerHTML = `<div class="pm-row"><span><b>Observer</b> · ${state} · Read-only</span>
+      box.innerHTML = `<div class="pm-row"><span><b>Observer</b> · ${state} · Local</span>
         ${button('intelligence',rows.length ? rows.length+' to review' : 'Open Intelligence','','pm-link')}</div>`;
     } else {
       box.hidden = !idea;
@@ -54,6 +54,7 @@ async function refreshIntelligence(force=false) {
     if (ticket !== intelRequest || result.unchanged) return;
     const first = !insights;
     const stable = insights?.version === result.version && !force && !intelError &&
+      JSON.stringify(result.validationHistory) === JSON.stringify(insights.validationHistory) &&
       JSON.stringify(result.cards) === JSON.stringify(insights.cards);
     insights = result;
     intelError = '';
@@ -88,7 +89,7 @@ function drawIntelligence() {
   const current = shown.find(c => c.id === intelId) || shown[0];
   intelId = current?.id;
   const title = `<div class="pm-row pm-tools"><div><h1>Everspec Intelligence</h1>
-    <p>${server.demo ? 'Demo data · ' : ''}Read-only Observer · ${config.enabled ?
+    <p>${server.demo ? 'Demo data · ' : ''}Local Observer · ${config.enabled ?
       (config.release ? 'One release' : 'Current project')+' · Last '+config.days+' days' : 'Paused'}</p></div>
     <div class="pm-row">${config.enabled && config.agents ? opButton('agent','Ask Intelligence Agent','pm-primary') : ''}${opButton('refresh','Refresh') }${opButton('settings','Observer settings')}</div></div>`;
   if (!config.enabled) {
@@ -113,12 +114,15 @@ function drawIntelligence() {
   if (find('oi-kind')) find('oi-kind').onchange = e => { intelKind = e.target.value; drawIntelligence(); };
 }
 function observerPanel() {
-  const { stats,config,history,timeline,at } = insights;
+  const { stats,config,history,timeline,at,validationHistory:runs } = insights;
   return `<article><h2>Observer activity</h2>
-    <p>Last analysis ${esc(fleetTime(at))} · ${stats.linked} linked assignments · ${stats.runs} project validation runs</p>
+    <p>Last analysis ${esc(fleetTime(at))} · ${stats.linked} linked assignments · ${stats.runs} project validation attempts</p>
     <p>Checks every 15 seconds while visible. Local rules only. No model calls, raw transcripts or cross-project sharing.</p>
     <p>Each assignment counts once. One failed check or a failed or review assignment can trigger early advice. Two separate sessions indicate repeated work. Five sessions with two problem reports give stronger evidence. These signals do not establish cause.</p>
     <p>Project checks use the latest matching validation and current independent results. Agent reports never count as validation.</p>
+    ${runs ? `<h3>Local validation history · ${Math.min(config.days,config.retention)} days</h3>
+      <p>${runs.runs} completed run${runs.runs === 1 ? '' : 's'} · ${runs.passed} passed · ${runs.failed} failed · ${runs.review} need review</p>
+      <p>Counts include all saved criterion versions${config.release ? ' linked to this release at the time of each run' : ''}. Historical results cannot verify a current check.</p>` : ''}
     <h3>Recent assignments</h3>${timeline.slice(0,12).map(row => evidenceRow(row,true)).join('') || '<p>No activity in scope.</p>'}
     <h3>Review history · ${config.retention} days</h3>
     ${history.map(e => `<div class="oi-row"><span>${esc(insights.cards.find(c => c.id === e.id)?.name || e.id.slice(0,8))} · ${intelLabels[e.kind]} · ${esc(e.action)}</span><small>${esc(fleetTime(e.at))}</small></div>`).join('') || '<p>No recorded decisions.</p>'}</article>`;
@@ -157,15 +161,17 @@ function observerSettings() {
   const {config,policy} = insights;
   const toggle = (name,text) => `<label class="pm-check"><input type="checkbox" name="${name}" ${config[name] ? 'checked' : ''}>${text}</label>`;
   const days = (name,list) => options(list.map(n => ({id:n,name:n+' days'})),config[name]);
-  form('Observer settings',`<p>Only this project. No automatic changes, installations or external requests. ${server.demo ? 'Demo settings reset when the viewer exits.' : ''}</p>
+  const pane = form('Observer settings',`<p>${server.demo ? 'Demo settings reset when the viewer exits.' : 'Intelligence saves summaries in this project’s local SQLite database. Pausing stops new observations and validation history.'}</p>
     ${toggle('enabled','Enable local observation') }${toggle('agents','Include assignment and session activity')}
     ${toggle('checks','Include acceptance checks and product outcomes')}
     <label>Release<select name="release">${options([{id:'',name:'All releases and project-wide work'},...product.releases],config.release)}</select></label>
     <label>Activity and local check window<select name="days">${days('days',[7,30,90])}</select></label>
-    <label>Keep review decisions for<select name="retention">${days('retention',[7,30,90,180])}</select></label>
-    <p>Expired decisions are ignored and removed on the next save. This does not erase the original agent journal or change its retention.</p>
-    ${toggle('clear','Clear Observer decisions and impact baselines on save') }`,'Save settings',async(get,values) => {
-      await api('observeSettings',{policy,clear:values.has('clear'),config:{
+    <label>Keep decisions and history for<select name="retention">${days('retention',[7,30,90,180])}</select></label>
+    <p>Shortening retention deletes older records on save. The agent journal and latest console result stay separate.</p>
+    ${toggle('clear','Clear decisions and impact baselines on save')}
+    ${server.demo ? '' : toggle('clearHistory','Delete validation history and recorded observations on save') +
+      '<p>Active observation will record current recommendations again.</p><button type="button" data-export-history>Download private history (all releases)</button>'}`,'Save settings',async(get,values) => {
+      await api('observeSettings',{policy,clear:values.has('clear'),clearHistory:values.has('clearHistory'),config:{
         enabled:values.has('enabled'),agents:values.has('agents'),checks:values.has('checks'),
         release:get('release'),days:Number(get('days')),retention:Number(get('retention'))
       }});
@@ -173,6 +179,16 @@ function observerSettings() {
       intelTab = 'review'; intelKind = '';
       await refreshIntelligence(true);
     });
+  if (!server.demo) pane.querySelector('[data-export-history]').onclick = async () => {
+    try {
+      const history = await api('observeExport',{policy});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(history)],{type:'application/json'}));
+      link.download = 'everspec-intelligence-history.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href),30000);
+    } catch (err) { pane.querySelector('[role=alert]').textContent = err.message; }
+  };
 }
 async function decideIdea(c,choice,version) {
   await api('observeDecision',{id:c.id,choice,version,signature:c.signature});

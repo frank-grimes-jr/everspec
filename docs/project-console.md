@@ -186,7 +186,7 @@ Choose **Save and validate**. The console runs one check per requirement in sequ
 
 Each browser journey uses a fresh context with no saved login. Use unique accessible labels and button names. Choose paths beginning with a single slash, without query parameters or fragments. Keep dependencies on the same origin. The runner restricts browser requests, but it does not provide a network sandbox. Test only trusted apps. A click can submit real data or trigger downstream services.
 
-The launcher saves the repository name, test plan and latest completed validation summary in the project's `.everspec/console.json` as plain text. Never use secrets or customer data. The map restores results for matching requirement digests. The timestamp identifies a previous run against a local app. It does not establish the state of a GitHub commit, update independent [verification receipts](verification.md) or authorize release.
+The launcher saves the repository name, test plan and latest validation summary in the project's `.everspec/console.json` as plain text. With observation and checks enabled, [Intelligence](intelligence.md#local-history) also keeps completed runs and versioned results in SQLite. Never use secrets or customer data. The map restores results for matching requirement digests. The timestamp identifies a previous run against a local app. It does not establish the state of a GitHub commit, update independent [verification receipts](verification.md) or authorize release.
 
 ## Try the demo
 

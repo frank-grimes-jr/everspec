@@ -1,4 +1,4 @@
-import test from 'node:test';
+import {test as nodeTest} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,7 +6,17 @@ import { execFileSync } from 'node:child_process';
 import { makeProject, cleanup } from './helpers.mjs';
 import { fleet } from '../tools/console/fleet.mjs';
 import { observer } from '../tools/console/observer.mjs';
-import { day } from '../tools/console/intelligence.mjs';
+import { withIntelligence } from '../tools/console/intelligence-store.mjs';
+import { day, defaults } from '../tools/console/intelligence.mjs';
+
+const launcher = Number(process.versions.node.split('.')[0]) >= 24;
+const test = launcher ? nodeTest : nodeTest.skip;
+const { DatabaseSync } = launcher ? await import('node:sqlite') : {};
+function inspect(folder,query) {
+  const db = new DatabaseSync(path.join(folder,'intelligence.db'),{readOnly:true});
+  try { return db.prepare(query).all().map(row=>({...row})); }
+  finally { db.close(); }
+}
 
 function fixture(t) {
   const root = makeProject({'.everspec/requirements.json':'{}'});
@@ -35,11 +45,11 @@ function fixture(t) {
   return {root,folder,input,record,call,create,assign,decide,configure,draft,days:n => {offset=n*day;}};
 }
 
-test('the Observer is a read-only projection and counts sessions, not status events', t => {
+test('the Observer leaves the journal untouched and counts sessions, not status events', t => {
   const {input,record,folder,call,assign} = fixture(t);
   const initial = call();
   assert.deepEqual(initial.cards.map(c=>[c.kind,c.starter]),[['skill',true],['agent',true],['outcome',false]]);
-  assert.deepEqual(fs.readdirSync(folder),['requirements.json']);
+  assert.deepEqual(fs.readdirSync(folder).sort(),['intelligence.db','requirements.json']);
   const a = assign('same','running');
   record({action:'report',id:a.id,seq:a.seq,state:'completed',detail:'Internal evidence'});
   assign('same','completed');
@@ -54,6 +64,12 @@ test('the Observer is a read-only projection and counts sessions, not status eve
   assert.equal(view.cards[1].reuse,'Reviewer · Local');
   assert.doesNotMatch(JSON.stringify(view),/Private details|Private summary|Internal evidence|Keep private/);
   assert.equal(record().head,before);
+  assert.equal(inspect(folder,'SELECT * FROM sessions').length,2);
+  assert.equal(inspect(folder,'SELECT * FROM activities').length,3);
+  const observations = inspect(folder,'SELECT * FROM observations');
+  assert.ok(observations.length > 3);
+  call();
+  assert.deepEqual(inspect(folder,'SELECT * FROM observations'),observations);
   assert.deepEqual(call('observe',{version:view.version}),{unchanged:true});
   input.registry = {skills:[{name:'item-review',checks:[{id:'A1'}]}]};
   const changed = call('observe',{version:view.version});
@@ -117,7 +133,7 @@ test('review gates, stale tabs, repo changes and safe portable product artifacts
   assert.match(skill.pr,/owner\/nightcap/);
   assert.match(skill.pr,/draft PR/);
   assert.doesNotMatch(skill.pr,/Private summary|Private details|<script>|Keep private/);
-  assert.doesNotMatch(fs.readFileSync(path.join(folder,'intelligence.json'),'utf8'),/Private|Treasure|nightcap|Reviewer/);
+  assert.doesNotMatch(fs.readFileSync(path.join(folder,'intelligence.db'),'utf8'),/Private|Treasure|nightcap|Reviewer/);
   decide(approved,'approve','agent');
   const agent=draft(call(),'agent');
   assert.match(agent.file,/^docs\/agents\/[a-z0-9-]+\.md$/);
@@ -156,7 +172,7 @@ test('dismissal, snooze, project isolation, configurable scope and decision expi
   configure(call(),{release:'next',retention:7});
   assert.equal(call().cards.length,0);
   assert.equal(call().stats.assignments,0);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(folder,'intelligence.json'))).history.length,0);
+  assert.equal(inspect(folder,'SELECT * FROM decisions').length,0);
   configure(call(),{release:'',agents:false});
   assert.equal(call().stats.assignments,0);
   assert.throws(()=>configure(call(),{days:9999}));
@@ -167,7 +183,7 @@ test('dismissal, snooze, project isolation, configurable scope and decision expi
 });
 
 test('adoption captures a baseline and compares only new finished work in the same scope',async t=>{
-  const {call,assign,decide,record}=fixture(t);
+  const {call,assign,decide,record,folder}=fixture(t);
   assign();
   const running=assign('earlier','running');
   decide(call(),'approve','agent');
@@ -182,6 +198,8 @@ test('adoption captures a baseline and compares only new finished work in the sa
   assert.equal(card.impact.failures,1);
   assert.equal(card.impact.subsequent,1);
   assert.equal(card.impact.failed,0);
+  assert.equal(inspect(folder,'SELECT * FROM adoptions').length,1);
+  assert.equal(inspect(folder,'SELECT * FROM impact_metrics WHERE subsequent = 1').length,1);
 });
 
 test('corrupt settings and journal errors block exports and do not overwrite history', t=>{
@@ -193,10 +211,119 @@ test('corrupt settings and journal errors block exports and do not overwrite his
   assert.throws(()=>draft(previous),/verified/);
   configure(previous,{agents:false},true);
   assert.equal(call().history.length,0);
-  const file=path.join(folder,'intelligence.json');
+  const file=path.join(folder,'intelligence.db');
   fs.writeFileSync(file,'invalid');
   assert.throws(()=>call(),/unavailable/);
   assert.equal(fs.readFileSync(file,'utf8'),'invalid');
+});
+
+test('legacy decisions and the last local run migrate exactly once, even across clear and restart',t=>{
+  const {folder,call,input,create,configure} = fixture(t);
+  const at = Date.now();
+  const decision = {id:'a'.repeat(24),kind:'agent',signature:'b'.repeat(64),context:'c'.repeat(64),
+    at,total:1,failures:0,action:'adopt'};
+  const config = {...defaults,days:7};
+  const file = path.join(folder,'intelligence.json');
+  fs.writeFileSync(file,JSON.stringify({version:1,config,history:[decision]}));
+  fs.writeFileSync(path.join(folder,'console.json'),JSON.stringify({plan:{url:'private endpoint'},
+    lastRun:{at,items:[{id:'A1',digest:'d'.repeat(64),state:'passed'}]}}));
+  const first=call();
+  assert.deepEqual(first.history,[decision]);
+  assert.deepEqual(first.config,config);
+  assert.equal(first.validationHistory.runs,1);
+  const exported=call('observeExport',{policy:first.policy});
+  assert.equal(exported.check_results.length,1);
+  assert.doesNotMatch(JSON.stringify(exported),/private endpoint|merchant|Treasure/);
+  configure(first,{},true);
+  assert.equal(call().validationHistory.runs,1);
+  const view=call();
+  call('observeSettings',{policy:view.policy,config:view.config,clearHistory:true});
+  const again=create()({action:'observe'},()=>input);
+  assert.deepEqual(again.history,[]);
+  assert.equal(again.validationHistory.runs,0);
+  assert.equal(inspect(folder,'PRAGMA integrity_check')[0].integrity_check,'ok');
+});
+
+test('bad legacy data, a linked DB and newer schema versions fail closed',t=>{
+  const {call,folder}=fixture(t);
+  const file=path.join(folder,'intelligence.json');
+  fs.writeFileSync(file,'{bad');
+  assert.throws(()=>call(),/unavailable/);
+  assert.equal(fs.readFileSync(file,'utf8'),'{bad');
+  fs.writeFileSync(file,JSON.stringify({version:1,config:defaults,history:[]}));
+  call();
+  const target=path.join(folder,'intelligence.db');
+  const link=target+'.copy';
+  let simulated;
+  try { fs.linkSync(target,link); }
+  catch (error) {
+    if (!['EACCES','EPERM'].includes(error.code)) throw error;
+    t.diagnostic('Host disallows hard links. Simulating the additional link in the database metadata.');
+    const original=fs.lstatSync;
+    simulated=t.mock.method(fs,'lstatSync',(name,...args)=>{
+      const stat=original(name,...args);
+      if (name === target) stat.nlink=2;
+      return stat;
+    });
+  }
+  assert.throws(()=>call(),/unavailable/);
+  if (simulated) simulated.mock.restore();
+  else fs.unlinkSync(link);
+  const db=new DatabaseSync(target);
+  try { db.exec('PRAGMA user_version=99'); } finally { db.close(); }
+  assert.throws(()=>call(),/unavailable/);
+  assert.equal(inspect(folder,'PRAGMA user_version')[0].user_version,99);
+});
+
+test('validation is atomic, versioned, scoped at run time, and subject to retention and pause',t=>{
+  const {input,call,folder,configure,days}=fixture(t);
+  const scope=input.snapshot.product.slices[0];
+  input.snapshot.product.slices.push({...scope,id:'another'});
+  const run = (id,items)=>withIntelligence(folder,Date.now(),store=>store.record(id,{at:Date.now(),items},input.snapshot));
+  const check = {id:'A1',digest:'a'.repeat(64),state:'passed'};
+  assert.throws(()=>run('invalid',[check,check]),/unavailable/);
+  assert.equal(inspect(folder,'SELECT * FROM validation_runs').length,0);
+  run('first',[check,{...check,id:'A2',state:'failed'}]);
+  run('second',[{...check,digest:'b'.repeat(64),state:'review'}]);
+  assert.equal(inspect(folder,"SELECT DISTINCT digest FROM check_results WHERE criterion='A1'").length,2);
+  const view = call();
+  assert.deepEqual({...view.validationHistory},{runs:2,passed:1,failed:1,review:1});
+  configure(view,{release:'first'});
+  assert.deepEqual({...call().validationHistory},{runs:2,passed:1,failed:0,review:1});
+  configure(call(),{release:'next'});
+  scope.release='next';
+  assert.equal(call().validationHistory.runs,0);
+  configure(call(),{enabled:false,release:''});
+  run('paused',[check]);
+  configure(call(),{enabled:true,checks:false});
+  run('disabled',[check]);
+  assert.equal(call().validationHistory,undefined);
+  configure(call(),{checks:true,retention:7});
+  assert.equal(call().validationHistory.runs,2);
+  days(8);
+  assert.equal(call().validationHistory.runs,0);
+  assert.equal(inspect(folder,'SELECT * FROM check_scopes').length,0);
+  assert.equal(inspect(folder,'SELECT * FROM check_results').length,0);
+});
+
+test('a closed project backup restores decisions and observation after corruption',t=>{
+  const {call,folder,assign,decide,create,input}=fixture(t);
+  assign();
+  decide(call(),'approve');
+  const approved=call();
+  const db=path.join(folder,'intelligence.db');
+  const backup=path.join(folder,'backup.db');
+  fs.copyFileSync(db,backup);
+  fs.writeFileSync(db,'broken');
+  assert.throws(()=>call(),/unavailable/);
+  assert.equal(fs.readFileSync(db,'utf8'),'broken');
+  fs.copyFileSync(backup,db);
+  const restored=create()({action:'observe'},()=>input);
+  assert.equal(restored.policy,approved.policy);
+  assert.equal(restored.cards[0].status,'approved');
+  assert.deepEqual(inspect(folder,'PRAGMA foreign_key_check'),[]);
+  decide(restored,'restore');
+  assert.equal(call().cards[0].status,'open');
 });
 
 function requestReview(setup) {
@@ -244,6 +371,8 @@ test('reviews need fresh authorization, retain an audit trail and never count th
   assert.equal(call().stats.assignments,1);
   const report=call();
   assert.equal(report.cards[0].reviewId,id);
+  assert.equal(inspect(setup.folder,'SELECT * FROM findings').length,1);
+  assert.doesNotMatch(fs.readFileSync(path.join(setup.folder,'intelligence.db'),'utf8'),/Duplicate debit check|Replay a debit|merchant debits/);
   assert.equal(report.cards[0].status,'open');
   assert.equal(draft(report).patch,undefined);
   assert.match(draft(report).guide,/Replay a debit twice/);

@@ -5,11 +5,11 @@
       "id": "n:everspec",
       "label": "Local map and Build",
       "review": {
-        "digest": "9179b6b16b27d0ef37088470f87243c84177ec60eec61e1ed1361a0a3030f7a6",
-        "assessment": "Reviewed the distinction between local Observer rules and external harness execution, release scope, project privacy, review request retention and recovery evidence. Verified package checksums."
+        "digest": "cd7d7df4b377d9db57dfc654ce1559bf6573d8d779b7fae5a79debca9a20dde4",
+        "assessment": "Reviewed the Node 24 launcher boundary, standalone map compatibility and the separation of historical analytics from current validation, independent receipts and agent reports. Checked the recovery procedure and verified the 74 packaged files."
       },
       "drill": {
-        "digest": "2ee4d0ab9174163d933e8e8225266f88af7313c7f931f444fcdee6cdcd6247e2",
+        "digest": "eae663217eb3202c5e0b7c33410ef59a9e3375018b4139f20879246225d02744",
         "environment": "Disposable Windows fixture with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
@@ -36,11 +36,11 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "dbc8ca75ada9cec93a3f6f3d869964c1045db58fdd6f31e0ce136176e0f1e1fc",
-        "assessment": "Reviewed the Release 2 handoff, evidence and approval boundaries against the agent journal and adapter. Checked the product walkthrough, release notes and 178 local documentation links. Confirmed the recovery rehearsal on a disposable project."
+        "digest": "14ebc7c00811b24b94c1aa648e2b99f3ad91127dbe17b09bb69ebf4cfdc03d83",
+        "assessment": "Reviewed per-project SQLite migration, retention, private export, journal isolation, validation history and runtime compatibility. Exercised rollback of incomplete results, stale decisions and restoration from a closed SQLite backup in disposable projects."
       },
       "drill": {
-        "digest": "34c63c9099f7075764032d9828a65f3a72054b99c9808e2a20b2ed9fb9e439ca",
+        "digest": "8206b0e3ebf77904ac6925834b1a85be27e5bab5ffc333db8b838a491acbc9e4",
         "environment": "Disposable Windows project with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"

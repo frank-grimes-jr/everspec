@@ -374,6 +374,7 @@ runButton.onclick = async () => {
       runButton.textContent = 'Validate again';
     }
     active = null;
+    if (completed && !dialog.open) refreshIntelligence(true);
     runButton.disabled = editButton.disabled = false;
   }
 };

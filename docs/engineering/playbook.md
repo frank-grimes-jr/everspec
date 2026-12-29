@@ -19,6 +19,8 @@ Review the whole source diff before changing an assessment. Capture significant 
 
 ## Everspec Intelligence
 
+Use Node.js 24+ for `node --test tests/intelligence.test.mjs tests/start.test.mjs`. Exercise migration, retention, interrupted validation, stale tabs and closed-database recovery in a disposable project. With the browser flag enabled, check the private JSON download, clear the analytics and compare the remaining console summary. Under Node.js 18, run the mapping tests and check that both launcher entry points explain the runtime requirement.
+
 Add a criterion, follow a starter suggestion and record a failed check. Verify its evidence links before approval. Apply the patch in a disposable product checkout. Review a linked repository handoff without sending it. Mark the change adopted after a trial and check that only newly started, finished assignments contribute to the comparison. See the [product walkthrough](../intelligence.md).
 
 Preview a review for two related features. Confirm that the request includes no session references, then claim it with the selected harness. Test a pause and acknowledgement before returning a finding. Compare the result with the original event in Agents. Verify that an approval for an earlier suggestion cannot unlock the new draft.

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import fs from 'node:fs';
@@ -51,7 +51,18 @@ function checkBuild(page, server) {
   assert.equal(controls['#es-build-accept'].disabled, false);
 }
 
-test('startup keeps new work, reopened projects and the opt-in demo separate', { timeout: 120000 }, async t => {
+const launcher = Number(process.versions.node.split('.')[0]) >= 24;
+if (!launcher) test('older Node versions get a launcher diagnostic before any project opens', () => {
+  for (const entry of ['tools/start.mjs','tools/console/viewer.mjs']) {
+    const run=spawnSync(process.execPath,[entry,'--no-open'],{timeout:5000,encoding:'utf8'});
+    assert.equal(run.status,1);
+    assert.match(run.stderr,/Node\.js 24/);
+  }
+});
+if (launcher) test('startup keeps new work, reopened projects and the opt-in demo separate', {
+  // The opt-in walkthrough also runs a nested browser check and downloads both a draft and a project history.
+  timeout: process.env.EVERSPEC_TEST_BROWSER ? 240000 : 120000,
+}, async t => {
   const root = makeProject({});
   if (process.env.EVERSPEC_TEST_BROWSER) {
     fs.cpSync(path.join(REPO, 'node_modules/playwright-core'), path.join(root, 'node_modules/playwright-core'), { recursive:true });
@@ -145,10 +156,12 @@ test('startup keeps new work, reopened projects and the opt-in demo separate', {
   assert.equal(exported.status,200);
   const shared = await exported.text();
   assert.ok(!shared.includes(first.activities[0].id));
-  assert.doesNotMatch(shared,/af-workspace|agent-head\.json|Agent Command Center|oi-root|intelligence\.json/);
+  assert.doesNotMatch(shared,/af-workspace|agent-head\.json|Agent Command Center|oi-root|intelligence\.(json|db)/);
   assert.equal((await consolePost(url,'wrong',{action:'observe'})).status,403);
   const observed = await (await local({action:'observe'})).json();
   assert.equal(observed.stats.runs,1);
+  assert.deepEqual(observed.validationHistory,{runs:1,passed:1,failed:0,review:1});
+  assert.ok(fs.existsSync(path.join(dir,'.everspec/intelligence.db')));
   assert.equal(observed.stats.assignments,0);
   assert.equal(fs.existsSync(path.join(dir,'.everspec/intelligence.json')),false);
   assert.equal((await consolePost(url,'wrong',{action:'fleet'})).status,403);
@@ -187,6 +200,12 @@ test('startup keeps new work, reopened projects and the opt-in demo separate', {
   await (await cancelled).text();
   slow.closeAllConnections();
   assert.equal((await monitor()).activities[0].state,'cancelled');
+  const afterCancel=await (await local({action:'observe'})).json();
+  assert.deepEqual(afterCancel.validationHistory,{runs:2,passed:2,failed:0,review:2});
+  const history=await (await local({action:'observeExport',policy:afterCancel.policy})).json();
+  assert.equal(history.check_results.length,4);
+  assert.equal(history.validation_runs.length,2);
+  assert.ok(!JSON.stringify(history).includes('Create project'));
   assert.equal((await call({ action: 'open', id })).url, url);
   assert.equal(fs.existsSync(path.join(root, 'examples/ai-dlc/everspec')), false);
   const demo = await call({ action: 'demo' });
@@ -198,6 +217,7 @@ test('startup keeps new work, reopened projects and the opt-in demo separate', {
   const demoEvents = await run(await consolePost(demo.url, sample.token, { action:'validate' }));
   assert.deepEqual(demoEvents.map(e => e.state || e.complete), ['running','passed','running','failed','review',true]);
   assert.deepEqual(await (await consolePost(demo.url, sample.token, { action:'settings' })).json(), {});
+  assert.equal(fs.existsSync(path.join(root,'examples/ai-dlc/.everspec/intelligence.db')),false);
   assert.deepEqual((await list()).map(p => p.id), [id]);
   const other = await call({ ...create, spec: 'Buy a book.' });
   assert.notEqual(other.id, id);
@@ -311,6 +331,9 @@ async function checkConsole(demo, project, base, root) {
     await shot('setup');
     await page.locator('#ec-run').click();
     await page.locator('#ec-summary').getByText(/1 passed · 0 failed · 1 needs review/).waitFor({ timeout:30000 });
+    // The last result streams before the browser closes and the run commits.
+    await page.locator('#ec-run').filter({hasText:'Validate again'}).waitFor({timeout:30000});
+    assert.doesNotMatch(await page.innerText('#ec-summary'),/Incomplete/);
     await page.locator('#ec-close').click();
     await page.route('**/api/console', route => {
       const { action } = route.request().postDataJSON();
@@ -330,6 +353,20 @@ async function checkConsole(demo, project, base, root) {
     assert.equal(await page.locator('#ec-diff img').count(), 0);
     await shot('repository');
     await page.locator('#ec-close').click();
+    await page.click('#pm-intelligence');
+    await page.click('[data-tab=observer]');
+    await page.locator('#oi-root h2').filter({hasText:'Observer activity'}).waitFor();
+    assert.match(await page.innerText('#oi-root'),/3 completed runs · 3 passed · 0 failed · 3 need review/);
+    await page.click('[data-oi=settings]');
+    const exporting = page.waitForEvent('download');
+    await page.click('#pm-editor [data-export-history]');
+    const downloadHistory = await exporting;
+    assert.equal(downloadHistory.suggestedFilename(),'everspec-intelligence-history.json');
+    assert.equal(JSON.parse(fs.readFileSync(await downloadHistory.path(),'utf8')).validation_runs.length,3);
+    await page.check('#pm-editor [name=clearHistory]');
+    await page.click('#pm-editor .pm-primary');
+    await page.click('[data-tab=observer]');
+    await page.getByText('0 completed runs',{exact:false}).waitFor();
     await page.locator('#pm-architecture').click();
     for (const width of [1550,1280,1024,768,390,320]) {
       await page.setViewportSize({ width, height:800 });

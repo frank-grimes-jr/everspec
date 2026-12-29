@@ -3,7 +3,7 @@
   "private": true,
   "description": "Open-source command center for AI-native product development.",
   "license": "MIT",
-  "engines": { "node": ">=18" },
+  "engines": { "node": ">=24" },
   "scripts": {
     "build": "node skills/everspec/scripts/build.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none",
     "verify": "node skills/everspec/scripts/verify.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none --plan tools/verification/ai-dlc.json",

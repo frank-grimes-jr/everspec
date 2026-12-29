@@ -22,7 +22,7 @@ Everspec tracks **Build**, **Validation** and **Outcome** separately. Open a fea
 
 ## Quick start
 
-Run locally with Node.js 18+ and npm. The launcher and Observer work without an account, API key or package installation.
+Run the launcher locally with **Node.js 24+** and npm. Each saved project uses built-in SQLite for Intelligence. No account, API key, database server or package installation is needed. The standalone mapping scripts and portable viewer still run on **Node.js 18+**.
 
 ```sh
 git clone https://github.com/frank-grimes-jr/everspec.git

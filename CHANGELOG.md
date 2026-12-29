@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Local Intelligence history
+
+- The launcher now requires Node.js 24+ and uses built-in SQLite per saved project. Standalone mapping and the portable viewer still support Node.js 18+.
+- [Intelligence](docs/intelligence.md) imports existing Observer settings, decisions and the available local validation summary. Review historical check counts, export private data and manage retention in Observer settings.
+
 ### Everspec Intelligence Release 2
 
 - [Ask your own agent](docs/intelligence-agent.md) to review evidence from up to four features and propose one change or explain what is missing.

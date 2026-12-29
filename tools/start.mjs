@@ -1,4 +1,5 @@
 // Checkout launcher. Only a deliberate action on the home page builds or opens a map.
+import './console/launcher-runtime.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

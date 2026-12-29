@@ -1,3 +1,4 @@
+import './launcher-runtime.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -6,6 +7,7 @@ import { InputError, github, repository } from './github.mjs';
 import { planFor, validate } from './validate.mjs';
 import { readProduct, saveProduct, demoProduct } from './product.mjs';
 import { observer } from './observer.mjs';
+import { withIntelligence } from './intelligence-store.mjs';
 import { fleet } from './fleet.mjs';
 
 const demo = process.argv.includes('--demo');
@@ -111,7 +113,7 @@ async function handle(req, res, graph) {
     let body;
     try { body = JSON.parse(raw); } catch { return send(400, {}); }
     const root = path.dirname(folder);
-    if (['previewReview','queueReview','readReview','observe','observeSettings','observeDecision','observeDraft'].includes(body?.action)) {
+    if (['previewReview','queueReview','readReview','observe','observeSettings','observeDecision','observeDraft','observeExport'].includes(body?.action)) {
       return send(200,intelligence(body,() => {
         const { repo,lastRun } = settings();
         return { snapshot:demo ? demoProduct(graph) : readProduct(root,graph),repo,lastRun,
@@ -173,6 +175,8 @@ async function handle(req, res, graph) {
         if (!requirements.length) throw new InputError('Add a feature with acceptance criteria first.');
         if (body.revision && body.revision !== snapshot.revision) throw new InputError('The product map changed. Refresh and review the checks.');
         const plan = demo ? null : planFor(body.plan, requirements);
+        // Import the previous summary before changing the plan, even when Intelligence has never opened.
+        const archive = !demo && withIntelligence(folder,Date.now(),({state:{config}})=>config.enabled && config.checks);
         const control = new AbortController();
         res.on('close', () => control.abort());
         runner = trackValidation(requirements.length,control);
@@ -190,7 +194,12 @@ async function handle(req, res, graph) {
           await validate(plan || app.plan, requirements, emit, control.signal, undefined, runner.beforeCheck);
           if (!control.signal.aborted) {
             const items = requirements.map(({ id, digest }) => ({ id, digest, state:results.get(id) }));
-            save({ lastRun:{ at:Date.now(), items } });
+            const lastRun = {at:Date.now(),items};
+            if (archive) withIntelligence(folder,lastRun.at,store=>{
+              store.record(runner.id,lastRun,snapshot);
+              save({lastRun});
+            });
+            else save({lastRun});
           }
           finished = results;
         } finally {

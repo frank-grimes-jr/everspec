@@ -35,7 +35,7 @@ The layout engine ([elkjs](https://github.com/kieler/elkjs) 0.9.3, EPL-2.0) and 
 
 ## Observer and product drafts
 
-[Everspec Intelligence](intelligence.md) runs local rules in the launcher. It reads the current project, checks and assignment history. You can pause it or exclude activity and checks in **Observer settings**. Settings and decisions stay in the project folder. The decision file is mutable and separate from the sealed agent journal.
+[Everspec Intelligence](intelligence.md) runs local rules in the launcher. It reads the current project, checks and assignment history. You can pause it or exclude activity and checks in **Observer settings**. Each project's mutable SQLite database holds settings, decisions, validation history, recommendation fingerprints, pseudonymous activity summaries and impact counts. It excludes raw transcripts, test plans, report text and repository credentials. Identifiers and digests can still link records across exports. Protect the unencrypted database, private JSON downloads and old decision files. A shared map omits them. The sealed agent journal has separate retention.
 
 Product drafts can contain feature names, intended outcomes, criterion text and the name of a suggested capability. Treat these as untrusted data. Inspect them before downloading a patch or sharing a handoff. A copied request uses the receiving harness's permissions. Confirm the destination, diff, tests and proposed push in that harness. The Observer has no GitHub write permission or tool for starting an agent.
 
