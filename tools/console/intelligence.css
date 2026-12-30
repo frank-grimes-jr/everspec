@@ -39,3 +39,17 @@
 
 .oi-compare {max-height:190px;overflow:auto;padding:6px}
 #pm-editor [aria-label="Adapter claim"] {width:100%;min-height:96px}
+.qe-record {white-space:pre-wrap;overflow-wrap:anywhere;max-height:25em;overflow:auto}
+#qe-root .qe-heading {margin-bottom:18px}
+#qe-root .qe-heading select {width:min(310px,100%)}
+#qe-root h3 {margin:20px 0 6px}
+#qe-root .qe-criterion {display:grid;gap:4px;justify-items:start}
+#qe-root .qe-case {padding:12px 0;border-top:1px solid var(--hair-2)}
+#qe-root .qe-case p {margin:4px 0}
+#qe-root .qe-case small {display:block}
+#qe-root .qe-next {padding:12px 16px;background:var(--bg);border-radius:10px;margin:14px 0}
+#qe-root .qe-next p {margin-top:5px;font-size:14px}
+#qe-root .oi-item {width:100%}
+#qe-root article,#qe-root .oi-list {min-width:0}
+#qe-root .oi-list {max-height:65vh}
+@media(max-width:850px) {#qe-root .oi-list {max-height:200px}}

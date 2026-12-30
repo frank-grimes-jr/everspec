@@ -47,8 +47,11 @@ function mountFleet() {
   find('af-workspace').onclick = fleetClick;
   pollFleet(true);
 }
+let explicitFleetReads = 0;
 async function pollFleet(force=false) {
-  if (productView.hidden || selected !== agentsPage || (!force && document.hidden)) return;
+  // Never let the background timer invalidate an explicit history or handoff read.
+  if (productView.hidden || selected !== agentsPage || (!force && (document.hidden || explicitFleetReads))) return;
+  if (force) explicitFleetReads++;
   const version = ++fleetVersion;
   try {
     const next = await api('fleet',force ? {} : { head:fleetData?.head, runner:fleetData?.runner });
@@ -65,6 +68,8 @@ async function pollFleet(force=false) {
     find('af-audit').disabled = find('af-add').disabled = true;
     find('af-caption').textContent = 'History unavailable';
     find('af-error').textContent = err.message;
+  } finally {
+    if (force) explicitFleetReads--;
   }
 }
 setInterval(() => pollFleet(),4000);
@@ -153,10 +158,19 @@ function inspectActivity(a,e) {
       control('finding','Record finding') + controls;
   }
   if (latest && a.finding && a.finding.kind !== 'none') controls += control('proposal','View recommendation');
+  if (latest && a.quality) {
+    controls += button('quality','Quality plan',a.slice);
+    if (manual && !ended && a.state!=='paused') {
+      if (a.state!=='review') controls += control('qualityRequest','View request');
+      controls += control('evaluation','Record evaluation');
+    }
+  }
   return `<div class="pm-row">${eyebrow(latest ? 'Activity details' : 'Historical event #' + e.seq)}${fleetBadge(e.state)}</div>
     <h2>${esc(a.title)}</h2><p>${esc(e.detail)}</p>
     ${e.request && e.kind === 'report' ? `<p class="af-pending">Pending ${esc(e.request)} · ${latest ? 'Waiting for the adapter to confirm.' : 'Awaiting confirmation at this event.'}</p>` : ''}
     <div class="pm-row af-actions">${controls}</div>
+    ${a.quality ? '<details><summary>Approved plan</summary><pre class="qe-record">'+esc(JSON.stringify(JSON.parse(a.quality).plan,null,2))+'</pre></details>' : ''}
+    ${e.evaluation ? '<details><summary>Evaluation evidence</summary><pre class="qe-record">'+esc(JSON.stringify(e.evaluation,null,2))+'</pre></details>' : ''}
     ${a.review ? '<details><summary>Reviewed evidence</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(JSON.parse(a.review).map(({stamp,ticket,...d})=>d),null,2))+'</pre></details>' : ''}
     ${e.finding ? '<h3>'+esc(e.finding.title)+'</h3><p>'+esc(e.finding.reason)+'</p><p>'+esc(e.finding.trial)+'</p><small>Evidence '+esc(e.finding.evidence.join(', '))+'</small>' : ''}
     <dl><dt>Agent</dt><dd>${esc(a.agent)} · ${esc(a.harness)}</dd>
@@ -171,7 +185,7 @@ function inspectActivity(a,e) {
     <ol>${a.events.slice().reverse().map(t => `<li class="${fleetStates[t.state][1]}" ${t.seq === e.seq ? 'aria-current="true"' : ''}>
       <small>#${t.seq} · ${esc(fleetTime(t.at))} · ${esc(t.source)}</small><b>${t.kind === 'rollback' ? 'Rolled back to #' + esc(t.target) + ' · ' : ''}${fleetStates[t.state][0]}</b>
       <p>${esc(t.detail)}</p>${t.reason ? '<p>Reason · ' + esc(t.reason) + '</p>' : ''}
-      ${manual && latest && t.seq < a.seq && !(a.review && t.kind === 'rollback') ? `<button class="pm-link" data-restore="${t.seq}">Roll back to this event</button>` : ''}</li>`).join('')}</ol>`;
+      ${manual && latest && t.seq < a.seq && !((a.review || a.quality) && t.kind === 'rollback') ? `<button class="pm-link" data-restore="${t.seq}">Roll back to this event</button>` : ''}</li>`).join('')}</ol>`;
 }
 
 async function changeFleet(action, data, onSuccess) {
@@ -200,6 +214,7 @@ function fleetClick(event) {
     const a = fleetData.activities.find(a => a.id === fleetId);
     const ref = { id:a.id,seq:a.seq };
     if (['handoff','finding','proposal'].includes(op)) return reviewControl(op,a);
+    if (['qualityRequest','evaluation'].includes(op)) return qualityControl(op,a);
     if (op === 'session') {
       fleetQuery = assignmentAt(a,fleetEvent).session;
       fleetPage = 0;
@@ -219,7 +234,7 @@ function fleetClick(event) {
         changeFleet('revise',{ ...ref,agent:get('agent'),instruction:get('instruction'),outcome:get('outcome') }));
     } else if (op === 'report') {
       return form('Record agent update',`<p>${esc(a.title)} · ${esc(a.agent)}</p>
-        <label>Reported state<select name="state">${options(Object.entries(fleetStates).filter(([id]) => id !== 'queued' && (!a.review || id !== 'completed'))
+        <label>Reported state<select name="state">${options(Object.entries(fleetStates).filter(([id]) => id !== 'queued' && (!(a.review || a.quality) || id !== 'completed'))
           .map(([id,[name]]) => ({ id,name })),a.state)}</select></label>
         ${field('Description or result','detail','','What happened? Include evidence or a blocker.',true,true)}
         <p>Record a confirmed update here. This updates the local record only.</p>`,'Save update',get =>

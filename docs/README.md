@@ -19,6 +19,7 @@
 | Track assignments across coding tools | [Agent Command Center](project-console.md#agent-command-center) and [adapter setup](project-console.md#connect-a-harness) |
 | Understand the Observer, its inputs and limits | [What is the Observer?](observer.md) |
 | Run a review with your own harness | [Intelligence Agent](intelligence-agent.md) |
+| Assess release risk and evaluate a workflow, model output or agent action | [Quality Engineer](quality-engineer.md) |
 | Review suggested skills and agents and prepare a product PR | [Everspec Intelligence](intelligence.md) |
 | Review events or correct an activity record | [History and rollback](project-console.md#protect-and-restore-history) |
 | Investigate a failed check | [Validate a local app](project-console.md#validate-a-running-app) or [inspect independent test evidence](verification.md) |

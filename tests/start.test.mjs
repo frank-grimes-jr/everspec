@@ -322,6 +322,9 @@ async function checkConsole(demo, project, base, root) {
     await page.uncheck('#pm-editor [name=enabled]');
     await page.click('#pm-editor .pm-primary');
     await page.getByText('Observation paused',{exact:true}).waitFor();
+    await page.click('#oi-root [data-act=quality]');
+    await page.locator('#qe-detail').waitFor();
+    assert.match(await page.innerText('#qe-root'),/Blocked/);
     await page.goto(project);
     await page.locator('#btn-validate').click();
     await page.locator('#ec-edit').click();
@@ -418,6 +421,43 @@ async function checkProduct(page, base, shot, root) {
   await field('paths').fill('src/merchant');
   await save();
   await click('.pm-card');
+  await click('[data-act=quality]');
+  await page.locator('#qe-detail').waitFor();
+  assert.match(await page.innerText('#qe-detail'),/Without AI/i);
+  await click('[data-qe=configure]');
+  await field('mode').selectOption('ai');
+  await field('scenario').fill('Summarize a map costing 45 platinum.');
+  await field('expected').fill('Report the exact price and no extra rewards.');
+  await field('exact').check();
+  await save();
+  await page.locator('#qe-detail').getByText('Grounding',{exact:true}).waitFor();
+  for (const width of [320,390,768,1366]) {
+    await page.setViewportSize({width,height:840});
+    assert.ok(await page.locator('#product-map').evaluate(el=>el.scrollWidth<=el.clientWidth),'Quality overflow at '+width);
+  }
+  await shot('quality-plan');
+  await click('[data-qe=evaluate]');
+  await field('harness').fill('Independent harness');
+  await field('session').fill('synthetic-review');
+  await click('#pm-editor .pm-primary');
+  const preview=await page.inputValue('[aria-label="Quality preview"]');
+  await page.check('#pm-editor [type=checkbox]');
+  await click('#pm-editor .pm-primary');
+  assert.equal(await page.inputValue('[aria-label="Quality request"]'),preview);
+  const result=JSON.parse(preview.split('\n').find(line=>line.startsWith('{"reference"')));
+  for (const r of result.results) {
+    r.scores?.fill(2);
+    r.observations?.fill('Report the exact price and no extra rewards.');
+    r.evidence='Synthetic reference matched.';
+  }
+  result.results.find(r=>r.id==='grounding').scores[1]=0;
+  await click('#pm-editor [data-act=cancel]');
+  await click('[data-op=evaluation]');
+  await field('evaluation').fill(JSON.stringify(result));
+  await page.check('#pm-editor [type=checkbox]');
+  await save();
+  await page.locator('#qe-detail').getByText('Blocked',{exact:true}).waitFor();
+  await click('#qe-detail [data-act=feature]');
   await click('#btn-build');
   assert.match(await page.inputValue('#es-build-spec'),/The merchant offers a treasure map/);
   await click('#es-build-close');
@@ -453,10 +493,12 @@ async function checkProduct(page, base, shot, root) {
   await page.reload();
   await click('#pm-agents');
   await page.getByText('Immutable history',{exact:true}).waitFor();
+  const queuedBuild = await page.locator('[data-restore]').first().getAttribute('data-restore');
+  assert.equal(queuedBuild,'3'); // The quality assignment and its evaluation occupy the first two events.
   await click('[data-restore]');
   await field('reason').fill('Incorrect status.');
   await save();
-  assert.match(await page.innerText('#af-inspector'),/Rolled back to #1/);
+  assert.ok((await page.innerText('#af-inspector')).includes('Rolled back to #'+queuedBuild));
   await click('#af-inspector [data-act=feature]');
   await click('[data-act=criterion]');
   assert.match(await page.innerText('#rq-read'),/The merchant offers a treasure map/);
@@ -466,10 +508,16 @@ async function checkProduct(page, base, shot, root) {
   await save();
   await click('[data-act=validate]');
   await page.fill('#ec-url',base);
+  await page.selectOption('#ec-fields select','json');
+  await page.locator('#ec-fields input[name=pointer]').waitFor();
+  await page.locator('#ec-fields input[name=expect]').fill('{"id":"new","owner":"Support"}');
   await page.selectOption('#ec-fields select','http');
   await page.fill('#ec-fields input[name=expect]','absent-text');
   await click('#ec-run');
   await page.locator('#ec-cards [data-state=failed]').waitFor();
+  // The result streams before the launcher finishes saving console.json.
+  await page.locator('#ec-run').filter({hasText:'Validate again'}).waitFor();
+  assert.doesNotMatch(await page.innerText('#ec-summary'),/Incomplete/);
   await click('#ec-watch');
   await page.locator('.pm-card.red').waitFor();
   // Supply a local link fixture without contacting GitHub or requiring a credential.
@@ -479,8 +527,9 @@ async function checkProduct(page, base, shot, root) {
   const previous = fs.readFileSync(configFile,'utf8');
   fs.writeFileSync(configFile,JSON.stringify({...JSON.parse(previous),repo:'org/nightcap'}));
   await click('#pm-intelligence');
-  await page.locator('#oi-detail').getByText(/org\/nightcap/).waitFor();
+  await click('#oi-root [data-tab=review]');
   await page.selectOption('#oi-kind','agent');
+  await page.locator('#oi-detail').getByText(/org\/nightcap/).waitFor();
   await click('[data-oi=draft]');
   assert.match(await page.inputValue('.oi-preview'),/Inventory and rewards reviewer/);
   await page.check('#pm-editor [type=checkbox]');
@@ -499,6 +548,8 @@ async function checkProduct(page, base, shot, root) {
   await page.fill('#ec-fields input[name=expect]','Create project');
   await click('#ec-run');
   await page.locator('#ec-cards [data-state=passed]').waitFor();
+  await page.locator('#ec-run').filter({hasText:'Validate again'}).waitFor();
+  assert.doesNotMatch(await page.innerText('#ec-summary'),/Incomplete/);
   await click('#ec-watch');
   await page.reload();
   await page.locator('.pm-card.blue').waitFor();

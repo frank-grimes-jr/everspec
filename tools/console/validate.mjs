@@ -1,5 +1,37 @@
 import { privateText } from './private-text.mjs';
 import { InputError } from './github.mjs';
+import { isDeepStrictEqual } from 'node:util';
+
+function jsonTarget(check) {
+  let expected;
+  try { expected = JSON.parse(check.expect); } catch {}
+  if (!expected || typeof expected!=='object' || Array.isArray(expected) || !Object.keys(expected).length ||
+      !/^(\/([^~/]|~[01])*)*$/.test(check.pointer) || privateText(JSON.stringify(expected)))
+    throw new InputError('Use a JSON pointer such as /requests and a nonempty JSON object of expected fields.');
+  return expected;
+}
+// Assert all expected fields on one record. Collections require an exact, unique ID.
+function jsonCheck(body,check) {
+  let value;
+  try { value=JSON.parse(body); } catch { return failed('Response was not valid JSON.'); }
+  for (const token of check.pointer.split('/').slice(1)) {
+    const key = token.replaceAll('~1','/').replaceAll('~0','~');
+    if (!value || typeof value!=='object' || !Object.hasOwn(value,key) || Array.isArray(value) && !/^(0|[1-9]\d*)$/.test(key))
+      return failed('JSON target missing.');
+    value = value[key];
+  }
+  const expected = jsonTarget(check);
+  if (Array.isArray(value)) {
+    if (!['string','number'].includes(typeof expected.id) || expected.id==='' || Object.keys(expected).length<2)
+      return review('For a collection, include id and at least one other expected field.');
+    const matches = value.filter(row=>row?.id===expected.id);
+    if (matches.length!==1) return failed('Expected exactly one matching record.');
+    value = matches[0];
+  }
+  return value && typeof value==='object' && Object.entries(expected).every(([key,v]) =>
+    Object.hasOwn(value,key) && isDeepStrictEqual(value[key],v))
+    ? passed('All expected fields matched on the selected record.') : failed('A field was missing or differed in type or value.');
+}
 
 export function planFor(input, requirements) {
   if (!Array.isArray(input?.checks) || input.checks.length > 500) throw new InputError('Review your test plan.');
@@ -13,9 +45,9 @@ export function planFor(input, requirements) {
     const req = requirements.find(r => r.id === c?.id && r.title === c?.title);
     if (!req || ids.has(c.id)) throw new InputError('Requirements changed. Refresh and review your test plan.');
     ids.add(c.id);
-    if (!['http', 'browser'].includes(c.kind)) throw new InputError('Choose a supported check.');
+    if (!['http', 'json', 'browser'].includes(c.kind)) throw new InputError('Choose a supported check.');
     const check = { id: req.id, title: req.title, kind: c.kind };
-    for (const key of c.kind === 'http' ? ['path', 'expect'] : ['path', 'label', 'value', 'click', 'expect']) {
+    for (const key of c.kind === 'http' ? ['path', 'expect'] : c.kind==='json' ? ['path','pointer','expect'] : ['path', 'label', 'value', 'click', 'expect']) {
       const value = c[key] ?? '';
       if (typeof value !== 'string' || value.length > 500 || /[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(value) || privateText(value))
         throw new InputError('Use short test values without credentials or hidden characters.');
@@ -24,6 +56,7 @@ export function planFor(input, requirements) {
     if (!/^\/(?!\/)/.test(check.path) || /[\\?#]/.test(check.path) || new URL(check.path, url).origin !== url.origin)
       throw new InputError(c.id + ' needs a path starting with / and no query or fragment.');
     if (!check.expect || !!check.label !== !!check.value) throw new InputError(c.id + ' needs expected text and a value for any field to fill.');
+    if (c.kind==='json') jsonTarget(check);
     return check;
   });
   if (!checks.length) throw new InputError('Set up at least one automated check.');
@@ -45,7 +78,9 @@ export async function httpCheck(url, check, signal) {
     if (size > 1024 * 1024) return review('Response exceeded 1 MiB. Choose a smaller endpoint.');
     bytes.push(chunk);
   }
-  return Buffer.concat(bytes).toString('utf8').includes(check.expect)
+  const body = Buffer.concat(bytes).toString('utf8');
+  if (check.kind==='json') return jsonCheck(body,check);
+  return body.includes(check.expect)
     ? passed('HTTP ' + response.status + ' contained “' + check.expect + '”.')
     : failed('HTTP ' + response.status + ' did not contain “' + check.expect + '”.');
 }
@@ -130,7 +165,7 @@ export async function validate(plan, requirements, emit, signal, launch = launch
         try {
           const url = new URL(check.path, plan.url);
           if (signal.aborted) break;
-          if (check.kind === 'http') result = await httpCheck(url, check, control.signal);
+          if (check.kind !== 'browser') result = await httpCheck(url, check, control.signal);
           else if (browser) result = await browserCheck(browser, url, check, control.signal);
           else result = review('Browser unavailable. Install playwright-core in the Everspec checkout and Chrome or Edge.');
         } finally {

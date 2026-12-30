@@ -242,13 +242,14 @@ function edit() {
     select.setAttribute('aria-label', req.id + ' check type');
     select.add(new Option('Manual review','manual'));
     select.add(new Option('HTTP response','http'));
+    select.add(new Option('JSON record','json'));
     select.add(new Option('Browser journey','browser'));
     select.value = check?.kind || 'manual';
     group.append(el('strong', req.id + ' · ' + req.title), select);
     const inputs = el('div', undefined, 'ec-inputs');
     for (const [key, name, hint] of [
       ['path','Path','/'], ['label','Field label (optional)','Book title'], ['value','Test value','The Odyssey'],
-      ['click','Button (optional)','Save'], ['expect','Expected text','Book saved'],
+      ['click','Button (optional)','Save'], ['pointer','JSON pointer (blank for root)','/requests'], ['expect','Expected text','Book saved'],
     ]) {
       const label = el('label', name);
       const input = el('input');
@@ -263,9 +264,16 @@ function edit() {
     const note = el('small');
     select.onchange = () => {
       inputs.hidden = note.hidden = select.value === 'manual';
-      for (const input of inputs.querySelectorAll('input'))
-        input.parentNode.hidden = select.value !== 'browser' && !['path','expect'].includes(input.name);
-      note.textContent = select.value === 'browser' ? 'Match labels, button name and visible text exactly. Requires playwright-core and a local Chromium browser.' :
+      for (const input of inputs.querySelectorAll('input')) {
+        input.parentNode.hidden = !['path','expect'].includes(input.name) &&
+          (input.name==='pointer' ? select.value!=='json' : select.value!=='browser');
+        if (input.name==='expect') {
+          input.parentNode.firstChild.textContent = select.value==='json'?'Expected JSON fields':'Expected text';
+          input.placeholder = select.value==='json'?'{"id":"new","owner":"Service desk"}':'Book saved';
+        }
+      }
+      note.textContent = select.value==='json' ? 'Check fields on one record. For an array, include id and at least one more field. Values and types must match.' :
+        select.value === 'browser' ? 'Match labels, button name and visible text exactly. Requires playwright-core and a local Chromium browser.' :
         'Checks for a 2xx response containing this text in the raw body.';
     };
     select.onchange();
@@ -303,7 +311,7 @@ function cards(running = false) {
     track.append(bar);
     rows.set(r.id, { card, state, detail, bar, duration });
     update({ id:r.id, state:running ? 'queued' : check || server.demo ? 'ready' : 'manual',
-      detail:check ? (check.kind === 'browser' ? 'Browser' : 'HTTP') + ' · ' + check.path + ' · “' + check.expect + '”' : '' });
+      detail:check ? (check.kind === 'browser' ? 'Browser' : check.kind==='json'?'JSON '+check.pointer:'HTTP') + ' · ' + check.path + ' · "' + check.expect + '"' : '' });
   }
   find('ec-summary').textContent = running ? 'Starting validation…' : 'Run the checks to see results for each requirement.';
 }
@@ -375,6 +383,7 @@ runButton.onclick = async () => {
     }
     active = null;
     if (completed && !dialog.open) refreshIntelligence(true);
+    if (selected===qualityPage && !dialog.open) openQuality(qualitySelection);
     runButton.disabled = editButton.disabled = false;
   }
 };

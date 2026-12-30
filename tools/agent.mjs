@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { reviewRequest } from './console/review.mjs';
+import { qualityDesk, qualityRequest } from './console/quality.mjs';
 import { fleet } from './console/fleet.mjs';
 import { InputError } from './console/github.mjs';
 import { readProduct } from './console/product.mjs';
@@ -26,10 +27,24 @@ try {
     if (!slice) throw new InputError('Unknown feature scope.');
     message.outcome = product.features.find(f => f.id === slice.feature).outcome;
   }
+  if (action==='claim') {
+    const current = journal();
+    const queued = current.activities.find(a=>a.id===id && a.quality);
+    if (queued) {
+      const file = path.join(root,'.everspec','console.json');
+      const stat = fs.lstatSync(file,{throwIfNoEntry:false});
+      if (stat && (!stat.isFile() || stat.size>1024*1024)) throw new InputError('Check the local validation settings.');
+      const lastRun = stat && JSON.parse(fs.readFileSync(file,'utf8')).lastRun;
+      const graph = JSON.parse(fs.readFileSync(path.join(root,'everspec/graph.json'),'utf8'));
+      qualityDesk({action:'readQuality',id,seq:message.seq},readProduct(root,graph),()=>current,lastRun);
+      message.head=current.head;
+    }
+  }
   const { activities } = journal(action === 'status' ? undefined : message, 'adapter');
   const item = action === 'status' ? activities.find(a => a.id === id) : activities[0];
   if (item?.source !== 'adapter') throw new InputError('Unknown adapter activity.');
   console.log(JSON.stringify({ id:item.id, seq:item.seq, state:item.state, request:item.request ?? null,
+    ...(action === 'claim' && item.quality ? {prompt:qualityRequest(item.quality)} : {}),
     ...(action === 'claim' && item.review ? {prompt:reviewRequest(item.review)} : {}) }));
 } catch (err) {
   console.error(err instanceof InputError ? err.message : 'Check the project folder and JSON input.');

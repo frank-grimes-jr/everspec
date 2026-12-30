@@ -1,5 +1,7 @@
 # Everspec Intelligence
 
+For feature test plans, independent evaluations and release recommendations, open [Quality Engineer](quality-engineer.md). It works with your chosen harness for products with or without AI. You can request a quality plan even when the Observer is paused.
+
 Open **Intelligence** to see what the team could reuse or improve. A **skill** gives someone a repeatable procedure. An **agent brief** gives an independent reviewer a job, limits and a result to return. Start with either one.
 
 ![A failed check for conflicting edits, the proposed two-tab procedure and the assignments that led to it.](ai-native/intelligence.png)

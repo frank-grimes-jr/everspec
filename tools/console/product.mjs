@@ -5,6 +5,7 @@ import { maskSecrets } from '../../skills/everspec/scripts/lib/health.mjs';
 import { projectReader } from '../../skills/everspec/scripts/lib/documentation.mjs';
 import { requirementCoverage } from '../../skills/everspec/scripts/lib/requirements.mjs';
 import { InputError } from './github.mjs';
+import { qualitySettings } from './quality.mjs';
 
 const manifest = '.everspec/requirements.json';
 const digest = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -69,6 +70,7 @@ export function productFor(input, requirements) {
       'Use up to 50 repository-relative file or directory paths, with forward slashes.');
     check(s.result === 'unknown' || (metric && evidence), 'Add a success measure and an observation before assessing the outcome.');
     return { feature:s.feature, release:s.release, scope:field(s.scope), deferred:field(s.deferred,500,true),
+      ...(s.quality === undefined ? {} : { quality:qualitySettings(s.quality) }),
       metric, evidence, stories, dependencies, paths:[...new Set(paths)], priority:choice(s.priority,['High','Normal','Low']),
       delivery:choice(s.delivery,['planned','building','built','blocked']),
       result:choice(s.result,['unknown','met','missed','review']) };
@@ -107,6 +109,10 @@ export function saveProduct(root, graph, body) {
   data.requirements.push(...added);
   // A tab opened before the upgrade may send a plan without types.
   const previous = new Map((data.product?.releases || []).map(r => [r.id,r.type]));
+  for (const s of Array.isArray(body.product?.slices) ? body.product.slices : []) {
+    const prior = data.product?.slices?.find(old=>old.id===s?.id);
+    if (prior?.quality && s.quality===undefined) s.quality = prior.quality;
+  }
   if (Array.isArray(body.product?.releases)) for (const r of body.product.releases) {
     if (r && r.type === undefined && previous.get(r.id)) r.type = previous.get(r.id);
   }

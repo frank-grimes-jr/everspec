@@ -91,7 +91,7 @@ function drawIntelligence() {
   const title = `<div class="pm-row pm-tools"><div><h1>Everspec Intelligence</h1>
     <p>${server.demo ? 'Demo data · ' : ''}Local Observer · ${config.enabled ?
       (config.release ? 'One release' : 'Current project')+' · Last '+config.days+' days' : 'Paused'}</p></div>
-    <div class="pm-row">${config.enabled && config.agents ? opButton('agent','Ask Intelligence Agent','pm-primary') : ''}${opButton('refresh','Refresh') }${opButton('settings','Observer settings')}</div></div>`;
+    <div class="pm-row">${button('quality','Quality Engineer',current?.slice || '')}${config.enabled && config.agents ? opButton('agent','Ask Intelligence Agent','pm-primary') : ''}${opButton('refresh','Refresh') }${opButton('settings','Observer settings')}</div></div>`;
   if (!config.enabled) {
     area.innerHTML = title+'<article><h2>Observation paused</h2><p>Resume in Observer settings to review project activity.</p></article>';
     return;

@@ -6,6 +6,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { privateText } from './private-text.mjs';
 import { reviewKey, validateFinding, validateReview } from './review.mjs';
 import { InputError } from './github.mjs';
+import { validateQuality, scoreEvaluation } from './quality.mjs';
 
 const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 const problem = 'Agent history could not be verified. Check the project journal and its head against a trusted backup before continuing.';
@@ -14,7 +15,8 @@ const terminal = new Set(['completed','failed','cancelled']);
 const requests = { running:['pause','cancel'], paused:['resume','cancel'], queued:['cancel'], review:['resume','cancel'] };
 const sources = ['operator','adapter','runner'];
 const eventFields = new Set(['seq','previous','at','source','kind','detail','id','state','assignment','target','reason','request','digest','finding']);
-const assignmentFields = new Set(['agent','harness','title','instruction','outcome','source','session','slice','fingerprint','review']);
+eventFields.add('evaluation');
+const assignmentFields = new Set(['agent','harness','title','instruction','outcome','source','session','slice','fingerprint','review','quality']);
 function requireValue(condition, message = problem) {
   if (!condition) throw new InputError(message);
 }
@@ -95,8 +97,17 @@ function checkRecord(event, item) {
   requireValue(typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id) && states.includes(state));
   if (assignment !== undefined) {
     requireValue(assignment && Object.entries(assignment).every(([k,v]) =>
-      assignmentFields.has(k) && typeof v === 'string' && v.length > 0 && v.length <= (k === 'review' ? 6000 : 500)));
+      assignmentFields.has(k) && typeof v === 'string' && v.length > 0 && v.length <= (k === 'quality' ? 10000 : k === 'review' ? 6000 : 500)));
   }
+  if (assignment?.quality) {
+    requireValue(!assignment.review && (kind==='assigned' && source==='operator' || kind==='rollback' && assignment.quality===item?.quality));
+    validateQuality(assignment);
+  }
+  if (event.evaluation !== undefined) {
+    requireValue(kind==='report' && item?.quality && state==='completed' && !item.request && item.state!=='paused');
+    scoreEvaluation(item.quality,event.evaluation);
+  }
+  if (kind==='report' && item?.quality && state==='completed') requireValue(event.evaluation);
   if (assignment?.review) {
     requireValue(kind === 'assigned' && source === 'operator' || kind === 'rollback' && assignment.review === item?.review);
     validateReview(assignment);
@@ -144,6 +155,7 @@ function project(events) {
     item.events.push(event);
     Object.assign(item,{ seq, at, state, detail, request });
     if (item.review) item.finding = kind === 'rollback' ? item.events.find(e=>e.seq===event.target)?.finding : event.finding;
+    if (item.quality) item.evaluation = kind === 'rollback' ? item.events.find(e=>e.seq===event.target)?.evaluation : event.evaluation;
   }
   return { activities:[...activities.values()].sort((a,b) => b.seq-a.seq), seal, count:events.length,
     head:events.at(-1)?.digest ?? null };
@@ -156,12 +168,17 @@ function transition(view, body, source) {
     requireValue(!view.seal && body.head === view.head, 'History changed. Refresh before sealing.');
     return { kind:'seal', detail:'Immutable mode enabled for project agent history.' };
   }
-  if (action === 'assign' || action === 'queueIntelligence' && operator) {
+  if (action === 'assign' || ['queueIntelligence','queueQuality'].includes(action) && operator) {
     const assignment = {
       agent:clean(body.agent,100), harness:clean(body.harness,100), title:clean(body.title,100),
       instruction:clean(body.instruction), outcome:clean(body.outcome), source,
       session:body.session ? hash([clean(body.harness,100),clean(body.session,256)]).slice(0,20) : randomUUID(),
     };
+    if (action === 'queueQuality') {
+      requireValue(body.quality && body.head===view.head && body.session,'Refresh the quality plan.');
+      requireValue(!view.activities.some(a=>a.session===assignment.session),'Use a fresh, independent session alias.');
+      assignment.quality = body.quality;
+    }
     if (action === 'queueIntelligence') {
       requireValue(body.review && body.head === view.head,'Activity changed. Preview the request again.');
       requireValue(!view.activities.some(a=>a.review && !terminal.has(a.state) && reviewKey(a.review)===reviewKey(body.review)),
@@ -183,6 +200,8 @@ function transition(view, body, source) {
       body.harness === item.harness && body.agent === item.agent && body.fingerprint === item.fingerprint,
       'Check the queued assignment, agent, harness and handoff fingerprint.');
     const session = body.session ? hash([item.harness,clean(body.session,256)]).slice(0,20) : item.session;
+    requireValue(!item.quality || body.head===undefined || body.head===view.head,'Agent history changed. Claim again.');
+    requireValue(!item.quality || session===item.session,'Keep the approved Quality Engineer session.');
     return { id, kind:'claim', state:'running', assignment:{ source,session },
       detail:'The harness adapter accepted the assignment and started execution.' };
   }
@@ -194,7 +213,7 @@ function transition(view, body, source) {
   if (action === 'rollback' && operator && item.source === 'operator') {
     const target = item.events.find(e => e.seq === body.target && e.seq < item.seq);
     requireValue(target, 'Choose a prior event from this assignment.');
-    if (item.review && target.kind === 'rollback') throw new InputError('Choose the original review event.');
+    if ((item.review || item.quality) && target.kind === 'rollback') throw new InputError('Choose the original review event.');
     const assignment = Object.assign({},...item.events.filter(e => e.seq <= target.seq).map(e => e.assignment));
     return { id, kind:'rollback', state:target.state, target:target.seq, detail:target.detail, reason:clean(body.reason), assignment };
   }
@@ -206,6 +225,12 @@ function transition(view, body, source) {
   requireValue(action === 'report' && source === item.source && states.includes(state) && state !== 'queued',
     'Only the reporting source can update this activity.');
   // A heartbeat must not consume an unacknowledged control.
+  if (body.evaluation!==undefined || item.quality && state==='completed') {
+    requireValue(item.quality && state==='completed' && !item.request && item.state!=='paused' && !body.finding,
+      'Resolve outstanding controls and return a structured quality evaluation.');
+    const result = scoreEvaluation(item.quality,body.evaluation);
+    return {id,kind:'report',state,evaluation:body.evaluation,detail:'Evaluation '+result+'. Release approval remains with the team.'};
+  }
   if (body.finding !== undefined) {
     requireValue(item.review && state === 'completed' && !item.request && item.state !== 'paused',
       'Resume the active review and resolve outstanding controls before returning a finding.');
@@ -253,6 +278,7 @@ export function fleet(folder) {
       const data = transition(view,body,source);
       const event = { seq:view.count+1, previous:view.head, at:Date.now(), source, ...data };
       event.digest = hash(event);
+      requireValue(Buffer.byteLength(JSON.stringify(event))<=32768,'Shorten the evaluation or evidence for the local journal.');
       checkRecord(event,view.activities.find(a => a.id === event.id));
       disk?.append(event, view.seal || event.kind === 'seal');
       events.push(event);

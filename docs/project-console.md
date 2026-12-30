@@ -17,7 +17,7 @@ A release groups features around a goal. Open **Releases** to compare goals, see
 | Modernization | Replace or upgrade an underlying system. |
 | Hotfix | Address an urgent defect. |
 
-You can start with any type. Existing projects keep their earlier releases as **MVP** until you change them. Every type uses the same planning and verification workflow.
+You can start with any type. Existing projects keep their earlier releases as **MVP** until you change them. The [Quality Engineer](quality-engineer.md) uses the type to select scenarios and considers the risk of each feature. Changing the type can retire an earlier quality evaluation while retaining its history.
 
 1. Describe your vision and name the first release in the launcher. Choose its type. The full original text stays in `spec.md`. The map starts with up to 500 characters of prose. Bullets become criteria. Choose **unassigned criteria** to group existing behaviors into a feature, or **Add feature** to start fresh.
 2. Define the feature, audience, intended outcome and scope for this release. Everspec uses your answers to draft a story and a criterion locally. Replace the draft with observable checks, one per line. Link any existing criteria, review the planned architecture, and add a success measure, dependencies and repository paths as needed.
@@ -174,6 +174,7 @@ Start your app locally with disposable test data. Choose **Validate** and enter 
 | --- | --- | --- |
 | Browser journey | Visit `/books`, fill **Book title** with **The Odyssey**, click **Save**, expect **Book saved** | The exact text becomes visible. The field and button are optional. |
 | HTTP response | GET `/health`, expect `"ready":true` | A 2xx response contains the exact substring in its raw body. |
+| JSON record | GET `/queue`, pointer `/requests`, expect `{"id":"42","owner":"Service desk"}` | A 2xx JSON response contains exactly one record at that ID and every expected field matches on that record. |
 | Manual review | Confirm that a human can resolve a conflict | Remains amber until an automated check is configured and run. |
 
 HTTP checks and the demo work with the base checkout. Browser journeys use Playwright Core and a local Chromium, Chrome or Edge installation. Install the optional adapter once in the Everspec checkout with a recent Node LTS release.

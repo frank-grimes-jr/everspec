@@ -9,6 +9,7 @@ import { readProduct, saveProduct, demoProduct } from './product.mjs';
 import { observer } from './observer.mjs';
 import { withIntelligence } from './intelligence-store.mjs';
 import { fleet } from './fleet.mjs';
+import { qualityDesk } from './quality.mjs';
 
 const demo = process.argv.includes('--demo');
 const folder = path.resolve('..', '.everspec');
@@ -113,6 +114,10 @@ async function handle(req, res, graph) {
     let body;
     try { body = JSON.parse(raw); } catch { return send(400, {}); }
     const root = path.dirname(folder);
+    if (['quality','previewQuality','queueQuality','readQuality'].includes(body?.action)) {
+      if (busy) throw new InputError('Wait for validation to finish, then refresh Quality.');
+      return send(200,qualityDesk(body,demo?demoProduct(graph):readProduct(root,graph),journal,settings().lastRun));
+    }
     if (['previewReview','queueReview','readReview','observe','observeSettings','observeDecision','observeDraft','observeExport'].includes(body?.action)) {
       return send(200,intelligence(body,() => {
         const { repo,lastRun } = settings();
@@ -222,4 +227,4 @@ async function handle(req, res, graph) {
 }
 
 attachConsole({ script: '(() => { const css = ' + JSON.stringify(read('console.css') + '\n' + read('product.css') + '\n' + read('fleet.css') + '\n' + read('intelligence.css')) +
-  ';\n' + read('console.js') + '\n' + read('product.js') + '\n' + read('fleet.js') + '\n' + read('intelligence.js') + '\n})();', handle });
+  ';\n' + read('console.js') + '\n' + read('product.js') + '\n' + read('fleet.js') + '\n' + read('intelligence.js') + '\n' + read('quality.js') + '\n})();', handle });

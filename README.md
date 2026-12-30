@@ -42,6 +42,9 @@ When two features fail on retries, do they need the same regression test? **Inte
 | --- | --- | --- |
 | [**Observer**](docs/observer.md) | Spots repeated work, failed checks and missing outcomes. Suggests skills and reviewers and flags existing capabilities for reuse. | Local rules check recorded evidence while the viewer is open. No model required. |
 | [**Intelligence Agent**](docs/intelligence-agent.md) | Compares up to four features and proposes one skill, reviewer or product change with a way to test it. It can also explain what evidence is missing. | You approve the evidence and pass the request to your own AI tool through a manual handoff or trusted adapter. |
+| [**Quality Engineer**](docs/quality-engineer.md) | Adapts the test plan to the release, feature risks and past failures. Evaluates conventional workflows, AI outputs and agents that take actions. | Local rules build the plan. Your chosen harness returns trial evidence. Everspec checks exact answers and flags blockers for the release owner. |
+
+Open **Intelligence → Quality Engineer** to see what still needs evidence for a release. For example, a queue can contain an older request with the right owner while a new request remains unassigned. Use **Validate → JSON record** to check the new request by ID. Then give a separate reviewer the retry scenario and compare the final assignment count with the expected answer. [Try both examples](docs/quality-engineer.md).
 
 ### Run a review with your own agent
 
