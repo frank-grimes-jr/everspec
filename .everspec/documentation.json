@@ -5,11 +5,11 @@
       "id": "n:everspec",
       "label": "Local map and Build",
       "review": {
-        "digest": "7ff6d62f4c0530d157022cf90bb94a43ce93d5d9d81efb06c52b4d922583c75d",
-        "assessment": "Reviewed the shared verification guide and launcher boundary. Verified the standalone viewer still omits project controls, all 74 packaged files match their checksums and the damaged guide recovery drill passes."
+        "digest": "936dc67192f5fb224613321386b5b25de7444d8f6e93719dfa63d0dc71be3f1d",
+        "assessment": "Reviewed the launcher boundary and verification evidence. Confirmed the standalone export omits project controls, all 74 packaged files match and the damaged guide recovery drill passes."
       },
       "drill": {
-        "digest": "4a9c36dd4ac6cc522afe9c3bb551f8d0047d3becb0ca83ca7d4234ca147684a0",
+        "digest": "f9a95ea970ed57327d08c66593e9f00a891a8cb7f67a3a878d27f8454f80da29",
         "environment": "Disposable Windows fixture with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
@@ -36,11 +36,11 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "e55996a00b3a6215041af2f82c087ee6359c3014ba1eb8cefb77a220d4268944",
-        "assessment": "Reviewed the launcher sidebar, project search and map toolbar. Exercised keyboard navigation, phone layouts, validation, Quality Engineer, agent and Intelligence workflows, and recovery of a damaged guide."
+        "digest": "455ed83cbeb8471307fd171d8c49ee7d1dacb8ea8272ff6656c830d2d2300fad",
+        "assessment": "Reviewed the lifecycle evidence, shipment records, saved views, architecture links and quality handoffs. Exercised a 120-feature map, mobile layouts, history navigation, validation, the agent and Intelligence workflows and guide recovery."
       },
       "drill": {
-        "digest": "c2473987f4c0a8bd08e3a2ff7cd5654d87dbdaab89e2a50c911127b43b455db8",
+        "digest": "d2021b8922a4c3524d4d84809dc9429faef72745209b5434d70617be2ef551c9",
         "environment": "Disposable Windows project with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"

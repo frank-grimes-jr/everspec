@@ -63,6 +63,22 @@ test('all release profiles adapt, high impacts survive MVP scope and feature set
   assert.equal(call().status,'Blocked');
 });
 
+test('quality handoffs label generated criteria and shipment notes leave completed evaluations intact',t=>{
+  const {s,item,snapshot,row,queue,record,call}=fixture(t);
+  item.id='P-95db3e03-972b-44e5-ad7d-cc8f48f1c6e9';
+  s.stories[0].checks=[item.id];
+  assert.equal(row().plan.evidence[0].id,item.id);
+  const {reply,claim,prompt}=queue();
+  assert.equal(prompt.includes(item.id),false);
+  assert.match(prompt,/Criterion 1/);
+  assert.equal(call('readQuality',claim).prompt,prompt);
+  record(reply);
+  snapshot.product.releases[0].shipment={evidence:'Released on Friday',scope:'a'.repeat(64)};
+  assert.equal(row().report.result,'passed');
+  item.title='token=private';
+  assert.throws(()=>queue('secret-test'),/secrets/);
+});
+
 test('conventional scenario grading is independent of validation, suppresses stale results and preserves rollback evidence',t=>{
   const {row,queue,call,record,item,s}=fixture(t);
   assert.equal(row().plan.settings.mode,'standard');

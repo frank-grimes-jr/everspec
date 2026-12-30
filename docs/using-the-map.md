@@ -2,11 +2,13 @@
 
 ## Product map
 
-When you open a project through `npm start`, **Overview** shows the product vision, releases and feature cards. Open **Releases** to compare goals and progress or edit a release type. Select a release name to filter **Features** to that release. Select a card to see its stories, criteria, build handoffs and outcome. [Read the progress indicators](project-console.md#read-progress) or [walk through an example](project-console.md#follow-a-feature-from-plan-to-evidence).
+When you open a project through `npm start`, expand a release in **Overview** to inspect a feature. Press **/** to filter the map. Switch to **List** to sort results or **Tree** to see the original layout. Open **Releases** to compare goals, edit a release type or filter **Features** to one release. [Explore the product map](project-console.md#explore-a-growing-product-map) or [walk through an example](project-console.md#follow-a-feature-from-plan-to-evidence).
+
+The [release tracker](project-console.md#track-a-release) stays under the project bar. Choose a release and click any phase to investigate its status. **Build**, **Validate**, **Release** and **Observe** each use separate evidence.
 
 Choose **Agents** to open the [Agent Command Center](project-console.md#agent-command-center). From a feature, **Agent activity** filters the list to that feature and release. Follow an assignment back to the feature by selecting its name in the details panel.
 
-Choose **Architecture** to inspect components and infrastructure. Use **Overview** in the [project sidebar](project-console.md#navigate-a-project) to return to the product map. Press **/** to search the map or **Ctrl+K** (**⌘K** on Mac) to search the project. **More** holds additional tools such as Docs and Export. Standalone maps open directly in the technical viewer.
+Choose **Architecture** to [trace feature impact](project-console.md#trace-a-feature-through-architecture) in **Layers**, **Impact** or **Infrastructure**. Choose **Graph** for the technical viewer or press **/** to search it. Use **Overview** in the [project sidebar](project-console.md#navigate-a-project) to return to the product map. **Ctrl+K** (**⌘K** on Mac) searches the project. **More** holds additional tools such as Docs and Export. Standalone maps open directly in the technical viewer.
 
 The [optional demo](../README.md#try-the-demo) opens on a board of stages. Double-click a stage to see the steps inside. Select a card for details or use **Flows** for a narrated example. Use Filters to toggle handoffs or decisions and feedback.
 

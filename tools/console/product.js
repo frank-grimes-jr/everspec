@@ -117,14 +117,6 @@ function listReleases() {
       </article>`;
     }).join('')}</div>`;
 }
-function listFeatures() {
-  const items = product.slices.filter(s => !filter || s.release === filter).sort(byPriority);
-  const focus = product.releases.find(r => r.id === filter);
-  return `<div class="pm-row pm-tools"><h1>Features</h1><div class="pm-row"><select id="pm-filter" aria-label="Filter by release"><option value="">All releases</option>${options(product.releases,filter)}</select>
-    ${editAction('add','+ Add feature',filter,'pm-primary')}</div></div>
-    ${focus ? `<article class="pm-entry">${eyebrow(focus.type)}<h2>${esc(focus.name)}</h2><p>${esc(focus.goal)}</p>${rollup(items)}</article>` : ''}
-    ${items.map(s => `<div class="pm-entry"><small>${esc(release(s).name)} · ${s.priority} priority</small>${featureCard(s)}</div>`).join('') || '<p>No features yet. Add one to define the first user experience.</p>'}`;
-}
 const targetName = id => graph.nodes.find(n => 'n:' + n.id === id)?.label || graph.infrastructure?.resources?.find(r => r.id === id)?.name || id;
 function detail(s) {
   const f = feature(s);
@@ -147,6 +139,7 @@ function detail(s) {
       ${story.checks.map(reqById).map(r => `<button data-act="criterion" data-id="${esc(r.id)}"><span>${esc(r.title)}</span>${badge(testState(r))}</button>`).join('') || '<p>No criteria linked.</p>'}</section>`).join('') || '<p>Add a story to describe the behavior a user should see.</p>'}
     <div class="pm-row pm-actions">${button('quality','Quality Engineer',s.id,'pm-primary')}${button('handoff','Build handoff',s.id)}${button('qa','QA handoff',s.id)}${button('validate','Validate')}${button('agents','Agent activity',s.id,'pm-link')}</div></article>
     <article><h2>Architecture &amp; code</h2>
+    ${button('trace','Trace in Architecture',s.id,'pm-link')}
     ${s.paths?.length ? `<p>Linked repository paths</p>${s.paths.map(p => `<code>${esc(p)}</code>`).join('')}` : ''}
     <p>${graph.meta.blueprint ? 'Blueprint · planned components and paths' : 'Components and implementation files'}</p>
     ${targets.map(t => button('target',targetName(t) + ' ↗',t,'pm-target')).join('') || '<p>No linked components. Choose a target when adding criteria.</p>'}
@@ -154,18 +147,23 @@ function detail(s) {
     ${button('github','GitHub activity','','pm-link')}</article></div></div>`;
 }
 function renderProduct() {
+  lifecycle.render();
   if (productView.hidden) return;
+  const saved = workspace.capture();
   const s = product?.slices.find(t => t.id === selected);
-  projectNav.select(selected === agentsPage ? 'agents' :
+  projectNav.select(selected === architecturePage ? 'architecture' : selected === agentsPage ? 'agents' :
     selected === intelligencePage || selected === qualityPage ? 'intelligence' :
     selected === 'releases' ? 'releases' : selected === 'list' || s ? 'features' : 'overview');
   if (selected === qualityPage) return;
   if (selected === intelligencePage) return mountIntelligence();
   if (selected === agentsPage) return mountFleet();
   productView.innerHTML = `<div class="pm-wrap">${loadError ? `<p role="alert">${esc(loadError)}</p>` :
-    !product ? '<p>Opening product map…</p>' : s ? detail(s) : selected === 'list' ? listFeatures() : selected === 'releases' ? listReleases() : overview()}</div>`;
+    !product ? '<p>Opening product map…</p>' : s ? detail(s) : selected === architecturePage ? components.html() :
+    selected === 'releases' ? listReleases() : roadmap.html()}</div>`;
   if (product) paintSignals();
-  if (find('pm-filter')) find('pm-filter').onchange = e => { filter = e.target.value; renderProduct(); };
+  if (find('rm-root')) roadmap.bind();
+  if (find('ax-root')) components.bind();
+  workspace.restore(saved);
 }
 function refreshProgress() {
   if (frame) return;
@@ -177,15 +175,18 @@ function refreshProgress() {
   });
 }
 function showProduct(id='') {
+  workspace.visit(id);
   selected = id;
   window.EverspecTour?.end();
   map.closeMenus();
   document.body.classList.add('product-open');
   productView.hidden = false;
   renderProduct();
-  productView.scrollTop = 0;
+  productView.scrollTop = workspace.position(id);
 }
 function architecture(target) {
+  workspace.visit('graph');
+  selected = undefined;
   projectNav.select('architecture');
   productView.hidden = true;
   document.body.classList.remove('product-open');
@@ -199,14 +200,17 @@ document.addEventListener('click',event => {
 },true);
 find('pm-overview').onclick = () => showProduct();
 find('pm-releases').onclick = () => showProduct('releases');
-find('pm-features').onclick = () => { filter=''; showProduct('list'); };
-find('pm-architecture').onclick = () => architecture();
+find('pm-features').onclick = () => showProduct('list');
+find('pm-architecture').onclick = () => showProduct(architecturePage);
 productView.onkeydown = e => e.stopPropagation();
 productView.hidden = true;
-if (!server.demo && !location.hash && !document.querySelector('dialog[open]')) showProduct();
 function syncProduct(data) {
   ({ product, revision, releaseTypes } = data);
+  workspace.sync(data);
   projectNav.refresh();
+  for (const id of validation.keys()) {
+    if (!reqById(id)?.digest || reqById(id).digest!==data.items.find(r=>r.id===id)?.digest) validation.delete(id);
+  }
   const changed = JSON.stringify(requirements.map(r => r.id)) !== JSON.stringify(data.items.map(r => r.id));
   requirements.splice(0,requirements.length,...data.items);
   window.dispatchEvent(new Event('everspec-criteria'));
@@ -259,13 +263,13 @@ function form(title,body,submit,handler) {
   form.querySelector('input,textarea,select')?.focus({preventScroll:true});
   return form;
 }
-async function persist(draft,id=selected,additions=[]) {
+async function persist(draft,id=selected,additions=[],shipment) {
   if (active) throw Error('Wait for validation to finish before saving.');
-  const data = await api('saveProduct',{ revision, product:draft, additions });
+  const data = await api('saveProduct',{ revision, product:draft, additions, shipment });
   syncProduct(data);
   refreshIntelligence(true);
   editor.close();
-  showProduct(id);
+  if (id!==selected) showProduct(id);
 }
 function editRelease(id) {
   const draft = structuredClone(product);
@@ -450,7 +454,8 @@ function handoff(s,role) {
 // Preserve any edited tab draft and any in-flight build or handoff.
 const buildButton = find('btn-build'), openBuild = buildButton.onclick;
 let lastSpec = server.spec;
-buildButton.onclick = async event => {
+buildButton.onclick = event => reviewBuildScope(event);
+async function reviewBuildScope(event,trackedRelease) {
   event.stopPropagation();
   await productReady;
   if (server.demo || !product?.slices.length) return openBuild(event);
@@ -464,25 +469,26 @@ buildButton.onclick = async event => {
     input.dispatchEvent(new Event('input'));
     find('es-build-guide').textContent = 'Review the selected scope. Edits here apply only to this tab.';
   };
-  const current = !productView.hidden && product.slices.find(t => t.id === selected);
+  const current = !trackedRelease && !productView.hidden && (roadmap.current() || product.slices.find(t => t.id === selected));
   if (current) return review(featureSpec(current));
   const populated = product.releases.filter(r => product.slices.some(t => t.release === r.id));
   form('Choose what to build',`<label>Build scope<select name="release">
-    ${options(populated,selected === 'list' ? filter : '')}<option value="">Original project spec</option></select></label>
+    ${options(populated,trackedRelease || filter || workspace.prefs.release)}<option value="">Original project spec</option></select></label>
     <p>Choose a release to include its features, stories and criteria. Open a feature to build it individually.</p>`,
   'Review build',get => {
     const id = get('release');
     review(id ? product.slices.filter(s => s.release === id).sort(byPriority).map(featureSpec).join('\n\n') : server.spec);
   });
-};
+}
 productView.onclick = event => {
   const control = event.target.closest('[data-act]');
   if (!control) return;
   const { act,id } = control.dataset;
-  const s = product.slices.find(t => t.id === selected);
+  const s = roadmap.current() || product.slices.find(t => t.id === selected);
   switch (act) {
     case 'overview': return showProduct();
-    case 'focus': filter = id; return showProduct('list');
+    case 'focus': return roadmap.focus(id);
+    case 'trace': return components.trace(id);
     case 'feature': return showProduct(id);
     case 'release': return editRelease(id);
     case 'vision': return form('Edit vision',field('Product vision','vision',product.vision,'',true,true),'Save vision',

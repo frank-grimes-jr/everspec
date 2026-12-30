@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { attachConsole } from '../../skills/everspec/assets/serve.mjs';
 import { InputError, github, repository } from './github.mjs';
 import { planFor, validate } from './validate.mjs';
-import { readProduct, saveProduct, demoProduct } from './product.mjs';
+import { readProduct, saveProduct, demoProduct, workspaceFor } from './product.mjs';
 import { observer } from './observer.mjs';
 import { withIntelligence } from './intelligence-store.mjs';
 import { fleet } from './fleet.mjs';
@@ -85,8 +85,10 @@ function settings() {
   const stat = fs.lstatSync(file, { throwIfNoEntry: false });
   if (!stat) return {};
   if (!stat.isFile() || stat.size > 1024 * 1024) throw Error();
-  const { repo, plan, lastRun } = JSON.parse(fs.readFileSync(file, 'utf8'));
-  return { repo: repo && repository(repo), plan, lastRun };
+  const { repo, plan, lastRun, workspace } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let preferences;
+  try { if (workspace) preferences = workspaceFor(workspace); } catch { /* Ignore obsolete UI settings. */ }
+  return { repo: repo && repository(repo), plan, lastRun, workspace:preferences };
 }
 
 function save(change) {
@@ -149,7 +151,10 @@ async function handle(req, res, graph) {
     const requirements = snapshot?.items || [];
     switch (body?.action) {
       case 'product':
-        return send(200, { ...snapshot, lastRun:config.lastRun });
+        return send(200, { ...snapshot, lastRun:config.lastRun, workspace:config.workspace });
+      case 'workspace':
+        save({workspace:workspaceFor(body.workspace)});
+        return send(200, {});
       case 'saveProduct':
         if (demo || busy) throw new InputError('Editing is unavailable in the demo or during validation.');
         return send(200, saveProduct(root, graph, body));
@@ -226,5 +231,6 @@ async function handle(req, res, graph) {
   }
 }
 
-attachConsole({ script: '(() => { const css = ' + JSON.stringify(read('console.css') + '\n' + read('product.css') + '\n' + read('fleet.css') + '\n' + read('intelligence.css')) +
-  ';\n' + ['console','navigation','product','fleet','intelligence','quality'].map(name => read(name + '.js')).join('\n') + '\n})();', handle });
+const styles = ['console','product','fleet','intelligence','workspace'].map(name=>read(name+'.css')).join('\n');
+attachConsole({ script: '(() => { const css = ' + JSON.stringify(styles) +
+  ';\n' + ['console','navigation','product','fleet','intelligence','quality','roadmap','architecture','lifecycle','workspace'].map(name => read(name + '.js')).join('\n') + '\n})();', handle });

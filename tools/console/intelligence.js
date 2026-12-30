@@ -67,7 +67,8 @@ async function refreshIntelligence(force=false) {
     intelError = error.message;
     insights = undefined;
   }
-  paintSignals();
+  if (find('rm-root') && !productView.hidden) renderProduct();
+  else paintSignals();
   drawIntelligence();
 }
 function drawIntelligence() {

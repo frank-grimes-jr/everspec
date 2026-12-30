@@ -39,6 +39,8 @@ The initial impact follows feature priority. Local rules suggest a behavior mode
 
 The planner runs on demand, separately from the Observer. Use **Refresh** to see new adapter results or project checks. Each release has its own settings and recommendation. Historical evidence is retained when the plan changes. A different scope, reference, criterion digest, relevant dependency or verification result can require a new evaluation.
 
+Handoffs show launcher-generated criteria in plan order as **Criterion 1**, **Criterion 2** and so on. The preview retains their titles and check results. Open **Coverage** for the exact local IDs.
+
 ## Grading and release decisions
 
 | Trial value | Meaning |
@@ -53,6 +55,8 @@ For exact grading Everspec compares returned strings against the saved answer, i
 The release recommendation uses the most restrictive feature result. A blocker takes precedence over missing evidence. Missing criteria, unfinished work, unresolved evaluations or missing [independent verification](verification.md) require evidence. High and critical risks require **Human review** once the evidence is complete. Lower risks become **Ready for review**. All decisions are advisory. Older launcher blueprints without verified implementation files remain **Needs evidence**.
 
 An agent can complete its assignment and report a defect. Neither the report nor a passing local check grants independent verification. A product outcome may remain unmeasured until after release. An explicitly missed outcome blocks the recommendation. No state deploys the product or approves its release.
+
+The [release tracker](project-console.md#track-a-release) records shipment separately. Adding or correcting a shipment note keeps the quality evaluation for that scope.
 
 ## Connect a local adapter
 

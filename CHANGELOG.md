@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Product map, Architecture and release progress
+
+- Browse releases vertically, filter features, save views and inspect dependencies across releases. **List** keeps your filters and **Tree** opens the original layout.
+- Open **Architecture** for component layers, a feature impact matrix and infrastructure declarations. The detailed technical viewer remains available under **Graph**.
+- Follow the selected release from **Plan** to **Observe** across the launcher. Open a phase for its evidence. A recorded shipment stays separate from passing checks.
+
 ### Project navigation
 
 - The [project sidebar](docs/project-console.md#navigate-a-project) stays available in Architecture, collapses to icons and opens as a drawer on smaller screens. Intelligence shows how many recommendations need review.

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeProject, cleanup } from './helpers.mjs';
-import { readProduct, saveProduct, productFor, initialProduct } from '../tools/console/product.mjs';
+import { readProduct, saveProduct, productFor, initialProduct, workspaceFor } from '../tools/console/product.mjs';
 
 const graph = { project:{ summary:'A shared world' }, nodes:[{ id:'market' }] };
 const requirements = [{ id:'AC-1',title:'Buy a map',targets:['n:market'] }];
@@ -10,6 +10,39 @@ const slice = { id:'one', feature:'hunt', release:'first', scope:'Shop',
   delivery:'built',priority:'High',result:'unknown',metric:'',evidence:'',deferred:'' };
 const product = { ...initialProduct('A shared world'), features:[{ id:'hunt', name:'Treasure hunt',
   audience:'Players', outcome:'Revisit old zones' }], slices:[slice] };
+
+test('local workspace preferences accept known filters and ignore unrelated settings',()=>{
+  const view = {name:'Risk',query:'map',release:'first',mode:'map',sort:'priority',reverse:false,status:'blocked',attention:true};
+  const prefs = {release:'first',views:[view],expanded:[{id:'first',open:true}]};
+  assert.deepEqual(workspaceFor({...prefs,repo:'other/project',lastRun:{}}),prefs);
+  for (const patch of [{name:''},{query:'x'.repeat(101)},{sort:'bad'},{status:'bad'},{release:'<bad>'}])
+    assert.throws(()=>workspaceFor({...prefs,views:[{...view,...patch}]}));
+  assert.throws(()=>workspaceFor({...prefs,views:Array(31).fill(view)}));
+  assert.throws(()=>workspaceFor({...prefs,expanded:[{id:'first'},{id:'first'}]}));
+});
+
+test('shipment evidence follows scope and survives outcome updates and older clients',t=>{
+  const root = makeProject({'.everspec/requirements.json':JSON.stringify({version:1,requirements,product})});
+  t.after(()=>cleanup(root));
+  const before = readProduct(root,graph);
+  const shipment = {release:'first',evidence:'v1 shipped on 10 May'};
+  const record = saveProduct(root,graph,{...before,shipment});
+  assert.equal(record.product.releases[0].shipment.evidence,shipment.evidence);
+  assert.deepEqual(record.changedShipments,[]);
+  assert.throws(()=>saveProduct(root,graph,{...before,shipment}),/another window/);
+  assert.throws(()=>saveProduct(root,graph,{...record,shipment:{...shipment,evidence:'x'.repeat(501)}}));
+  const older = structuredClone(product);
+  Object.assign(older.slices[0],{metric:'Visits',evidence:'Up 15%',result:'met'});
+  const observed = saveProduct(root,graph,{revision:record.revision,product:older});
+  assert.deepEqual(observed.changedShipments,[]);
+  assert.deepEqual(observed.product.releases[0].shipment,record.product.releases[0].shipment);
+  older.slices[0].scope = 'Shop and trade';
+  const changed = saveProduct(root,graph,{revision:observed.revision,product:older});
+  assert.deepEqual(changed.changedShipments,['first']);
+  const cleared = saveProduct(root,graph,{...changed,shipment:{release:'first',evidence:''}});
+  assert.equal(cleared.product.releases[0].shipment,undefined);
+  assert.deepEqual(cleared.changedShipments,[]);
+});
 
 test('legacy criteria survive product planning, and stale tabs cannot replace a newer plan', t => {
   const root = makeProject({ '.everspec/requirements.json':JSON.stringify({version:1,requirements}) });

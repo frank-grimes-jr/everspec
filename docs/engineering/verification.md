@@ -71,6 +71,12 @@ The focused suite covered changed source files, evidence invalidation, an unsafe
 
 ## Product map
 
+A generated criterion identifier triggered a false positive during quality preview. A fixed regression fixture checks numbered criterion labels in the handoff, exact local IDs in Coverage, rejection of sensitive criterion text and preservation of a completed evaluation after recording shipment.
+
+The launcher browser test used a 12-release fixture with 120 feature scopes. It exercised filtering, sorting, saving and recalling a view, collapsing filtered releases, following dependencies across releases, returning to the inspector through browser history and retaining the tracked release across navigation and reload. Layout checks covered widths down to 320 pixels. The guided demo covered component layers, mapped and adjacent nodes, quality findings, resource declarations, impact and access to graph search.
+
+In a disposable project, passing validation while built moved Release to review. Recording shipment evidence completed Release while Observe remained pending. A separate observation completed Observe. Product tests covered older clients, stale edits, scope changes, clearing a shipment and validation of saved views.
+
 The support desk walkthrough uses a disposable launcher project and a local HTTP fixture. The response includes an example request ID and owner, with escalation set to false. The first two checks passed and the escalation check failed. The study observation is synthetic. The screenshots show the actual product map, Releases view, feature view and validation results. The site walkthrough loaded all four images and their full-size links. Browser checks found no horizontal overflow at widths of 320, 390, 768, 1024 and 1400 pixels.
 
 On Windows with Node.js 24.17.0 the browser tests used a disposable project to check feature planning, separate release scopes, build and QA controls, requirement navigation, a failed local assertion followed by a passing rerun, outcome evidence and a simulated GitHub diff. The map restored the last matching check after reload and kept the second release independent. The suite checked layout down to 320 pixels. Product tests rejected stale saves and invalid links and preserved legacy criteria.

@@ -10,6 +10,37 @@ Use the sidebar button to collapse the labels for more map space. On narrower sc
 
 Click **Search project** or press **Ctrl+K** (**⌘K** on Mac). Type part of a feature, release, page or action name. Use the arrow keys and **Enter** to open a result or **Esc** to cancel. A release opens its filtered feature list. Try **Add feature** in a saved project or **Search map** to jump to Architecture. In Architecture, **/** and the magnifier beside **Components** and **Infrastructure** search the map itself.
 
+## Explore a growing product map
+
+**Overview** opens a vertical map. The first unfinished release expands by default. Click a release to show or hide its features, or use **Collapse all** to compare progress. The fraction and bar cover the entire release even when a filter hides some features. The issue count includes blocked work, failed checks, missed outcomes, items needing review and open Intelligence recommendations.
+
+- Press **/** to filter by feature or release name. Combine a release, a condition such as **Incomplete dependencies**, and **Needs attention**. **Clear filters** restores the full map.
+- Switch to **List** to sort the same results by priority, name, release or state. **Save view** names the current filters, ordering and layout. Choose it from **Saved views** or remove it through **Manage**. **Tree** shows the original unfiltered branching layout.
+- Select a feature to inspect it alongside the map. Drag the divider or focus it and use the arrow keys to resize the inspector on larger screens. Choose **Dependencies** to see upstream and downstream work, **Full page** for more space or **Esc** to close. When a dependency ships in several releases, the map prefers the same release and otherwise shows all linked releases.
+
+The local project stores up to 30 named views, your usual release expansion choices and the tracked release in `.everspec/console.json`. Changes to expansion while searching or tracing are temporary. The demo keeps preferences in memory.
+
+## Track a release
+
+Choose a release in the strip under the project bar. It stays selected as you navigate, independently of page filters. Open a phase to see its evidence, jump to a feature or open the relevant tool. Each phase has a symbol and status. Green means complete, blue means in progress, amber calls for review, red identifies failed or blocked work and gray means pending. Work can proceed in parallel.
+
+| Phase | Evidence used |
+| --- | --- |
+| Plan | Each feature has a story and every story has linked acceptance criteria. |
+| Design | A feature has linked repository paths or its criteria map to components or implementation files. Blueprint links describe plans. |
+| Build | Implementation progress comes from **Update progress**. A built feature can still fail validation. |
+| Validate | All linked checks must pass. A stale check or interrupted run needs review. **Open validation** runs through the project validation console. |
+| Release | Built and validated work is ready for human review. Choose **Record shipment** to enter the date, version and evidence for an actual deployment. A changed scope or missing validation returns a recorded shipment to review. |
+| Observe | Record a success measure, observation and outcome on each feature. A missed outcome remains visible even if every check passed. |
+
+Shipment evidence is stored with the release in `.everspec/requirements.json`. **Edit shipment** lets you correct or clear it. Recording evidence does not approve a release, run a deployment or contact a provider.
+
+## Trace a feature through Architecture
+
+Open **Trace in Architecture** from a feature or choose a release and feature under **Architecture**. **Layers** groups components by kind and workflow steps by stage. Filled markers show mapped components from criteria or paths. Outlined circles show neighbors one link away. The latter suggest where to investigate without changing acceptance evidence.
+
+**Impact** compares up to 12 feature scopes per page. Choose a marked cell to trace the relationship. Select a component to inspect its paths, features, dependencies, criteria and Quality Engineer findings. **Infrastructure** groups local declarations by resource type and shows their source locations. A declaration cannot establish which resources are running. Use **Graph** for the detailed map or **Flows** for a guided path when available.
+
 ## Plan a release
 
 A release groups features around a goal. Open **Releases** to compare goals, see how many features are complete and open the features in a release. Choose **Edit** to change the name, goal or type. Changing the type leaves scope, progress and evidence intact.

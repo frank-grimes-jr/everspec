@@ -121,7 +121,10 @@ const projectNav = (() => {
   const input = find('ec-query'), results = find('ec-options');
   const shortcuts = [...links,{label:'Quality Engineer',kind:'Intelligence',run:()=>openQuality()}];
   for (const [id,label] of [['view-components','Components'],['view-infrastructure','Infrastructure'],['search-btn','Search map']]) {
-    shortcuts.push({label,kind:'Architecture',run:()=>{architecture(); find(id).click();}});
+    shortcuts.push({label,kind:'Architecture',run:()=>{
+      if (id!=='search-btn') return components.open(id==='view-components'?'Layers':'Infrastructure');
+      architecture(); find(id).click();
+    }});
   }
   for (const [id,label] of [['btn-build','Build'],['btn-validate','Validate'],['btn-docs','Documentation'],
     ['btn-health','Health'],['btn-recent','Recent changes'],['btn-export','Export'],['theme-toggle','Toggle theme']]) {
@@ -134,7 +137,7 @@ const projectNav = (() => {
         {label:'Add feature',kind:'Action',run:()=>editFeature('')});
     }
     for (const r of product?.releases || []) {
-      all.push({label:r.name,kind:'Release',run:()=>{filter=r.id; showProduct('list');}});
+      all.push({label:r.name,kind:'Release',run:()=>roadmap.focus(r.id)});
     }
     for (const s of product?.slices || []) {
       all.push({label:feature(s).name,kind:'Feature · '+release(s).name,run:()=>showProduct(s.id)});

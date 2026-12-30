@@ -117,7 +117,9 @@ function assess(snapshot,slice,activities,latest) {
   const plan = {slice:slice.id,feature:feature.name,release:release.name,type:release.type,
     scope:slice.scope,outcome:feature.outcome,measure:slice.metric,settings,risks,risk:levels[level],cases,evidence};
   // Raw implementation paths, identities, sessions and transcripts stay out of the handoff.
-  const stamp = fingerprint([1,plan,feature,release,slice,related,criteria.map(c=>[c.digest,c.status,c.execution])]);
+  // Recording when a release shipped does not change what the evaluator tested.
+  const {shipment,...releasePlan} = release;
+  const stamp = fingerprint([1,plan,feature,releasePlan,slice,related,criteria.map(c=>[c.digest,c.status,c.execution])]);
   const reviews = activities.filter(a=>a.quality).sort((a,b)=>b.events[0].seq-a.events[0].seq);
   const current = reviews.filter(a=>JSON.parse(a.quality).stamp===stamp);
   const completed = current.filter(a=>a.evaluation && a.state==='completed');
@@ -206,7 +208,7 @@ export function qualityDesk(body,snapshot,journal,lastRun) {
   const item = view.activities.find(a=>a.id===body.id && a.quality);
   const s = slices.find(s=>s.id===(body.action==='readQuality'?item?.slice:body.slice));
   valid(s,'Choose an existing feature.');
-  const {plan,stamp,report} = evaluate(s);
+  const {plan:localPlan,stamp,report} = evaluate(s);
   if (body.action==='readQuality') {
     valid(item && body.seq===item.seq && ['queued','running'].includes(item.state) &&
       JSON.parse(item.quality).stamp===stamp,'Assignment or evidence changed. Prepare a new evaluation.');
@@ -216,6 +218,12 @@ export function qualityDesk(body,snapshot,journal,lastRun) {
   valid(!report.active,'An evaluation is already open for this plan.');
   valid(plain(body.harness,100) && plain(body.session,100),'Provide a harness and a fresh session alias without secrets.');
   const harness = body.harness.trim(), session = body.session.trim();
+  // The local plan retains exact criterion IDs for Coverage. Use numbered labels
+  // in the handoff for launcher-generated IDs, which can resemble credentials.
+  // The full handoff still goes through the same privacy checks on write and read.
+  const plan = {...localPlan,evidence:localPlan.evidence.map((row,i)=>
+    /^P-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(row.id)
+      ? {...row,id:'Criterion '+(i+1)} : row)};
   const ticket = fingerprint([view.head,harness,session]);
   const reference = fingerprint([stamp,ticket,plan]).slice(0,24);
   const quality = JSON.stringify({plan,stamp,ticket,reference});

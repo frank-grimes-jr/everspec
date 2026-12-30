@@ -1,6 +1,6 @@
 /* Product map uses the same theme and header as the technical map. */
 .product-open :is(#stage,#panel,#panel-resize,#zoom,#filters-btn,#flows-btn),
-.product-open header > :not(#ec-bar) {display:none!important}
+.product-open header > :not(#ec-bar,#sd-track) {display:none!important}
 #product-map {position:fixed;inset:var(--hh,64px) 0 0 var(--ec-side);overflow:auto;background:var(--bg);line-height:1.5;container-type:inline-size}
 #product-map,#pm-editor {--accent:var(--n-feature);--wire:rgba(var(--ink),.24);overflow-wrap:anywhere}
 .pm-wrap {max-width:1320px;margin:auto;padding:clamp(18px,3.2vw,46px)}

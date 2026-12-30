@@ -36,6 +36,35 @@ function entries(list, fn) {
   });
 }
 export const releaseTypes = Object.freeze(['General','MVP','Enhancement','Maintenance','Modernization','Hotfix']);
+// Only named filters and navigation preferences belong in local console settings.
+export function workspaceFor(input) {
+  const id = value => {
+    check(typeof value === 'string' && /^[a-zA-Z0-9_-]{0,64}$/.test(value));
+    return value;
+  };
+  check(Array.isArray(input?.views) && input.views.length <= 30, 'Keep up to 30 saved views.');
+  const views = input.views.map(v => ({
+    name:field(v?.name,100), query:field(v.query,100,true), release:id(v.release),
+    attention:!!v.attention, status:choice(v.status,['','High','failed','blocked','unknown','dependencies','review']),
+    sort:choice(v.sort,['priority','name','release','state']), reverse:!!v.reverse,
+    mode:choice(v.mode,['map','list'])
+  }));
+  return { release:id(input.release), expanded:entries(input.expanded,v=>({open:!!v.open})), views };
+}
+
+// A shipment is a human observation about a specific scope. Updating outcomes
+// or running checks must not rewrite what was shipped.
+function scopeDigest(product,release,items) {
+  const slices = product.slices.filter(s=>s.release===release.id);
+  return digest([release.name,release.goal,slices.map(s=>[
+    product.features.find(f=>f.id===s.feature),s.scope,s.deferred,s.paths,s.dependencies,s.stories,
+    s.stories.flatMap(story=>story.checks.map(id=>items.find(r=>r.id===id)?.digest))
+  ])]);
+}
+function shipment(record) {
+  check(typeof record?.scope==='string' && /^[a-f0-9]{64}$/.test(record.scope));
+  return { evidence:field(record.evidence), scope:record.scope };
+}
 function releaseType(type) {
   check(releaseTypes.includes(type), 'Choose a supported release type.');
   return type;
@@ -48,6 +77,7 @@ export function productFor(input, requirements) {
   const ids = new Set(requirements.map(r => r.id));
   // Before release types existed, every stored release was displayed as an MVP.
   const releases = entries(input?.releases, r => ({
+    ...(r.shipment === undefined ? {} : {shipment:shipment(r.shipment)}),
     name:field(r.name,100), type:releaseType(r.type === undefined ? 'MVP' : r.type), goal:field(r.goal,500,true)
   }));
   check(releases.length);
@@ -92,7 +122,8 @@ export function readProduct(root, graph) {
     const old = previous.get(r.id);
     return old?.execution && old.digest && old.digest === r.digest && !r.stale ? old : r;
   });
-  return { product, revision:digest(data), items, releaseTypes };
+  const changedShipments = product.releases.filter(r=>r.shipment && r.shipment.scope!==scopeDigest(product,r,items)).map(r=>r.id);
+  return { product, revision:digest(data), items, releaseTypes, changedShipments };
 }
 export function saveProduct(root, graph, body) {
   const data = projectReader(root, manifest).manifest();
@@ -116,7 +147,19 @@ export function saveProduct(root, graph, body) {
   if (Array.isArray(body.product?.releases)) for (const r of body.product.releases) {
     if (r && r.type === undefined && previous.get(r.id)) r.type = previous.get(r.id);
   }
+  const projectPrior = new Map((data.product?.releases || []).map(r=>[r.id,r.shipment]));
   data.product = productFor(body.product, data.requirements);
+  for (const r of data.product.releases) {
+    const recorded = projectPrior.get(r.id);
+    if (recorded) r.shipment = shipment(recorded);
+    else delete r.shipment;
+  }
+  if (body.shipment) {
+    const r = data.product.releases.find(r=>r.id===body.shipment.release);
+    check(r && data.product.slices.some(s=>s.release===r.id) && !added.length);
+    if (body.shipment.evidence === '') delete r.shipment;
+    else r.shipment = { evidence:field(body.shipment.evidence), scope:scopeDigest(data.product,r,requirementCoverage(root,graph).items) };
+  }
   const linked = new Set(data.product.slices.flatMap(s => s.stories.flatMap(story => story.checks)));
   check(added.every(r => linked.has(r.id)));
   const bytes = JSON.stringify(data);

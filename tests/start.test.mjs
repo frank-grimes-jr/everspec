@@ -233,7 +233,19 @@ async function checkNavigation(page, shot) {
   const active = () => nav.locator('[aria-current=page]').getAttribute('id');
   assert.equal(await nav.isVisible(), true, 'Architecture keeps project navigation');
   assert.equal(await active(), 'pm-architecture');
+  assert.deepEqual(await page.locator('#sd-track button b').allTextContents(), ['Plan','Design','Build','Validate','Release','Observe']);
+  await page.click('#sd-track [data-phase=Build]');
+  await page.locator('#sd-detail[open] [data-slice]').first().waitFor();
+  await page.keyboard.press('Escape');
   await page.click('#pm-overview');
+  await page.locator('.rm-release').first().waitFor();
+  await page.fill('#rm-query','No such feature');
+  assert.equal(await page.locator('.rm-item').count(),0);
+  await page.fill('#rm-query','');
+  await page.locator('.rm-item').first().click();
+  await page.locator('#rm-inspector .pm-detail').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#rm-inspector').waitFor({state:'detached'});
   await page.locator('#ec-count').filter({hasText:/[1-9]/}).waitFor();
   await shot('sidebar');
   await toggle.click();
@@ -259,6 +271,19 @@ async function checkNavigation(page, shot) {
   assert.equal(await active(), 'pm-intelligence');
   await toggle.click();
   await page.click('#pm-architecture');
+  await page.locator('.ax-node').first().waitFor();
+  await page.selectOption('#ax-feature','DR-1');
+  await page.locator('.ax-node.near').first().waitFor();
+  await page.locator('.ax-node.mapped').first().click();
+  await page.click('[data-ax-tab=Quality]');
+  await page.locator('#ax-quality [data-act=quality]').first().waitFor();
+  await shot('architecture');
+  await page.click('[data-view=Infrastructure]');
+  await page.locator('.ax-node.mapped').first().waitFor();
+  assert.match(await page.innerText('#ax-root'),/cannot confirm running resources/);
+  await page.click('[data-view=Impact]');
+  await page.locator('.ax-matrix [data-node]').first().click();
+  await page.locator('#ax-inspector').waitFor();
   await page.keyboard.press('/');
   await page.locator('#palette.open #search').waitFor();
   await page.keyboard.press('Escape');
@@ -278,7 +303,8 @@ async function checkNavigation(page, shot) {
   await page.keyboard.press('Enter');
   for (const width of [1024,768,390,320]) {
     await page.setViewportSize({width,height:800});
-    assert.ok(await page.locator('header').evaluate(h=>h.scrollWidth<=h.clientWidth && h.offsetHeight<=64), 'One project row at '+width);
+    assert.ok(await page.locator('header').evaluate(h=>h.scrollWidth<=h.clientWidth && h.querySelector('#ec-bar').offsetHeight<=64), 'Project bar at '+width);
+    assert.ok(await page.locator('#sd-track').evaluate(h=>h.offsetHeight && h.scrollWidth<=h.clientWidth), 'Lifecycle at '+width);
     assert.ok(await page.locator('#product-map').evaluate(el=>el.scrollWidth<=el.clientWidth));
   }
   assert.equal(await nav.isVisible(),false);
@@ -440,6 +466,7 @@ async function checkConsole(demo, project, base, root) {
     await page.click('[data-tab=observer]');
     await page.getByText('0 completed runs',{exact:false}).waitFor();
     await page.locator('#pm-architecture').click();
+    await page.click('[data-view=Graph]');
     for (const width of [1550,1280,1024,768,390,320]) {
       await page.setViewportSize({ width, height:800 });
       if (width <= 480) await page.locator('#ec-menu #filters-btn').waitFor({state:'attached'});
@@ -459,8 +486,82 @@ async function checkConsole(demo, project, base, root) {
     assert.equal(await page.locator('#es-console').evaluate(d => d.scrollWidth <= d.clientWidth), true);
     await page.setViewportSize({ width:1366, height:800 });
     await checkProduct(page, base, shot, root);
+    await checkLargeRoadmap(page,demo,shot);
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
+}
+
+async function checkLargeRoadmap(page,demo,shot) {
+  const {productFor} = await import('../tools/console/product.mjs');
+  const data = {vision:'Support writers',releases:[],features:[],slices:[]};
+  for (let i=1;i<=12;i++) {
+    const release = 'r'+i;
+    data.releases.push({id:release,name:'Milestone '+i,goal:'',type:'Enhancement'});
+    for (let j=1;j<=10;j++) {
+      const id = release+'f'+j;
+      data.features.push({id,name:'Feature '+i+'.'+j,audience:'Writers',outcome:'Retain changes'});
+      data.slices.push({id,release,feature:id,scope:'Restore edits',stories:[],result:'unknown',metric:'',evidence:'',deferred:'',
+        priority:j===3?'High':'Normal',delivery:j===5?'blocked':'planned',dependencies:i>1?['r'+(i-1)+'f'+j]:[]});
+    }
+  }
+  const product = productFor(data,[]);
+  await page.route('**/api/console',async route=>{
+    if (route.request().postDataJSON()?.action!=='product') return route.fallback();
+    const response = await route.fetch();
+    await route.fulfill({response,json:{...await response.json(),product}});
+  });
+  await page.setViewportSize({width:1366,height:800});
+  await page.goto(demo);
+  await page.click('#pm-overview');
+  await page.locator('[data-expand=r12]').waitFor();
+  assert.equal(await page.locator('.rm-release').count(),12);
+  assert.equal(await page.locator('.rm-item:visible').count(),10);
+  await page.click('[data-rm=attention]');
+  assert.equal(await page.locator('.rm-item:visible').count(),12);
+  await page.click('[data-rm=List]');
+  assert.equal(await page.locator('.rm-item').count(),12);
+  await page.selectOption('#rm-sort','name');
+  await page.click('[data-rm=save]');
+  await page.fill('#pm-editor [name=name]','Review across releases');
+  await page.click('#pm-editor .pm-primary');
+  await page.locator('#pm-editor').waitFor({state:'hidden'});
+  await page.click('[data-rm=reset]');
+  assert.equal(await page.locator('.rm-item').count(),120);
+  await page.selectOption('#rm-views',{label:'Review across releases'});
+  assert.equal(await page.locator('.rm-item').count(),12);
+  await page.click('[data-rm=Map]');
+  await page.click('[data-expand=r12]');
+  assert.equal(await page.locator('.rm-item:visible').count(),11);
+  await page.click('[data-rm=reset]');
+  await page.click('[data-expand=r11]');
+  await page.click('[data-inspect=r11f8]');
+  await page.click('[data-rm=trace]');
+  assert.equal(await page.locator('.rm-related [data-inspect]').count(),2);
+  await shot('dependencies');
+  await page.click('#rm-inspector [data-act=feature]');
+  await page.locator('.pm-wrap > .pm-detail').waitFor();
+  await page.goBack();
+  await page.locator('#rm-inspector').waitFor();
+  assert.ok(await page.locator('#product-map').evaluate(el=>el.scrollTop>0));
+  await page.goForward();
+  await page.locator('.pm-wrap > .pm-detail').waitFor();
+  await page.click('#pm-overview');
+  await page.keyboard.press('Escape');
+  await page.selectOption('#sd-track select','r11');
+  await page.locator('#sd-track [data-phase=Build][data-state=blocked]').waitFor();
+  await page.click('#pm-agents');
+  assert.equal(await page.inputValue('#sd-track select'),'r11');
+  await page.reload();
+  await page.click('#pm-overview');
+  await page.locator('#rm-views').waitFor();
+  assert.equal(await page.inputValue('#sd-track select'),'r11');
+  assert.equal(await page.getAttribute('[data-expand=r11]','aria-expanded'),'true');
+  for (const width of [1440,1024,390,320]) {
+    await page.setViewportSize({width,height:800});
+    for (const selector of ['#sd-track','#product-map']) {
+      assert.ok(await page.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth),selector+' at '+width);
+    }
+  }
 }
 
 async function checkProduct(page, base, shot, root) {
@@ -632,6 +733,14 @@ async function checkProduct(page, base, shot, root) {
   await click('#ec-watch');
   await page.reload();
   await page.locator('.pm-card.blue').waitFor();
+  await page.locator('#sd-track [data-phase=Validate][data-state=complete]').waitFor();
+  await page.locator('#sd-track [data-phase=Release][data-state=review]').waitFor();
+  await click('#sd-track [data-phase=Release]');
+  await click('#sd-detail [data-action=record]');
+  await field('evidence').fill('Version 1 shipped to playtest on 28 December.');
+  await save();
+  await page.locator('#sd-track [data-phase=Release][data-state=complete]').waitFor();
+  await page.locator('#sd-track [data-phase=Observe][data-state=pending]').waitFor();
   assert.match(await page.innerText('.pm-card'),/Passed/);
   assert.match(await page.innerText('.pm-card'),/Unmeasured/);
   await click('.pm-card');
@@ -640,6 +749,7 @@ async function checkProduct(page, base, shot, root) {
   await field('metric').fill('Ten players return this week.');
   await field('evidence').fill('Playtest recorded 12 returning players.');
   await save();
+  await page.locator('#sd-track [data-phase=Observe][data-state=complete]').waitFor();
   await click('[data-act=target]');
   await page.getByText('Product impact',{exact:true}).waitFor();
   await click('[data-pm]');
