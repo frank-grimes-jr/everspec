@@ -5,11 +5,11 @@
       "id": "n:everspec",
       "label": "Local map and Build",
       "review": {
-        "digest": "ac95c47e93094ec9ab364ccd3037170f71315f9899289e0716de7b4a26e31603",
-        "assessment": "Reviewed the launcher-only Quality Engineer integration, advisory release decisions and separation of local validation, harness reports and independent verification. Verified all 74 packaged files and the documentation recovery drill."
+        "digest": "e402ad6700e2713188a77e4a0db69e5e733b02efa970b2c92f40efd089b3cdb5",
+        "assessment": "Reviewed comment detection, source offsets across empty lines, reuse of masked C# source for type and route detection, and how Liquid requests and documentation are extracted. The mapping output and launcher requirements are unchanged."
       },
       "drill": {
-        "digest": "421dc8903e2a443ee7c1b1aab007379cfd76c833bfbd0dc53c55e1b1127d93c7",
+        "digest": "c24ca4ff58c7b5c98d899406136e2067ce0123813d9078ba34185ba7790c7060",
         "environment": "Disposable Windows fixture with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
@@ -36,11 +36,11 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "806b23945a671f299647e4196530de1419802d06105bd80e59a8bb2a84ebb7d0",
-        "assessment": "Reviewed Quality Engineer release profiles, data retention, assignment freshness, grading and JSON record checks. Exercised exact trials, stale claims, sealed journal replay, rollback and recovery of a damaged guide."
+        "digest": "9c8e70f98205999bb956529b914df145dcc0dfa94c458446e9fa81dcb536cca4",
+        "assessment": "Reviewed the extractor checksum and test coverage for C# routes and type references, Liquid requests, documentation and source locations. Exercised recovery of a damaged guide."
       },
       "drill": {
-        "digest": "410fbea670ba9cf91386d1180c4cc02296c24cbaa45cdacb3d636fb26608b71b",
+        "digest": "d3135cda96b04377973c185f4d6ed4ad9e350bbfc93f6bbafcf1ef6f028ffbef",
         "environment": "Disposable Windows project with Node.js 24.17.0",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"

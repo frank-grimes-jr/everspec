@@ -21,6 +21,7 @@ const blank = (s) => s.replace(/[^\n]/g, ' ');
 // Strip comments while keeping offsets (so line numbers stay right). Strings are stepped over, so a
 // '/*' inside one (app.use('/api/*', cors())) doesn't start a comment that swallows the code after it.
 const stripCStyle = (src) => {
+  if (!src.includes('//') && !src.includes('/*')) return src;
   let out = '';
   for (let i = 0; i < src.length;) {
     const c = src[i];
@@ -180,6 +181,7 @@ function extractCalls(src, at, { skip } = {}) {
   const lines = src.split('\n');
   let offset = 0;
   for (let i = 0; i < lines.length; i++) {
+    if (!lines[i]) { offset++; continue; }
     const line = flattenTemplates(lines[i]);
     const lineStart = offset;
     offset += lines[i].length + 1;
@@ -1386,8 +1388,9 @@ function extractCSharp(src) {
   });
   const symbols = types.filter((t) => !t.nested).map((t) => ({ name: t.name, kind: t.kind, line: at(t.at) }));
   // type names this file mentions, so a `using` links only the files that declare one of them
-  const typeRefs = new Set(code.replace(STR_LITERAL, ' ').match(/\b[A-Z]\w*\b/g) || []);
-  const idx = csIndex(code.replace(STR_LITERAL, blank));
+  const flat = code.replace(STR_LITERAL, blank);
+  const typeRefs = new Set(flat.match(/\b[A-Z]\w*\b/g) || []);
+  const idx = csIndex(flat);
   const minimal = csMinimalRoutes(code, at, idx);
   const controllers = csControllerRoutes(code, at, types, idx);
   const routes = [...controllers.routes, ...minimal.routes];
@@ -2214,9 +2217,13 @@ function extractLiquid(src, filePath) {
   }
 
   // a theme is full of page links and SVG namespaces, so only real requests count
-  const lines = code.split('\n');
+  let lines;
   const requestLine = new Map(); // each line tested once, however many calls it holds
-  const isRequest = (n) => { if (!requestLine.has(n)) requestLine.set(n, LIQUID_REQUEST.test(lines[n - 1] || '')); return requestLine.get(n); };
+  const isRequest = (n) => {
+    lines ??= code.split('\n');
+    if (!requestLine.has(n)) requestLine.set(n, LIQUID_REQUEST.test(lines[n - 1] || ''));
+    return requestLine.get(n);
+  };
   const { calls, hosts } = extractCalls(code, at);
   return {
     imports, symbols, routes: [], mounts: [],
@@ -2230,7 +2237,7 @@ function liquidDoc(src) {
   const m = /^(?:\s|\{%-?\s*#[^%]*%\})*\{%-?\s*(comment|doc)\s*-?%\}([\s\S]*?)\{%-?\s*end\1\s*-?%\}/.exec(src);
   if (!m || /theme-check|prettier-ignore/i.test(m[2])) return null;
   const head = m[2].split(/\n[ \t]*(?:-\s|(?:snippet\s+)?(?:accepts|arguments|receives|usage|parameters|params|example)\b)|@param\b/i)[0];
-  return cleanDoc(head);
+  return cleanDoc(head.trimEnd());
 }
 
 function extractByLang(src, lang, filePath) {
@@ -2371,9 +2378,9 @@ function phpHeader(lines, r) {
 }
 
 function addDocs(src, lang, r) {
+  if (lang === 'liquid') { r.doc = liquidDoc(src); return; }
   const lines = src.split('\n');
-  r.doc = lang === 'python' ? pyDocAfter(lines, -1) : lang === 'liquid' ? liquidDoc(src) : lang === 'php' ? phpHeader(lines, r) : HASH_LANGS.has(lang) ? hashHeader(lines) : headerComment(lines);
-  if (lang === 'liquid') return;
+  r.doc = lang === 'python' ? pyDocAfter(lines, -1) : lang === 'php' ? phpHeader(lines, r) : HASH_LANGS.has(lang) ? hashHeader(lines) : headerComment(lines);
   for (const s of r.symbols || []) {
     const d = lang === 'python' ? pyDocAfter(lines, s.line - 1) : commentBefore(lines, s.line - 1, lang);
     if (d) s.doc = d;
