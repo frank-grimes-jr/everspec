@@ -4,7 +4,7 @@
 
 | Symptom | What to check |
 | --- | --- |
-| I see a technical map or a tour | Choose **Product** if available. Otherwise run `npm start` from the checkout and open your project through **Projects**. The tour belongs to **Explore demo**. |
+| I see a technical map or a tour | Choose **Overview** in the sidebar. On a narrow screen, open navigation at the top left first. If there is no project navigation, run `npm start` from the checkout and open your project through **Projects**. The tour belongs to **Explore demo**. |
 | My project is missing | Check the folder printed on the launcher page. Use the URL from the current terminal because a busy port moves the launcher to the next free one. [Check the project files](project-files.md#launcher-projects). |
 | A save says another window changed the project | Copy your unsaved edits, refresh the older tab, review the latest scope and reapply only the changes you still need. |
 | A feature passed validation but stays blue | Check implementation and outcome separately. A test cannot mark the outcome met. Use **Update progress** to record a measure and an observation. |

@@ -47,20 +47,19 @@
 #af-inspector .af-actions:not(:empty) {margin-top:14px}
 #af-inspector .af-actions button {padding:7px 10px;font-size:13px}
 #pm-editor code {display:block;overflow-wrap:anywhere;margin-top:12px}
-@media(max-width:1150px) {
+@container (max-width:1150px) {
   #af-stats {grid-template-columns:repeat(4,1fr)}
   .af-grid {grid-template-columns:minmax(0,1fr) minmax(0,.65fr);gap:8px}
   .af-head {display:none}
   .af-row>small {text-align:right}
 }
-@media(max-width:850px) {
+@container (max-width:850px) {
   .af-layout {grid-template-columns:minmax(0,1fr)}
   .af-controls {width:100%}
   .af-controls input {flex:1 1 215px}
   #af-workspace .af-controls select {flex:1;max-width:100%}
 }
 @media(max-width:700px) {
-  #pm-nav .btn {padding:0 3px;font-size:12px}
   #af-stats {gap:5px}
   #af-stats button {padding:8px;gap:2px}
   #af-stats small {font-size:11px}
@@ -70,6 +69,5 @@
   #af-inspector {scroll-margin-top:12px}
 }
 @media(max-width:375px) {
-  #pm-nav .btn {font-size:11px;padding:0}
   #af-stats {grid-template-columns:repeat(2,1fr)}
 }

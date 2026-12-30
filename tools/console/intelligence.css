@@ -1,4 +1,3 @@
-#pm-intelligence.oi-new::after {content:"";display:block;background:var(--n-feature);border-radius:50%;height:6px;width:6px}
 .oi-context:not([hidden]) {margin:12px 0;padding:8px 13px;background:color-mix(in srgb,var(--accent) 6%,var(--surface));border-radius:10px;font-size:13px}
 #product-map .oi-context button {white-space:normal;text-align:left}
 .oi-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
@@ -23,18 +22,11 @@
 #pm-editor .oi-preview {font:13px/1.55 ui-monospace,monospace;min-height:28vh;white-space:pre-wrap}
 #pm-editor .oi-download {margin-top:12px;justify-content:flex-start}
 #pm-editor .oi-download button {padding:8px;font-size:13px}
-@media(max-width:1320px) { .product-open header #pm-nav .btn {padding:0 7px;font-size:12px} }
-@media(max-width:1130px) and (min-width:1000px) { .product-open header #proj-name {max-width:100px} }
-@media(max-width:850px) {
+@container (max-width:850px) {
   .oi-layout {grid-template-columns:minmax(0,1fr);gap:12px}
   .oi-list {max-height:230px}
   .oi-stats {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .oi-stats strong {font-size:22px}
-}
-@media(max-width:700px) { .product-open header #pm-nav .btn {padding:0 3px;font-size:11px} }
-@media(max-width:450px) {
-  .product-open header #pm-nav {max-width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:thin}
-  .product-open header #pm-nav .btn {flex:none;padding:0 4px}
 }
 
 .oi-compare {max-height:190px;overflow:auto;padding:6px}

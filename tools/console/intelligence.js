@@ -1,7 +1,5 @@
 // Local project intelligence shares the console navigation and feature inspector.
-const intelButton = el('button','Intelligence','btn');
-intelButton.id = 'pm-intelligence';
-find('pm-architecture').before(intelButton);
+const intelButton = find('pm-intelligence');
 intelButton.onclick = () => openIntelligence();
 let insights, intelError, intelTab = 'review', intelKind = '', intelId, intelRequest = 0;
 const pendingIdeas = () => (insights?.cards || []).filter(c => c.status === 'open' && !c.starter);
@@ -11,8 +9,12 @@ const intent = c => c.proposal || (c.kind === 'outcome' ? 'Review the outcome' :
 const opButton = (op,label,cls='') => `<button type="button" data-oi="${op}" class="${cls}">${esc(label)}</button>`;
 function paintSignals() {
   const pending = pendingIdeas();
-  intelButton.classList.toggle('oi-new',pending.length > 0);
-  intelButton.title = intelError || (pending.length+' recommendations to review');
+  const count = find('ec-count');
+  count.hidden = !pending.length;
+  count.textContent = String(pending.length);
+  const status = intelError || pending.length + (pending.length === 1 ? ' recommendation' : ' recommendations') + ' to review';
+  intelButton.title = 'Intelligence · ' + status;
+  intelButton.setAttribute('aria-description',status);
   for (const box of productView.querySelectorAll('.oi-context')) {
     const slice = box.dataset.insight, releaseId = box.dataset.releaseInsight;
     const match = c => (!slice || c.slice === slice) && (!releaseId || c.release === releaseId);

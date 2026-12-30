@@ -6,7 +6,7 @@ When you open a project through `npm start`, **Overview** shows the product visi
 
 Choose **Agents** to open the [Agent Command Center](project-console.md#agent-command-center). From a feature, **Agent activity** filters the list to that feature and release. Follow an assignment back to the feature by selecting its name in the details panel.
 
-Choose **Architecture** to inspect components and infrastructure. Use **Product** to return to the overview. **More** holds additional tools such as Docs and Export. Standalone maps open directly in the technical viewer.
+Choose **Architecture** to inspect components and infrastructure. Use **Overview** in the [project sidebar](project-console.md#navigate-a-project) to return to the product map. Press **/** to search the map or **Ctrl+K** (**⌘K** on Mac) to search the project. **More** holds additional tools such as Docs and Export. Standalone maps open directly in the technical viewer.
 
 The [optional demo](../README.md#try-the-demo) opens on a board of stages. Double-click a stage to see the steps inside. Select a card for details or use **Flows** for a narrated example. Use Filters to toggle handoffs or decisions and feedback.
 
@@ -113,7 +113,8 @@ The map is a board of cards connected by lines. Each card is a part of your app:
 | pan | drag the background |
 | zoom | scroll, or **+** / **−** |
 | fit everything on screen | **F**, or the frame button bottom-left |
-| find anything | **/** or **Ctrl/⌘ K**, then type a name, file or URL |
+| find a mapped item | **/**, then type a name, file or URL. On standalone maps **Ctrl/⌘ K** also opens map search. |
+| find a project page, action, release or feature | **Ctrl/⌘ K** in the launcher |
 | see details | click a card; the panel on the right fills in |
 | show or hide the panel | **P**, or the panel button top-right |
 | close a menu, stop a flow, clear a selection | **Esc** |

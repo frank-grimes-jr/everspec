@@ -7,14 +7,7 @@ editor.id = 'pm-editor';
 editor.setAttribute('aria-labelledby','pm-title');
 editor.addEventListener('keydown', e => e.stopPropagation());
 document.body.append(productView,editor);
-const switcher = el('div',undefined,'map-switch');
-switcher.id = 'pm-nav';
 const agentsPage = Symbol('agents'), intelligencePage = Symbol('intelligence'), qualityPage = Symbol('quality');
-switcher.innerHTML = `<button class="btn" id="pm-overview">Overview</button><button class="btn" id="pm-releases">Releases</button><button class="btn" id="pm-features">Features</button><button class="btn" id="pm-architecture">Architecture</button>`;
-document.querySelector('header .hc').prepend(switcher);
-const back = el('button','‹ Product','btn');
-back.id = 'pm-return';
-document.querySelector('header .brand').after(back);
 const validation = new Map();
 let product, releaseTypes, revision, selected, checkedAt, frame, loadError, filter = '';
 const feature = s => product.features.find(f => f.id === s.feature);
@@ -163,17 +156,15 @@ function detail(s) {
 function renderProduct() {
   if (productView.hidden) return;
   const s = product?.slices.find(t => t.id === selected);
-  find('pm-overview').setAttribute('aria-pressed',!['list','releases',agentsPage,intelligencePage,qualityPage].includes(selected));
-  find('pm-releases').setAttribute('aria-pressed',selected === 'releases');
-  find('pm-features').setAttribute('aria-pressed',selected === 'list');
-  find('pm-agents')?.setAttribute('aria-pressed',selected === agentsPage);
-  find('pm-intelligence')?.setAttribute('aria-pressed',selected === intelligencePage || selected === qualityPage);
+  projectNav.select(selected === agentsPage ? 'agents' :
+    selected === intelligencePage || selected === qualityPage ? 'intelligence' :
+    selected === 'releases' ? 'releases' : selected === 'list' || s ? 'features' : 'overview');
   if (selected === qualityPage) return;
   if (selected === intelligencePage) return mountIntelligence();
   if (selected === agentsPage) return mountFleet();
   productView.innerHTML = `<div class="pm-wrap">${loadError ? `<p role="alert">${esc(loadError)}</p>` :
     !product ? '<p>Opening product map…</p>' : s ? detail(s) : selected === 'list' ? listFeatures() : selected === 'releases' ? listReleases() : overview()}</div>`;
-  if (find('pm-intelligence')) paintSignals();
+  if (product) paintSignals();
   if (find('pm-filter')) find('pm-filter').onchange = e => { filter = e.target.value; renderProduct(); };
 }
 function refreshProgress() {
@@ -195,6 +186,7 @@ function showProduct(id='') {
   productView.scrollTop = 0;
 }
 function architecture(target) {
+  projectNav.select('architecture');
   productView.hidden = true;
   document.body.classList.remove('product-open');
   window.dispatchEvent(new Event('resize'));
@@ -205,7 +197,7 @@ function architecture(target) {
 document.addEventListener('click',event => {
   if (!productView.hidden && event.target.closest('#rq-read [data-card]')) architecture();
 },true);
-back.onclick = find('pm-overview').onclick = () => showProduct();
+find('pm-overview').onclick = () => showProduct();
 find('pm-releases').onclick = () => showProduct('releases');
 find('pm-features').onclick = () => { filter=''; showProduct('list'); };
 find('pm-architecture').onclick = () => architecture();
@@ -214,6 +206,7 @@ productView.hidden = true;
 if (!server.demo && !location.hash && !document.querySelector('dialog[open]')) showProduct();
 function syncProduct(data) {
   ({ product, revision, releaseTypes } = data);
+  projectNav.refresh();
   const changed = JSON.stringify(requirements.map(r => r.id)) !== JSON.stringify(data.items.map(r => r.id));
   requirements.splice(0,requirements.length,...data.items);
   window.dispatchEvent(new Event('everspec-criteria'));

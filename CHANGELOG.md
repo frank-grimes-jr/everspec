@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Project navigation
+
+- The [project sidebar](docs/project-console.md#navigate-a-project) stays available in Architecture, collapses to icons and opens as a drawer on smaller screens. Intelligence shows how many recommendations need review.
+- Use **Ctrl+K** or **⌘K** to find a feature, release, page or action. **/** still searches the architecture map.
+
 ### Local Intelligence history
 
 - The launcher now requires Node.js 24+ and uses built-in SQLite per saved project. Standalone mapping and the portable viewer still support Node.js 18+.

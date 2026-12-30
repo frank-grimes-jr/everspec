@@ -121,7 +121,7 @@ for (const id of ['btn-docs','btn-recent','btn-health','screens-btn','btn-export
 }
 menu.addEventListener('click', () => menu.hidePopover(), { capture:true });
 menu.addEventListener('keydown', e => e.stopPropagation());
-find('hdr-ext').append(gitButton, find('btn-coverage'), find('btn-build'), validateButton, more);
+find('hdr-ext').append(find('btn-build'), validateButton, more);
 // Keep the original handlers and menu anchors, even when the tools move into More.
 const narrow = matchMedia('(max-width: 480px)');
 for (const id of ['flows-btn','filters-btn']) {

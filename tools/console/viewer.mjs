@@ -227,4 +227,4 @@ async function handle(req, res, graph) {
 }
 
 attachConsole({ script: '(() => { const css = ' + JSON.stringify(read('console.css') + '\n' + read('product.css') + '\n' + read('fleet.css') + '\n' + read('intelligence.css')) +
-  ';\n' + read('console.js') + '\n' + read('product.js') + '\n' + read('fleet.js') + '\n' + read('intelligence.js') + '\n' + read('quality.js') + '\n})();', handle });
+  ';\n' + ['console','navigation','product','fleet','intelligence','quality'].map(name => read(name + '.js')).join('\n') + '\n})();', handle });

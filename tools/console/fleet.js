@@ -1,9 +1,5 @@
 // Agent Command Center. The product navigation and feature links share this workspace.
-const agentsButton = el('button','Agents','btn');
-agentsButton.id = 'pm-agents';
-agentsButton.title = 'Agent Command Center';
-agentsButton.onclick = () => openFleet();
-find('pm-architecture').before(agentsButton);
+find('pm-agents').onclick = () => openFleet();
 const fleetStates = {
   running:['Running','blue'], completed:['Completed','green'], failed:['Failed','red'],
   paused:['Paused','amber'], review:['Needs review','amber'], queued:['Queued','gray'], cancelled:['Cancelled','gray'],

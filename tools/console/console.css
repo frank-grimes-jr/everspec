@@ -1,44 +1,115 @@
-/* Keep the command row stable as optional map tools appear. */
-header .hr #btn-validate { background:var(--raise); color:var(--text); font-weight:600; box-shadow:inset 0 0 0 1px var(--hair-2) }
-header .hr #btn-validate .bl, header .hr #btn-github .bl {display:inline}
-#btn-validate[data-state] svg { color:var(--tone) }
-#btn-more .bl {display:none}
-header .ec-mobile {display:none}
-@media(max-width:480px) {
- header .hr #filters-btn, header .hr #flows-btn {display:none}
- header .hr #btn-validate,header .hr #btn-build {padding:0 8px}
+/* The project bar stays fixed. The viewer still measures the full header, including map controls. */
+body {--ec-bar:60px;--ec-wide:192px;--ec-side:var(--ec-wide)}
+body.ec-folded {--ec-side:60px}
+#stage {left:var(--ec-side)}
+header {left:var(--ec-side);height:auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0;padding:0;
+  background:var(--surface);box-shadow:inset 0 -1px var(--hair-2)}
+#ec-bar {grid-column:1/-1;grid-row:1;margin-left:calc(0px - var(--ec-side));height:var(--ec-bar);display:flex;
+  align-items:center;gap:8px;padding-right:16px;box-shadow:inset 0 -1px var(--hair-2)}
+#ec-bar .brand {width:var(--ec-wide);height:100%;padding:0 10px;border-right:1px solid var(--hair-2)}
+#ec-bar .brand a {min-width:0;width:100%;padding:0 8px;background:transparent;border-radius:9px;font-size:14px;font-weight:600}
+#ec-bar .brand a:hover {background:var(--raise)}
+#ec-bar .brand .i {margin-left:auto;color:var(--text-3)}
+#ec-bar #proj-name {max-width:none;display:block}
+#ec-search {flex:0 1 340px;min-width:0;gap:10px;padding:0 10px;margin-right:auto;border-radius:10px;
+  background:var(--bg);box-shadow:inset 0 0 0 1px var(--hair-2);color:var(--text-2)}
+#ec-search .kbd {margin-left:auto}
+#ec-search:hover,#ec-toggle:hover {background:var(--raise-2)}
+#ec-bar #btn-validate {background:var(--raise);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1px var(--hair-2)}
+#btn-validate[data-state] svg {color:var(--tone)}
+#ec-bar #btn-more {width:36px;justify-content:center;padding:0}
+#btn-more .bl,header .ec-mobile {display:none}
+#ec-menu {position:fixed;inset:calc(var(--ec-bar) + 2px) 12px auto auto;margin:0;padding:6px;width:210px;max-height:70dvh;border:1px solid var(--hair-2);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:var(--shadow-deep)}
+#ec-menu .btn {width:100%;height:42px;justify-content:flex-start;padding:0 14px;border-radius:8px}
+#pm-nav {position:fixed;inset:var(--ec-bar) auto 0 0;width:var(--ec-side);padding:20px 10px;overflow:auto;
+  background:var(--surface);border-right:1px solid var(--hair-2);z-index:8}
+.ec-group+.ec-group {margin-top:24px}
+.ec-group h2 {color:var(--text-3);font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;margin:0 10px 7px}
+#pm-nav .btn {position:relative;display:flex;align-items:center;justify-content:flex-start;width:100%;gap:10px;
+  height:38px;padding:0 10px;margin-top:2px;border-radius:9px;font-size:13px;font-weight:500;color:var(--text-2)}
+#pm-nav .btn[aria-current] {background:var(--raise);color:var(--text);font-weight:650}
+#ec-count:not([hidden]) {margin-left:auto;color:var(--n-feature);background:color-mix(in srgb,var(--n-feature) 12%,var(--surface));
+  border-radius:6px;min-width:20px;font-size:11px;line-height:20px;font-weight:650;text-align:center;padding:0 4px}
+.ec-folded #pm-nav {padding:12px 8px}
+.ec-folded #pm-nav :is(.bl,h2) {display:none}
+.ec-folded #pm-nav .btn {justify-content:center;height:44px}
+.ec-folded .ec-group+.ec-group {margin-top:10px;border-top:1px solid var(--hair-2);padding-top:10px}
+.ec-folded #ec-count:not([hidden]) {position:absolute;top:0;right:0;font-size:10px;min-width:16px;line-height:16px;background:var(--surface)}
+@media(min-height:540px) {
+  .ec-folded #pm-nav {overflow:visible}
+  .ec-folded #pm-nav .btn:is(:focus-visible,:hover) .bl {display:block;position:absolute;left:calc(100% + 12px);
+    background:var(--on);color:var(--on-text);font-weight:500;padding:7px 10px;border-radius:8px;pointer-events:none}
 }
-#ec-menu { position:fixed; inset:calc(var(--hh) + 2px) 16px auto auto; margin:0; padding:6px; width:210px; max-height:70dvh; border:1px solid var(--hair-2); border-radius:14px; background:var(--surface); color:var(--text); box-shadow:var(--shadow-deep) }
-#ec-menu .btn {width:100%; height:42px; justify-content:flex-start; padding:0 14px; border-radius:8px}
-@media(min-width:1000px) {
- header {grid-template-columns:minmax(155px,1fr) auto auto}
- header .hr .btn {padding:0 10px}
- header .hr .btn.icon,header .hr #btn-more {width:36px;padding:0;justify-content:center}
+:is(#ec-drawer,#ec-palette) {background:var(--surface);color:var(--text);padding:0;border:1px solid var(--hair-2);box-shadow:var(--shadow-deep)}
+:is(#ec-drawer,#ec-palette)::backdrop {background:var(--scrim-2)}
+#ec-drawer {position:fixed;inset:0 auto 0 0;margin:0;width:min(300px,88vw);height:100dvh;max-height:none}
+.ec-drawer-top {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 20px;border-bottom:1px solid var(--hair-2)}
+.ec-drawer-top strong {overflow-wrap:anywhere}
+#ec-drawer #pm-nav {position:static;width:100%;border:0}
+#ec-drawer .btn {height:44px;min-width:44px}
+#ec-palette {width:min(570px,94vw);margin:10dvh auto auto;border-radius:16px;overflow:hidden}
+.ec-input {display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--hair-2)}
+#ec-query {color:var(--text);font:inherit;font-size:16px;background:transparent;flex:1;min-width:0;border:none;outline:none}
+.ec-input:focus-within {box-shadow:inset 0 -2px var(--ring)}
+#ec-options {padding:6px;max-height:min(52dvh,380px);overflow:auto;overscroll-behavior:contain}
+#ec-options [role=option] {display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:42px;
+  overflow-wrap:anywhere;padding:9px 12px;border-radius:9px;font-size:14px;cursor:pointer}
+#ec-options small {color:var(--text-3);text-align:right;max-width:48%}
+#ec-options [role=option]:hover {background:var(--raise)}
+#ec-options [aria-selected=true] {background:var(--raise-2);box-shadow:inset 3px 0 var(--n-feature)}
+#ec-palette p {margin:0;border-top:1px solid var(--hair-2);color:var(--text-2);font-size:12px;padding:12px 18px}
+:is(#pm-nav,#ec-bar,#ec-drawer,#ec-palette) .btn:focus-visible {outline:2px solid var(--ring);outline-offset:-2px}
+
+/* Architecture owns the breadcrumbs, layers, local search, and map tools. */
+header > .hl {padding-left:12px}
+header > .hc {gap:8px;padding:6px 0}
+header > .hr {padding-right:12px;flex-wrap:nowrap;justify-content:flex-end}
+header #search-btn {width:40px;padding:0;justify-content:center}
+header #search-btn :is(.st,.kbd) {display:none}
+/* Keep space for the graph if a wide inspector was saved on a larger display. */
+@media(min-width:701px) {
+  body {--ec-panel:min(var(--panel-w),calc(100vw - var(--ec-side) - 360px))}
+  body:not(.no-panel) {--pw:calc(var(--ec-panel) + 32px)}
+  #panel {width:var(--ec-panel)}
+  #panel-resize {right:calc(var(--ec-panel) + 10px)}
 }
-@media(max-width:1450px) {
- header #search-btn {width:42px; padding:0; justify-content:center}
- header #search-btn .st, header #search-btn .kbd, header #flows-btn .bl {display:none}
- header .map-switch .btn {padding:0 10px}
- header .brand .bl {display:none}
+@media(max-width:1150px) {
+  header .map-switch .btn {padding:0 10px}
+  header #flows-btn .bl,header .map-switch .i {display:none}
+  header > .hr {gap:0;padding-right:6px}
+  header > .hl {padding-left:6px}
 }
-@media(max-width:1190px) {
- header .hr #btn-validate, header .hr #btn-github, header .hr #btn-build {width:auto; padding:0 10px}
- header .map-switch svg, header .hr #btn-build svg,header .hr #btn-github svg {display:none}
- header .hr #btn-coverage .bl {display:none}
- header .hc {gap:4px}
-}
-@media(max-width:999px) {
- header .hr {flex:1 1 100%; justify-content:center}
- header .hr #btn-coverage {width:auto;padding:0 10px}
- header .hr #btn-coverage .bl {display:inline}
+@media(max-width:900px) {
+  body {--ec-side:0px}
+  #ec-bar {padding:0 10px;gap:6px}
+  #ec-toggle {order:-1}
+  #ec-bar .brand {border:0;flex:0 1 192px;padding:0}
+  #ec-search {flex:0 1 250px}
+  #ec-search .kbd {display:none}
+  #ec-bar #btn-more {width:44px}
 }
 @media(max-width:700px) {
- header .hr .rel {display:contents}
- header .hr {justify-content:space-between;gap:0}
- header .hr #btn-coverage .bl,header .hr #btn-github .bl {display:none}
- header .hr #btn-github svg {display:block}
- header .hr #btn-coverage, header .hr #btn-github {width:44px; padding:0}
- header .hr #btn-validate svg {display:none}
+  body {--ec-bar:56px}
+  #ec-bar {gap:4px;padding:0 6px}
+  #ec-bar .brand {flex:1;min-width:0}
+  #ec-bar .brand a {padding:0 4px}
+  #ec-bar .brand .i,#ec-search span,#ec-bar :is(#btn-validate,#btn-build) svg {display:none}
+  #ec-search {flex:0 0 44px;justify-content:center;box-shadow:none;background:transparent}
+  #ec-bar :is(#btn-validate,#btn-build) {padding:0 10px}
+  header {grid-template-columns:minmax(0,1fr) auto auto auto}
+  header > .hc {display:contents}
+  header .map-switch {grid-column:1/-1;grid-row:2;order:0;margin:4px 8px 0}
+  header > .hl,header > .hr,header #zoom,header #search-btn {grid-row:3}
+  header #zoom {margin:2px 0}
+  header > .hr {padding-right:4px}
+  header .hr .rel {display:contents}
+}
+@media(max-width:480px) {
+  #ec-bar {gap:2px;padding:0 3px}
+  #ec-bar .brand .mark {display:none}
+  #ec-bar .brand a {font-size:13px}
+  #ec-bar :is(#btn-validate,#btn-build) {padding:0 8px}
+  #ec-drawer #pm-nav .btn,#ec-options [role=option] {min-height:44px}
 }
 #es-console {box-sizing:border-box; width:min(950px,96vw); max-height:92dvh; padding:0; background:var(--surface); border:1px solid var(--hair-2); border-radius:20px; color:var(--text); font:14px/1.5 var(--sans); box-shadow:var(--shadow-deep); user-select:text; overflow-wrap:anywhere}
 #es-console::backdrop {background:#0009}

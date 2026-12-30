@@ -1,6 +1,14 @@
 # Project console
 
-Run `npm start` from the Everspec checkout. A project opens on **Overview**. The guided demo still starts on its architecture tour. Use **Product** to return from Architecture. Standalone maps and shared HTML omit the local product console.
+Run `npm start` from the Everspec checkout. A project opens on **Overview**. The guided demo starts on its architecture tour. Standalone maps and shared HTML omit the local product console.
+
+## Navigate a project
+
+The sidebar stays available in **Architecture**. Choose **Overview**, **Releases** or **Features** to plan work. Open **Agents** for activity or **Intelligence** to review recommendations and open **Quality Engineer**. The number beside Intelligence counts open recommendations, excluding starter suggestions. **Coverage** and **GitHub** open over your current view.
+
+Use the sidebar button to collapse the labels for more map space. On narrower screens the button opens a drawer. Select the project name to return to **Projects**. Save any draft Build output before leaving the tab.
+
+Click **Search project** or press **Ctrl+K** (**⌘K** on Mac). Type part of a feature, release, page or action name. Use the arrow keys and **Enter** to open a result or **Esc** to cancel. A release opens its filtered feature list. Try **Add feature** in a saved project or **Search map** to jump to Architecture. In Architecture, **/** and the magnifier beside **Components** and **Infrastructure** search the map itself.
 
 ## Plan a release
 

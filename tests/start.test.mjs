@@ -132,7 +132,8 @@ if (launcher) test('startup keeps new work, reopened projects and the opt-in dem
   checkBuild(page, config(page));
   assert.match(page, /btn-validate/);
   assert.match(page, /btn-github/);
-  assert.doesNotMatch(fs.readFileSync(path.join(dir, 'everspec/index.html'), 'utf8'), /btn-validate/);
+  assert.match(page, /ec-palette/);
+  assert.doesNotMatch(fs.readFileSync(path.join(dir, 'everspec/index.html'), 'utf8'), /btn-validate|ec-palette|pm-nav/);
   const consolePost = (base, token, body, origin = base) => fetch(base + '/api/console', {
     method: 'POST', headers: { 'Content-Type':'application/json', 'x-everspec-token':token, origin },
     body:JSON.stringify(body),
@@ -226,6 +227,74 @@ if (launcher) test('startup keeps new work, reopened projects and the opt-in dem
   if (process.env.EVERSPEC_TEST_BROWSER) await checkConsole(demo.url, url, base, root);
 });
 
+async function checkNavigation(page, shot) {
+  const nav = page.locator('#pm-nav');
+  const toggle = page.locator('#ec-toggle');
+  const active = () => nav.locator('[aria-current=page]').getAttribute('id');
+  assert.equal(await nav.isVisible(), true, 'Architecture keeps project navigation');
+  assert.equal(await active(), 'pm-architecture');
+  await page.click('#pm-overview');
+  await page.locator('#ec-count').filter({hasText:/[1-9]/}).waitFor();
+  await shot('sidebar');
+  await toggle.click();
+  assert.ok((await nav.boundingBox()).width < 80);
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  await nav.getByRole('button',{name:'Releases'}).click();
+  assert.equal(await active(), 'pm-releases');
+  await page.keyboard.press('Control+k');
+  const search = page.locator('#ec-query');
+  await search.fill('reliable drafts');
+  await page.keyboard.press('Enter');
+  assert.equal(await active(), 'pm-features');
+  assert.ok(await page.inputValue('#pm-filter'));
+  await page.click('#ec-search');
+  await search.fill('conflicting edits');
+  await page.keyboard.press('Enter');
+  await page.locator('.pm-detail').waitFor();
+  assert.equal(await active(), 'pm-features');
+  await page.click('#ec-search');
+  await search.fill('quality engineer');
+  await page.keyboard.press('Enter');
+  await page.locator('#qe-detail').waitFor();
+  assert.equal(await active(), 'pm-intelligence');
+  await toggle.click();
+  await page.click('#pm-architecture');
+  await page.keyboard.press('/');
+  await page.locator('#palette.open #search').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#palette.open').waitFor({state:'hidden'});
+  await page.keyboard.press('Control+k');
+  await search.fill('not-a-real-action');
+  assert.equal(await page.locator('#ec-options [role=option]').count(),0);
+  await search.fill('');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('#ec-options [aria-selected=true] span').innerText(),'Releases');
+  await search.fill('validate');
+  await page.keyboard.press('Enter');
+  await page.locator('#es-console[open]').waitFor();
+  await page.click('#ec-close');
+  await page.keyboard.press('Control+k');
+  await search.fill('overview');
+  await page.keyboard.press('Enter');
+  for (const width of [1024,768,390,320]) {
+    await page.setViewportSize({width,height:800});
+    assert.ok(await page.locator('header').evaluate(h=>h.scrollWidth<=h.clientWidth && h.offsetHeight<=64), 'One project row at '+width);
+    assert.ok(await page.locator('#product-map').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  }
+  assert.equal(await nav.isVisible(),false);
+  await toggle.click();
+  await page.locator('#ec-drawer[open] #pm-nav').waitFor();
+  await shot('drawer');
+  await page.keyboard.press('Escape');
+  await page.locator('#ec-toggle:focus').waitFor();
+  await toggle.click();
+  await page.click('#pm-intelligence');
+  await page.locator('#oi-root').waitFor();
+  assert.equal(await nav.isVisible(),false);
+  await page.setViewportSize({width:1366,height:800});
+  await nav.waitFor();
+}
+
 async function checkConsole(demo, project, base, root) {
   const browser = await launchBrowser();
   try {
@@ -245,7 +314,7 @@ async function checkConsole(demo, project, base, root) {
     await page.locator('#ec-summary').getByText(/1 passed · 1 failed · 1 needs review/).waitFor();
     await shot('demo-results');
     await page.locator('#ec-close').click();
-    await page.locator('#pm-return').click();
+    await checkNavigation(page, shot);
     await page.locator('#pm-agents').click();
     await page.locator('#af-list .af-row').first().waitFor();
     assert.equal(await page.locator('#af-list .af-row').count(),6);
@@ -376,7 +445,10 @@ async function checkConsole(demo, project, base, root) {
       if (width <= 480) await page.locator('#ec-menu #filters-btn').waitFor({state:'attached'});
       const { x, y, width:w } = await page.locator('#btn-panel').boundingBox();
       assert.ok(x + w <= width, 'Header exceeds ' + width + 'px');
-      assert.ok(Math.abs(y - (await page.locator('#btn-validate').boundingBox()).y) < 10, 'Wrapped tools at ' + width);
+      const validate = await page.locator('#btn-validate').boundingBox();
+      assert.ok(y >= validate.y + validate.height, 'Map controls belong below global actions');
+      assert.ok(await page.locator('header').evaluate(el => el.scrollWidth <= el.clientWidth), 'Map toolbar overflow at ' + width);
+      assert.ok(await page.locator('#stage').evaluate(el => el.offsetLeft >= document.querySelector('#pm-nav').getBoundingClientRect().right));
       if ([1280,390].includes(width)) await shot('map-' + width);
     }
     await page.locator('#btn-more').click();
@@ -410,6 +482,11 @@ async function checkProduct(page, base, shot, root) {
   assert.equal(await page.locator('dialog[open]').count(),0);
   assert.equal(await page.evaluate(() => window.Everspec.graph.requirements.items.length),0);
   const url = page.url();
+  await page.keyboard.press('Control+k');
+  await page.fill('#ec-query','add feature');
+  await page.keyboard.press('Enter');
+  await field('name').waitFor();
+  await click('#pm-editor [data-act=cancel]');
   await click('[data-act=add]');
   await field('name').fill('Treasure hunting');
   await field('outcome').fill('Give players a reason to spend platinum.');
@@ -440,6 +517,8 @@ async function checkProduct(page, base, shot, root) {
   await field('harness').fill('Independent harness');
   await field('session').fill('synthetic-review');
   await click('#pm-editor .pm-primary');
+  await page.locator('[aria-label="Quality preview"], #pm-editor [role=alert]:not(:empty)').first().waitFor();
+  assert.equal(await page.locator('#pm-editor [role=alert]').textContent(), '');
   const preview=await page.inputValue('[aria-label="Quality preview"]');
   await page.check('#pm-editor [type=checkbox]');
   await click('#pm-editor .pm-primary');

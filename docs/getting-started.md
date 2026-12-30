@@ -7,7 +7,7 @@ Run `npm start` in the checkout with Node.js 24+ to open **Projects**. No plugin
 3. Choose **Create project**, then **Add feature**. Review the draft user story and criteria or link existing requirements. Use **Save feature** to add it to the map.
 4. Open a feature to inspect stories, update progress or prepare a scoped handoff. Choose **Build** from the overview to review a release or the original spec. **Architecture** opens the technical map.
 5. Open **[Agents](project-console.md#agent-command-center)** to see validation runs and tracked assignments. To try it without an agent, open **Explore demo** and choose **Agents** in the product view.
-6. Use **Projects** to return to the launcher. Each project lives in its own Git-ignored folder under `.everspec-projects/`. Save any Build output before leaving the tab.
+6. Select the project name in the [top bar](project-console.md#navigate-a-project) to return to **Projects**. Each project lives in its own Git-ignored folder under `.everspec-projects/`. Save any Build output before leaving the tab.
 
 [Follow the support desk walkthrough](project-console.md#follow-a-feature-from-plan-to-evidence) to try the product map with example answers, a success measure and a testable requirement.
 

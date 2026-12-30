@@ -1,6 +1,12 @@
 <!-- everspec:local -->
 # Local verification evidence
 
+## Project navigation
+
+The Windows launcher walkthrough used Node.js 24.17.0, Chrome and disposable projects. It covered sidebar collapse, drawer dismissal and focus return, matching a feature and release, opening Quality Engineer, and using separate project and map searches. The product header measured 60 pixels on desktop and 56 pixels at 390 and 320 pixels wide. Additional Playwright checks covered light and dark appearances, long project names, reopening with the sidebar collapsed, and switching between Components, Infrastructure and product pages.
+
+Run `tests/start.test.mjs` with `EVERSPEC_TEST_BROWSER=1` to exercise the navigation and existing project workflows. The standalone map check verifies that launcher navigation is absent. The recovery drill in `tests/documentation.test.mjs` detected the damaged fixture guide and passed after the guide was restored without changing implementation or approvals.
+
 ## Agent Command Center
 
 The support desk walkthrough uses a disposable launcher project, local HTTP checks and synthetic reports submitted through `tools/agent.mjs`. After the overdue alert failed, the browser requested a pause on the linked repair. The adapter saw a pending request while the task was running. Its paused report enabled the resume control. The site displayed both activity and event views independently of the four product walkthrough steps. Both views and their full-size links loaded at 320, 390, 768, 830, 1024 and 1400 pixels.
