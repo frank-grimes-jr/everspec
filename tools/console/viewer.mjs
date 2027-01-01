@@ -27,7 +27,8 @@ if (demo) {
     ['Copilot','Conflict tester','Replay concurrent saves','DR-3','failed','Save conflicting versions from two tabs.','The older tab overwrote the latest version.'],
     ['Codex','Storage builder','Protect newer edits','DR-3','running','Check the revision before each save.','Adding a revision guard to the save path.'],
   ]) {
-    const [item] = journal({ action:'assign', agent, harness, title, slice, instruction, session:agent,
+    const phase = agent==='Conflict tester'?'Validate':agent==='Recovery reviewer'?'Design':'Build';
+    const [item] = journal({ action:'assign', agent, harness, title, slice, phase, instruction, session:agent,
       outcome:slice === 'DR-1' ? 'Restore saved work after reloading.' : 'Keep both edits when drafts conflict.' }).activities;
     journal({ action:'report', id:item.id, seq:item.seq, state, detail });
   }
@@ -129,7 +130,13 @@ async function handle(req, res, graph) {
     }
     if (body?.action === 'fleet') {
       const view = fleetView(body.runner === runner?.id ? journal(body) : journal());
-      return send(200, body.head === view.head && body.runner === view.runner ? { unchanged:true } : view);
+      if (view.unchanged || (body.head === view.head && body.runner === view.runner)) return send(200,{unchanged:true});
+      if (body.summary) return send(200,{head:view.head, runner:view.runner, activities:view.activities.map(
+        ({id,seq,state,agent,harness,slice,release,source,at,phase,request,review,quality,evaluation,detail})=>({
+          id,seq,state,agent,harness,slice,release,source,at,phase,request,review:!!review,quality:!!quality,
+          evaluation:!!evaluation,detail:evaluation ? detail : undefined
+        }))});
+      return send(200,view);
     }
     if (body?.action === 'runner') {
       if (!runner) throw new InputError('This viewer has no active validation.');
@@ -137,11 +144,12 @@ async function handle(req, res, graph) {
       return send(200, fleetView());
     }
     if (['assign','revise','report','rollback','seal','request'].includes(body?.action)) {
-      if (body.action === 'assign' && body.slice) {
+      if (body.action === 'assign' && (body.slice || body.release)) {
         const { product, revision } = demo ? demoProduct(graph) : readProduct(root,graph);
         const scope = product.slices.find(s => s.id === body.slice);
-        if (!scope || revision !== body.revision) throw new InputError('The feature changed. Reload before assigning work.');
-        body.outcome = product.features.find(f => f.id === scope.feature).outcome;
+        if (revision!==body.revision || (body.slice ? !scope : !product.releases.some(r=>r.id===body.release)))
+          throw new InputError('The feature or release changed. Reload before assigning work.');
+        if (scope) body.outcome = product.features.find(f => f.id === scope.feature).outcome;
       }
       return send(200, fleetView(journal(body)));
     }
@@ -233,4 +241,4 @@ async function handle(req, res, graph) {
 
 const styles = ['console','product','fleet','intelligence','workspace'].map(name=>read(name+'.css')).join('\n');
 attachConsole({ script: '(() => { const css = ' + JSON.stringify(styles) +
-  ';\n' + ['console','navigation','product','fleet','intelligence','quality','roadmap','architecture','lifecycle','workspace'].map(name => read(name + '.js')).join('\n') + '\n})();', handle });
+  ';\n' + ['console','navigation','product','agent-index','fleet','agent-center','agent-links','intelligence','quality','roadmap','architecture','lifecycle','workspace'].map(name => read(name + '.js')).join('\n') + '\n})();', handle });

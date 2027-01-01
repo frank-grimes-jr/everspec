@@ -27,9 +27,9 @@ const explanation = panel.querySelector('#agent-copy p');
 const activity = { file: preview.getAttribute('src'), alt: preview.alt, title: heading.textContent, body: explanation.textContent };
 const events = {
   file: 'ai-native/agent-events.png',
-  alt: 'Event viewer filtered to Overdue alerts. The adapter confirms a pause after the team requests it.',
-  title: 'Confirm the pause',
-  body: 'The team requests a pause. The assignment stays Running until the adapter reports Paused. The event viewer preserves both steps so the reviewer can see when work stopped.'
+  alt: 'The conflict tester reports a lost edit. The storage builder then starts a repair.',
+  title: 'Read the failure report',
+  body: 'The conflict tester reproduced the lost edit. The next two events show the repair being queued and started. Open Evidence to check the result before calling the fix complete.'
 };
 for (const button of toggle.querySelectorAll('button')) {
   button.addEventListener('click', () => {

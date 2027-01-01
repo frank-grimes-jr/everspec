@@ -48,7 +48,7 @@ Open **Intelligence → Quality Engineer** to see what still needs evidence for 
 
 ### Run a review with your own agent
 
-1. In **Agents**, select **Ask Intelligence Agent**. Choose the feature and any others to compare.
+1. In **Agents**, open **Tools → Ask Intelligence Agent**. Choose the feature and any others to compare.
 2. Preview the evidence and choose **Queue in Agents**. Copy the request into a read-only session or let a connected adapter claim it.
 3. Record the returned finding or let the adapter report it. In **Intelligence → For review**, inspect the proposal, cited features and suggested test.
 
@@ -62,9 +62,9 @@ After the team puts a change into use, mark it adopted. **Impact** compares subs
 
 Open **Agents** to follow assignments across coding tools. From a feature, select **Agent activity** to see who is working on it, what they were asked to do and which results need review.
 
-- **Activities** shows the latest state of each assignment. Filter by harness, feature or session.
-- **Event viewer** shows the history behind each state. A pause request stays pending until the adapter acknowledges it.
-- **History** checks the local event journal. Optional immutable mode makes event files read-only. Rolling back a manual record adds an event and leaves external jobs and code untouched.
+- Start with **By release → Needs attention**. Open a task for the reason and next step.
+- Choose **By agent** to compare workloads or **Board** to see work grouped by status. Save frequent searches in **Filters**.
+- **Events** shows each report. A pause request stays pending until the adapter acknowledges it. **Tools → History** checks the local event journal.
 
 Local validation runs appear automatically. Record external progress manually or [connect an adapter](docs/project-console.md#connect-a-harness). [Explore the Command Center](https://frank-grimes-jr.github.io/everspec/#agents) · [Review the audit controls](docs/project-console.md#protect-and-restore-history)
 
@@ -108,7 +108,7 @@ A fix can protect the next feature, too. When a team registers its shared skills
 
 ### Try the demo
 
-Choose **Explore demo** for the guided example. Open **Agents** to inspect sample assignments and switch to **Event viewer** to follow individual reports. Open **Coverage → DR-3 → Read evidence** in the viewer. To reproduce the failure, use Node.js 22.13+ and run this in a second terminal from the same checkout.
+Choose **Explore demo** for the guided example. Open **Agents** to inspect sample assignments and switch to **Events** to follow individual reports. Open **Coverage → DR-3 → Read evidence** in the viewer. To reproduce the failure, use Node.js 22.13+ and run this in a second terminal from the same checkout.
 
 ```sh
 npm run verify

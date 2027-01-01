@@ -15,7 +15,9 @@
 
 | Symptom | What to check |
 | --- | --- |
-| An agent is working but the list is empty | Clear the filters and confirm the project. Everspec does not discover external sessions. Use **Track activity** or [connect an adapter](project-console.md#connect-a-harness). |
+| An agent is working but the list is empty | Choose **Reset**, check **All work** and confirm the project. Everspec does not discover external sessions. Use **Track activity** or [connect an adapter](project-console.md#connect-a-harness). |
+| The sidebar count is larger than the number in Agents | The sidebar counts the entire project. **Needs attention** respects the filters in the current view. |
+| An assignment looks stale | Confirm progress with the harness. **Tools → Flag silence after** controls how long a running assignment can go without a report before it gets flagged. |
 | A pause is still pending | Check that the adapter is polling and has reported the confirmed state. Local validation pauses between checks. |
 | A report says the activity changed | Read the latest event, then compare the current state and pending request before retrying. |
 | History is unavailable | Stop writers and compare the journal and head with a trusted backup. Follow the [recovery steps](project-console.md#protect-and-restore-history) before resuming. |

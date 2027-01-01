@@ -62,9 +62,11 @@ const lifecycle = (() => {
     const focus = document.activeElement?.dataset.phase;
     const html = `<select aria-label="Tracked release" title="Tracked release · ${esc(r.name)}">${options(product.releases,releaseId)}</select>
       ${Object.entries(phases).map(([key,[path]])=>{
-        const state = states[key], desc = key+' · '+labels[state];
+        const agents = phaseAgents(releaseId,key);
+        const state = states[key], desc = key+' · '+labels[state]+(agents.summary?' · Agents · '+agents.summary:'');
         return `<button data-phase="${key}" data-state="${state}" title="${desc}" aria-label="${desc}" aria-haspopup="dialog">
-          <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg><i>${marks[state]}</i></span>
+          <span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${path}"/></svg><i>${marks[state]}</i>
+          ${agents.active || agents.flags?`<em class="sd-agents">${agents.flags?'!':agents.active}</em>`:''}</span>
           <b>${key}</b><small>${labels[state]}</small></button>`;
       }).join('')}`;
     if (signature!==html) {
@@ -74,10 +76,12 @@ const lifecycle = (() => {
     }
     if (!phase) return;
     const previous = detail.scrollTop;
+    const agents = phaseAgents(releaseId,phase);
     const count = rows.filter(row=>row[phase][0]==='complete').length;
     detail.innerHTML = `<div class="pm-row"><small>${esc(r.name)} · ${labels[states[phase]]}</small>
       <button data-action="close" aria-label="Close phase">✕</button></div>
       <h2 id="sd-title">${phase}</h2><p>${phases[phase][1]}.</p>
+      <button data-action="agents">Agents · ${agents.summary || (agents.total?agents.total+' assignments':'Track work')} ↗</button>
       <p>${phase==='Release'?esc(shipment):rows.length?count+' of '+rows.length+(rows.length===1?' feature':' features')+' complete.':'Add a feature to start tracking this release.'}</p>
       ${rows.map(row=>`<button data-slice="${row.s.id}" data-state="${row[phase][0]}"><b>${esc(feature(row.s).name)}</b>
       <span>${marks[row[phase][0]]} ${esc(row[phase][1])}</span></button>`).join('')}
@@ -106,6 +110,7 @@ const lifecycle = (() => {
     const r = product.releases.find(r=>r.id===releaseId);
     detail.close();
     if (b.dataset.slice) return showProduct(b.dataset.slice);
+    if (b.dataset.action==='agents') return agentCenter.open({release:releaseId,phase,range:'all'});
     if (b.dataset.action==='record') {
       return form('Record shipment',`<p>${esc(r.name)} · Record a deployment that already happened. This does not deploy anything. Clear the field to remove the record.</p>`+
         field('Shipment evidence','evidence',r.shipment?.evidence,'Date, version and deployment reference',!r.shipment,true),

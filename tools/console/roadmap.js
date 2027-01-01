@@ -94,7 +94,7 @@ const roadmap = (() => {
       const side = before.includes(s) ? '← Depends on' : after.includes(s) ? 'Required by →' : '';
       const name = feature(s).name;
       return `<button data-inspect="${s.id}" aria-pressed="${chosen===s}" class="pm-card rm-item ${tone(states.get(s))} ${tracing && chosen && chosen!==s && !side?'rm-dim':''}">
-        <span><b>${esc(name)}</b> ${s.priority==='High'?'<small>↑ High</small>':''}
+        <span><b>${esc(name)}</b> ${agentLabel('scope',s.id)} ${s.priority==='High'?'<small>↑ High</small>':''}
         ${issues.has(s.id)?'<small class="rm-idea">Review</small>':''}${side?`<small class="rm-side">${side}</small>`:''}</span>
         ${list()?`<small>${esc(release(s).name)}</small>`:''}
         <span class="rm-evidence">${badge(s.delivery)}${badge(testsFor(s))}${badge(s.result)}</span>
@@ -109,13 +109,13 @@ const roadmap = (() => {
       return `<section class="rm-release pm-branch"><div class="pm-release">
         <button class="rm-toggle" data-expand="${r.id}" aria-expanded="${open}">
           <span aria-hidden="true">${open?'⌄':'›'}</span><small>R${String(index+1).padStart(2,'0')}</small>
-          <b>${esc(r.name)}</b><small class="rm-type">${esc(r.type)}</small>
+          <b>${esc(r.name)} ${agentLabel('release',r.id)}</b><small class="rm-type">${esc(r.type)}</small>
           <small>${count}/${rows.length} complete</small><progress value="${count}" max="${rows.length||1}"></progress>
           ${risks?`<span class="rm-risk" title="Needs attention">! ${risks}</span>`:''}</button>
         </div><div class="rm-children" ${open?'':'hidden'}>
         ${r.goal?`<p>${esc(r.goal)}</p>`:''}${shown.map(row).join('')}
         <div class="pm-row">${editAction('add','+ Add feature',r.id,'pm-link')}
-        ${button('focus','Release details',r.id,'pm-link')}${editAction('release','Edit release',r.id,'pm-link')}</div></div></section>`;
+        ${button('focus','Release details',r.id,'pm-link')}${button('release-agents','Agents',r.id,'pm-link')}${editAction('release','Edit release',r.id,'pm-link')}</div></div></section>`;
     };
     const {sort,reverse} = filters;
     const compare = (a,b)=>({priority:()=>byPriority(a,b),name:()=>feature(a).name.localeCompare(feature(b).name),

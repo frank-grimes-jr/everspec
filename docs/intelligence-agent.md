@@ -6,7 +6,7 @@ For example, a game might award a player twice when they retry collecting a rewa
 
 ## Start from Agents or Intelligence
 
-1. Select **Ask Intelligence Agent**. Name the AI tool or agent runtime you plan to use. Everspec calls this your *harness*. The name is a label and gives Everspec no access to the tool.
+1. In **Agents**, open **Tools → Ask Intelligence Agent**. In **Intelligence**, select **Ask Intelligence Agent** directly. Name the AI tool or agent runtime you plan to use. Everspec calls this your *harness*. The name is a label and gives Everspec no access to the tool.
 2. Choose a primary feature and up to three others. To compare releases, select all releases in **Observer settings** first.
 3. Choose **Preview request**. Read the exact text your harness will receive. Cancel and narrow the scope if it includes material you cannot share or retain.
 4. Confirm the evidence and select **Queue in Agents**. The evidence is now in local agent history. **Queued** means the request is ready. Choose [manual handoff](#use-any-chat-or-coding-harness) or [a local adapter](#connect-a-local-adapter) to start the review.

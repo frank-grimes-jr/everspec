@@ -45,6 +45,19 @@ function fixture(t) {
   return {root,folder,input,record,call,create,assign,decide,configure,draft,days:n => {offset=n*day;}};
 }
 
+test('release assignments are distinct from project-wide work with the same title', t => {
+  const {assign,folder,call,configure} = fixture(t);
+  const local = assign('one','failed',{slice:'',release:'next'});
+  assign('two','failed',{slice:''});
+  const all = call();
+  const releaseCard = all.cards.find(c=>c.release==='next');
+  assert.equal(releaseCard.samples,1);
+  assert.equal(releaseCard.releaseName,'Guilds');
+  assert.deepEqual(inspect(folder,"SELECT release, slice FROM activities WHERE release IS NOT NULL"),[{release:'next',slice:null}]);
+  configure(all,{release:'next'});
+  assert.deepEqual(call().timeline.map(t=>t.id),[local.id]);
+});
+
 test('the Observer leaves the journal untouched and counts sessions, not status events', t => {
   const {input,record,folder,call,assign} = fixture(t);
   const initial = call();

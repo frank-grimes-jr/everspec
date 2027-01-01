@@ -6,6 +6,8 @@ import { projectReader } from '../../skills/everspec/scripts/lib/documentation.m
 import { requirementCoverage } from '../../skills/everspec/scripts/lib/requirements.mjs';
 import { InputError } from './github.mjs';
 import { qualitySettings } from './quality.mjs';
+import { agentPhases } from './fleet.mjs';
+import { privateText } from './private-text.mjs';
 
 const manifest = '.everspec/requirements.json';
 const digest = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -49,7 +51,31 @@ export function workspaceFor(input) {
     sort:choice(v.sort,['priority','name','release','state']), reverse:!!v.reverse,
     mode:choice(v.mode,['map','list'])
   }));
-  return { release:id(input.release), expanded:entries(input.expanded,v=>({open:!!v.open})), views };
+  const prefs = { release:id(input.release), expanded:entries(input.expanded,v=>({open:!!v.open})), views };
+  if (input.agents!==undefined) {
+    const agent = input.agents;
+    check(Array.isArray(agent?.views) && agent.views.length<=30,'Keep up to 30 saved agent views.');
+    check(Array.isArray(agent.archived) && agent.archived.length<=10000 &&
+      agent.archived.every(seq=>Number.isSafeInteger(seq) && seq>0),'Check the archive selection.');
+    const text = (s,optional=true)=>{
+      const value = field(s,100,optional);
+      check(!privateText(value),'Keep credentials out of saved filters.');
+      return value;
+    };
+    prefs.agents = {
+      minutes:choice(agent.minutes,[0,15,30,60,120,240]),
+      archived:[...new Set(agent.archived)],
+      views:agent.views.map(v=>({
+        name:text(v?.name,false), query:text(v.query), harness:text(v.harness), scope:id(v.scope),
+        release:v.release==='*'?'*':id(v.release), attention:!!v.attention,
+        phase:choice(v.phase,['','Unassigned',...agentPhases]),
+        mode:choice(v.mode,['release','agent','board','events']),
+        state:choice(v.state,['','queued','running','review','paused','completed','failed','cancelled']),
+        range:choice(v.range,['all','current','finished','archived'])
+      }))
+    };
+  }
+  return prefs;
 }
 
 // A shipment is a human observation about a specific scope. Updating outcomes

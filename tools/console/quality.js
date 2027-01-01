@@ -26,6 +26,7 @@ async function openQuality(id='',releaseId='') {
       <h1>Quality Engineer</h1><p>${server.demo?'Demo · ':''}Release recommendation · ${qualityBadge(data.status)}</p></div>
       <div class="pm-row">${qualityAction('refresh','Refresh')}${button('validate','Validate')}</div></div>
       <div class="pm-row qe-heading"><select aria-label="Quality release" id="qe-release">${options(product.releases,data.release)}</select>
+      <button class="pm-link" data-qe="agents">Validation assignments</button>
       <small>${esc(release.type)} · ${data.rows.length} feature${data.rows.length===1?'':'s'} · Advisory only</small></div>
       ${!choose?'<article><h2>No features yet</h2><p>Add a feature to generate its first test plan.</p>'+button('focus','View release',data.release,'pm-link')+'</article>':
         `<div class="oi-layout"><div class="oi-list">${data.rows.map(({plan,report})=>
@@ -38,6 +39,7 @@ async function openQuality(id='',releaseId='') {
       if (!b) return;
       if (b.dataset.run) return openFleet('',b.dataset.run);
       if (b.dataset.qe==='refresh') return openQuality(qualitySelection);
+      if (b.dataset.qe==='agents') return agentCenter.open({release:data.release,phase:'Validate',range:'all'});
       if (b.dataset.qe==='configure') return configureQuality(choose.plan);
       if (b.dataset.qe==='evaluate') return requestQuality(choose);
     };

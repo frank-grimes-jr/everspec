@@ -343,10 +343,21 @@ async function checkConsole(demo, project, base, root) {
     await checkNavigation(page, shot);
     await page.locator('#pm-agents').click();
     await page.locator('#af-list .af-row').first().waitFor();
+    assert.equal(await page.locator('[data-mode=release]').getAttribute('aria-pressed'),'true');
+    await page.selectOption('#af-range','all');
     assert.equal(await page.locator('#af-list .af-row').count(),6);
     await shot('agents');
-    await page.click('#af-stats [data-state=failed]');
+    await page.click('#af-attention');
+    assert.ok(await page.locator('#af-list .af-row').count()>=3);
+    await page.click('#af-attention');
+    await page.click('[data-mode=agent]');
+    await page.locator('[data-group]').first().waitFor();
+    await page.click('[data-mode=board]');
+    assert.equal(await page.locator('.af-board section').count(),4);
+    await page.click('#af-filter-toggle');
+    await page.selectOption('#af-state','failed');
     assert.equal(await page.locator('#af-list .af-row').count(),3);
+    await page.selectOption('#af-state','');
     await page.click('[data-mode=events]');
     await page.selectOption('#af-harness','Codex');
     assert.equal(await page.locator('#af-list .af-row').count(),4);
@@ -389,6 +400,7 @@ async function checkConsole(demo, project, base, root) {
     await page.click('[data-tab=saved]');
     await page.click('[data-oi=restore]');
     await page.click('#pm-agents');
+    await page.click('#af-tools');
     await page.click('#af-review');
     await page.fill('#pm-editor input[name=harness]','Team harness');
     await page.click('#pm-editor .pm-primary');
@@ -562,6 +574,112 @@ async function checkLargeRoadmap(page,demo,shot) {
       assert.ok(await page.locator(selector).evaluate(el=>el.scrollWidth<=el.clientWidth),selector+' at '+width);
     }
   }
+  await checkAgentScale(page,demo,shot);
+}
+
+async function checkAgentScale(page,demo,shot) {
+  const {fleet}=await import('../tools/console/fleet.mjs');
+  const journal=fleet(null);
+  const assigned=[];
+  for (let i=0;i<50;i++) {
+    const slice='r'+(Math.floor(i/5)+1)+'f'+(i%5+1);
+    const [item]=journal({action:'assign',agent:'Builder '+i,harness:'Test adapter',title:'Restore edit '+i,
+      phase:'Build',slice,instruction:'Restore edits',outcome:'Keep changes'},'adapter').activities;
+    assigned.push(item);
+  }
+  const [done]=journal({action:'assign',agent:'Editor',harness:'Other tool',title:'Earlier edit',
+    phase:'Build',slice:'r1f1',instruction:'Retain data',outcome:'Keep changes'},'adapter').activities;
+  const report=(a,state)=>journal({action:'report',state,id:a.id,seq:a.seq,detail:'Confirmed update'},'adapter');
+  report(done,'completed');
+  await page.route('**/api/console',route=>{
+    const body=route.request().postDataJSON();
+    if (body.action==='fleet' || body.action==='request') return route.fulfill({json:journal(body)});
+    return route.fallback();
+  });
+  await page.setViewportSize({width:1440,height:850});
+  await page.goto(demo);
+  await page.click('#pm-agents');
+  await page.locator('[data-group="release-r10"]').waitFor();
+  assert.equal(await page.locator('#af-list > .af-group').count(),10);
+  assert.equal(await page.innerText('#af-attention b'),'10');
+  await shot('agents-scale');
+  await page.keyboard.press('/');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'af-search');
+  await page.keyboard.press('Escape');
+  await page.click('[data-mode=agent]');
+  assert.equal(await page.locator('[data-group]').count(),50);
+  await page.click('[data-mode=release]');
+  await page.selectOption('#af-release','r1');
+  assert.equal(await page.locator('.af-row').count(),5);
+  await page.locator('.af-row').first().click();
+  await page.keyboard.press('ArrowDown');
+  assert.match(await page.innerText('#af-inspector h2'),/Restore edit 3/);
+  await page.click('[data-section=Instructions]');
+  report(assigned[1],'running');
+  await page.locator('.af-row').first().filter({hasText:'Restore edit 1'}).waitFor({timeout:12000});
+  assert.match(await page.innerText('#af-inspector h2'),/Restore edit 3/);
+  assert.equal(await page.getAttribute('[data-section=Instructions]','aria-pressed'),'true');
+  await page.click('#af-filter-toggle');
+  await page.selectOption('#af-phase','Build');
+  await page.click('[data-do=save]');
+  await page.fill('#pm-editor [name=name]','Release one builders');
+  await page.click('#pm-editor .pm-primary');
+  await page.locator('#pm-editor').waitFor({state:'hidden'});
+  await page.click('[data-do=clear]');
+  await page.selectOption('#af-views',{label:'Release one builders'});
+  assert.equal(await page.inputValue('#af-release'),'r1');
+  await page.click('#af-add');
+  assert.equal(await page.inputValue('#pm-editor [name=release]'),'r1');
+  assert.equal(await page.inputValue('#pm-editor [name=phase]'),'Build');
+  assert.equal(await page.inputValue('#pm-editor [name=slice]'),'');
+  await page.click('#af-match button');
+  assert.equal(await page.inputValue('#pm-editor [name=agent]'),'Editor');
+  await page.click('#pm-editor [data-act=cancel]');
+  await page.click('[data-do=select]');
+  await page.locator('[data-pick]').nth(0).check();
+  await page.locator('[data-pick]').nth(1).check();
+  await page.selectOption('#af-command','pause');
+  await page.click('[data-do=bulk]');
+  assert.ok(journal().activities.every(a=>!a.request));
+  report(assigned[4],'running');
+  await page.check('#pm-editor [type=checkbox]');
+  await page.click('#pm-editor .pm-primary');
+  await page.locator('#pm-editor [role=alert]').filter({hasText:'Activity changed'}).waitFor();
+  assert.ok(journal().activities.every(a=>!a.request));
+  await page.click('#pm-editor [data-act=cancel]');
+  const changed=page.locator('[data-pick="'+assigned[4].id+'"]');
+  await changed.uncheck();
+  await changed.check();
+  await page.selectOption('#af-command','pause');
+  await page.click('[data-do=bulk]');
+  await page.check('#pm-editor [type=checkbox]');
+  await page.click('#pm-editor .pm-primary');
+  await page.locator('#pm-editor').waitFor({state:'hidden'});
+  assert.equal(journal().activities.filter(a=>a.request==='pause' && a.state==='running').length,2);
+  await page.click('#af-attention');
+  assert.equal(await page.locator('.af-row').count(),2);
+  await page.click('#af-inspector [data-go=Timeline]');
+  assert.equal(await page.getAttribute('[data-section=Timeline]','aria-pressed'),'true');
+  await page.selectOption('#af-range','finished');
+  await page.click('[data-do=archive]');
+  await page.locator('.af-row').waitFor({state:'detached'});
+  await page.selectOption('#af-range','archived');
+  assert.match(await page.innerText('#af-list'),/Earlier edit/);
+  await page.click('[data-do=archive]');
+  await page.locator('.af-row').waitFor({state:'detached'});
+  await page.selectOption('#sd-track select','r1');
+  await page.click('#sd-track [data-phase=Build]');
+  await page.click('#sd-detail [data-action=agents]');
+  assert.equal(await page.inputValue('#af-phase'),'Build');
+  assert.equal(await page.inputValue('#af-release'),'r1');
+  for (const width of [768,390,320]) {
+    await page.setViewportSize({width,height:800});
+    await page.locator('.af-row').first().click();
+    await page.locator('#af-inspector').waitFor();
+    assert.ok(await page.locator('#product-map').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await page.click('#af-inspector [data-do=close]');
+    await page.locator('#af-list').waitFor();
+  }
 }
 
 async function checkProduct(page, base, shot, root) {
@@ -667,18 +785,23 @@ async function checkProduct(page, base, shot, root) {
   await secondTab.click('#pm-editor .pm-primary');
   await secondTab.locator('#pm-editor [role=alert]').filter({hasText:/Activity changed/}).waitFor();
   await secondTab.close();
+  await click('#af-tools');
   await click('#af-audit');
   await page.check('#pm-editor [type=checkbox]');
   await save();
   await page.reload();
   await click('#pm-agents');
+  await click('#af-tools');
   await page.getByText('Immutable history',{exact:true}).waitFor();
+  await click('[data-section=Timeline]');
   const queuedBuild = await page.locator('[data-restore]').first().getAttribute('data-restore');
   assert.equal(queuedBuild,'3'); // The quality assignment and its evaluation occupy the first two events.
   await click('[data-restore]');
   await field('reason').fill('Incorrect status.');
   await save();
+  await click('[data-section=Timeline]');
   assert.ok((await page.innerText('#af-inspector')).includes('Rolled back to #'+queuedBuild));
+  await click('[data-section=Overview]');
   await click('#af-inspector [data-act=feature]');
   await click('[data-act=criterion]');
   assert.match(await page.innerText('#rq-read'),/The merchant offers a treasure map/);

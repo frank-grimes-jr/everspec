@@ -113,6 +113,7 @@ function listReleases() {
         ${r.goal ? `<p>${esc(r.goal)}</p>` : ''}
         <div class="oi-context" data-release-insight="${esc(r.id)}" hidden></div>
         <div class="pm-release-summary">${items.length ? rollup(items) : '<small>No features yet</small>'}</div>
+        <button data-act="release-agents" class="pm-link" data-id="${r.id}">Agent activity ${agentLabel('release',r.id)}</button>
         <div class="pm-row">${button('focus','View features',r.id,'pm-link')}${editAction('add','+ Add feature',r.id)}</div>
       </article>`;
     }).join('')}</div>`;
@@ -163,6 +164,7 @@ function renderProduct() {
   if (product) paintSignals();
   if (find('rm-root')) roadmap.bind();
   if (find('ax-root')) components.bind();
+  paintAgentCounts();
   workspace.restore(saved);
 }
 function refreshProgress() {
@@ -222,6 +224,7 @@ function syncProduct(data) {
     }
     if (validation.size) checkedAt = data.lastRun.at;
   }
+  if (fleetSummary) acceptFleet(fleetSummary,true);
   renderProduct();
 }
 const productReady = api('product').then(syncProduct).catch(err => {
@@ -502,6 +505,8 @@ productView.onclick = event => {
     case 'qa': return handoff(s,'qa');
     case 'quality': return openQuality(id);
     case 'agents': return openFleet(id);
+    case 'workload': return agentCenter.open({mode:'agent',release:id || ''});
+    case 'release-agents': return agentCenter.open({release:id,range:'all'});
     case 'intelligence': return openIntelligence(id);
     case 'validate': return open(false);
     case 'github': return open(true);

@@ -126,7 +126,7 @@ function observerPanel() {
     ${runs ? `<h3>Local validation history · ${Math.min(config.days,config.retention)} days</h3>
       <p>${runs.runs} completed run${runs.runs === 1 ? '' : 's'} · ${runs.passed} passed · ${runs.failed} failed · ${runs.review} need review</p>
       <p>Counts include all saved criterion versions${config.release ? ' linked to this release at the time of each run' : ''}. Historical results cannot verify a current check.</p>` : ''}
-    <h3>Recent assignments</h3>${timeline.slice(0,12).map(row => evidenceRow(row,true)).join('') || '<p>No activity in scope.</p>'}
+    <div class="pm-row"><h3>Recent assignments</h3>${button('workload','Agent workload',config.release,'pm-link')}</div>${timeline.slice(0,12).map(row => evidenceRow(row,true)).join('') || '<p>No activity in scope.</p>'}
     <h3>Review history · ${config.retention} days</h3>
     ${history.map(e => `<div class="oi-row"><span>${esc(insights.cards.find(c => c.id === e.id)?.name || e.id.slice(0,8))} · ${intelLabels[e.kind]} · ${esc(e.action)}</span><small>${esc(fleetTime(e.at))}</small></div>`).join('') || '<p>No recorded decisions.</p>'}</article>`;
 }

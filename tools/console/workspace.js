@@ -78,6 +78,11 @@ const workspace = (() => {
       return;
     }
     if (event.target.closest('input,textarea,select,[contenteditable]') || event.key!=='/') return;
+    if (selected===agentsPage && find('af-workspace')) {
+      event.preventDefault();
+      event.stopPropagation();
+      return agentCenter.search();
+    }
     if (!find('rm-query') && selected!==architecturePage) return;
     event.preventDefault();
     event.stopPropagation();

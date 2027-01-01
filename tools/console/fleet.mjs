@@ -14,9 +14,10 @@ const states = ['queued','running','paused','review','completed','failed','cance
 const terminal = new Set(['completed','failed','cancelled']);
 const requests = { running:['pause','cancel'], paused:['resume','cancel'], queued:['cancel'], review:['resume','cancel'] };
 const sources = ['operator','adapter','runner'];
+export const agentPhases = Object.freeze(['Plan','Design','Build','Validate','Release','Observe']);
 const eventFields = new Set(['seq','previous','at','source','kind','detail','id','state','assignment','target','reason','request','digest','finding']);
 eventFields.add('evaluation');
-const assignmentFields = new Set(['agent','harness','title','instruction','outcome','source','session','slice','fingerprint','review','quality']);
+const assignmentFields = new Set(['agent','harness','title','instruction','outcome','source','session','slice','release','phase','fingerprint','review','quality']);
 function requireValue(condition, message = problem) {
   if (!condition) throw new InputError(message);
 }
@@ -96,6 +97,8 @@ function checkRecord(event, item) {
   }
   requireValue(typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id) && states.includes(state));
   if (assignment !== undefined) {
+    if (assignment?.phase !== undefined) requireValue(agentPhases.includes(assignment.phase));
+    if (assignment?.release!==undefined) requireValue(!assignment.slice && /^[a-zA-Z0-9_-]{1,64}$/.test(assignment.release));
     requireValue(assignment && Object.entries(assignment).every(([k,v]) =>
       assignmentFields.has(k) && typeof v === 'string' && v.length > 0 && v.length <= (k === 'quality' ? 10000 : k === 'review' ? 6000 : 500)));
   }
@@ -186,6 +189,15 @@ function transition(view, body, source) {
       assignment.review = body.review;
     }
     if (body.slice) assignment.slice = clean(body.slice,64);
+    if (action==='assign' && body.release) {
+      requireValue(!body.slice && typeof body.release==='string' && /^[a-zA-Z0-9_-]{1,64}$/.test(body.release),
+        'Choose a release or a feature within a release.');
+      assignment.release=body.release;
+    }
+    if (action==='assign' && body.phase!==undefined && body.phase!=='') {
+      requireValue(agentPhases.includes(body.phase),'Choose a supported lifecycle phase.');
+      assignment.phase = body.phase;
+    }
     if (body.fingerprint) {
       requireValue(typeof body.fingerprint === 'string' && /^[a-f0-9]{64}$/.test(body.fingerprint),'Invalid handoff digest.');
       assignment.fingerprint = body.fingerprint;

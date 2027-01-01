@@ -38,7 +38,7 @@ function checksFor(slice,items,latest) {
 }
 
 // An activity is one sample regardless of how many reports or retries it contains.
-// Only explicit feature links join activity to a release. Unlinked work stays project-wide.
+// Only explicit feature or release links join activity to a release.
 export function observe({snapshot, journal, lastRun, registry, config, now, repo, decisions=new Map()}) {
   const { product, items } = snapshot;
   const since = now - config.days * day;
@@ -71,11 +71,14 @@ export function observe({snapshot, journal, lastRun, registry, config, now, repo
       continue;
     }
     if (a.slice && !byScope.has(a.slice)) continue;
-    if (config.release && byScope.get(a.slice)?.release !== config.release) continue;
+    if (a.release && !releases.has(a.release)) continue;
+    if (config.release && (byScope.get(a.slice)?.release ?? a.release) !== config.release) continue;
     const label = safeLabel(a.title,'');
     if (!a.slice && !label) continue;
-    const key = a.slice ? 'slice/'+a.slice : 'task/'+fingerprint(label.toLowerCase());
-    if (!groups.has(key)) groups.set(key,{name:label,checks:[],ids:[],work:[],releaseName:'Project-wide'});
+    const prefix = a.release ? 'release/'+a.release+'/' : '';
+    const key = a.slice ? 'slice/'+a.slice : prefix+'task/'+fingerprint(label.toLowerCase());
+    if (!groups.has(key)) groups.set(key,{name:label,checks:[],ids:[],work:[],release:a.release,
+      releaseName:a.release ? safeLabel(releases.get(a.release).name,'Release') : 'Project-wide'});
     const session = fingerprint([a.harness,a.session]).slice(0,16);
     const row = { id:a.id, seq:a.seq, at:a.at, started:a.started, source:a.source, state:a.state, session,
       agent:safeLabel(a.agent,'Agent'), harness:safeLabel(a.harness,'Local tool') };

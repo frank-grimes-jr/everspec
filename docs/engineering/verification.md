@@ -9,6 +9,10 @@ Run `tests/start.test.mjs` with `EVERSPEC_TEST_BROWSER=1` to exercise the naviga
 
 ## Agent Command Center
 
+The current walkthrough shows the launcher’s Reliable drafts demo. The browser test in `tests/start.test.mjs` uses synthetic adapter reports from 50 active agents across 10 releases. It checks release and workload grouping, keyboard navigation, selection during a background update, saved views, assignment suggestions, confirmed batch requests, archiving, tracker links and narrow screens down to 320 pixels. `tests/agent-center.test.mjs` checks the signal and workload rules. `tests/intelligence.test.mjs` checks that release-wide work stays distinct from project-wide work with the same title.
+
+### Earlier support desk walkthrough
+
 The support desk walkthrough uses a disposable launcher project, local HTTP checks and synthetic reports submitted through `tools/agent.mjs`. After the overdue alert failed, the browser requested a pause on the linked repair. The adapter saw a pending request while the task was running. Its paused report enabled the resume control. The site displayed both activity and event views independently of the four product walkthrough steps. Both views and their full-size links loaded at 320, 390, 768, 830, 1024 and 1400 pixels.
 
 On 2026-12-28, Node.js 24.17.0 and Playwright Core 1.62.1 on Windows exercised the launcher with disposable projects. A second browser tab could not replace a newer activity report. Markup in a report appeared as text. The viewer rejected a foreign origin, tokens belonging to the launcher and demo, and an operator update claiming the local runner as its source. The shared map omitted the activity ID and Command Center.

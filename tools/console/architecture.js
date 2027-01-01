@@ -106,6 +106,7 @@ const components = (() => {
       <h3>Quality Engineer</h3><div id="ax-quality">${connected.length?'Checking linked features…':'No linked features in this scope.'}</div>`;
     else content = `<p>${esc(item.summary || 'No component description yet.')}</p>
       <article>${connected.length} mapped · ${adjacent.length} through dependencies
+      ${connected.length?`<p><button class="pm-link" data-ax="agents">Agent activity ${agentLabel('component',item.id)}</button></p>`:''}
       ${connected.slice(0,4).map(s=>`<p>${button('feature',feature(s).name,s.id,'pm-link')} ${badge(s.result)}</p>`).join('')}</article>
       ${item.paths?.length?`<article><h3>${item.resource?'Declaration':'Paths'}</h3>${item.paths.map(path=>`<code>${esc(path)}</code>`).join('')}</article>`:''}
       ${related.length?`<article><h3>Dependencies</h3>${related.slice(0,6).map(([id,kind])=>`<p>${pick(id,index.get(id).label)} <small>${esc(kind)}</small></p>`).join('')}</article>`:''}`;
@@ -164,7 +165,7 @@ const components = (() => {
       const count = scopes.filter(s=>lookup.get(s).mapped.has(n.id)).length;
       return `<button data-node="${esc(n.id)}" aria-pressed="${node===n.id}" class="ax-node ${kind} ${(sliceId||releaseId)&&!kind?'ax-muted':''}">
         <span class="pm-row"><small>${esc(n.kind)}${count?' · '+count+' linked':''}</small>${symbol(kind)}</span>
-        <b>${esc(n.label)}</b>${infra?`<small>${esc(n.paths[0])}</small>`:''}</button>`;
+        <b>${esc(n.label)}</b>${agentLabel('component',n.id)}${infra?`<small>${esc(n.paths[0])}</small>`:''}</button>`;
     }).join('')}</div></section>`).join('');
     const modes = ['Layers','Impact','Infrastructure',...(graph.flows?.length?['Flows']:[]),'Graph'];
     return `<div id="ax-root"><div class="pm-row"><h1>Architecture</h1><div class="ws-modes">${modes.map(m=>
@@ -216,6 +217,7 @@ const components = (() => {
       if (!b) return;
       const {view:next,node:key,ax,axTab,cell} = b.dataset;
       if (next) return open(next);
+      if (ax==='agents') return agentCenter.open({component:node,release:releaseId,range:'all'});
       if (key) {
         node = key;
         tab = cell?'Features':'Overview';
@@ -238,5 +240,5 @@ const components = (() => {
     renderProduct();
     productView.querySelector('[data-node="'+CSS.escape(prior)+'"]')?.focus({preventScroll:true});
   }
-  return {html,bind,open,trace,forRelease,state,restore,close};
+  return {html,bind,open,trace,forRelease,state,restore,close,impact};
 })();

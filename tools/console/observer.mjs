@@ -66,8 +66,8 @@ export function observer(folder,journal,clock=Date.now) {
     if (polling && version === body.version && cache.version === version && now-cache.at < 60000)
       return { unchanged:true };
     // Cache only the fields used for analysis, never prompts, event details or raw sessions.
-    const activities = view.activities.filter(a=>!a.quality).map(({id,seq,at,source,state,session,agent,harness,slice,title,started,events,review,finding}) =>
-      ({id,seq,at,source,state,session,agent,harness,slice,review,finding,title:slice ? undefined : title,started:started ?? events[0].at}));
+    const activities = view.activities.filter(a=>!a.quality).map(({id,seq,at,source,state,session,agent,harness,slice,release,title,started,events,review,finding}) =>
+      ({id,seq,at,source,state,session,agent,harness,slice,release,review,finding,title:slice ? undefined : title,started:started ?? events[0].at}));
     cache = { policy,version,at:now,head:view.head,view:{head:view.head,activities} };
     const history = state.history.filter(e => e.at >= now-config.retention*day);
     const decisions = new Map(history.map(e => [e.id,e]));

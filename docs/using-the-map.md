@@ -6,7 +6,7 @@ When you open a project through `npm start`, expand a release in **Overview** to
 
 The [release tracker](project-console.md#track-a-release) stays under the project bar. Choose a release and click any phase to investigate its status. **Build**, **Validate**, **Release** and **Observe** each use separate evidence.
 
-Choose **Agents** to open the [Agent Command Center](project-console.md#agent-command-center). From a feature, **Agent activity** filters the list to that feature and release. Follow an assignment back to the feature by selecting its name in the details panel.
+Choose **Agents** to open the [Agent Command Center](project-console.md#agent-command-center). The sidebar count shows assignments that need attention across the project. Open **Agent activity** from a feature, component or release phase to narrow the list. Follow an assignment back to its feature by selecting the name in **Overview**.
 
 Choose **Architecture** to [trace feature impact](project-console.md#trace-a-feature-through-architecture) in **Layers**, **Impact** or **Infrastructure**. Choose **Graph** for the technical viewer or press **/** to search it. Use **Overview** in the [project sidebar](project-console.md#navigate-a-project) to return to the product map. **Ctrl+K** (**⌘K** on Mac) searches the project. **More** holds additional tools such as Docs and Export. Standalone maps open directly in the technical viewer.
 

@@ -118,9 +118,27 @@ The launcher stores the product and stories beside the criteria in the optional 
 
 ## Agent Command Center
 
-Open **Agents** for the project or **Agent activity** on a feature. **Activities** shows the latest state of each assignment. **Event viewer** shows individual changes in reverse order. Filter by state, harness or feature, search for an agent, or select a session to see related work. The page refreshes every four seconds while visible. The demo uses temporary example assignments.
+Open **Agents**. **By release** starts with current work grouped by release and feature. Choose **Needs attention** to narrow it to assignments that may need a decision. Select a task to see what happened, why it was flagged and what to check next. On a phone, close the details to return to the list.
 
-![Agent Command Center with six assignments and a running investigation linked to Overdue alerts](ai-native/agent-command-center.png)
+![The Reliable drafts release with three current assignments and details for Protect newer edits](ai-native/agent-command-center.png)
+
+The sidebar counts each flagged assignment once across the whole project. **Needs attention** counts only assignments matching your filters. It includes failures, unsuccessful evaluations, reviews, pauses, pending requests, blocked features or prerequisites, possible overlapping edits and running tasks with no report for 30 minutes. Planned prerequisites remain visible under **Dependencies** without raising an alert. Adjust or disable the timer in **Tools**. A quiet agent may still be working. Check with the harness before intervening.
+
+| To answer this question | Open |
+| --- | --- |
+| Who is working on this feature? | Choose **Agent activity** from the feature or a mapped component. Open a phase on the release tracker for work in that phase. |
+| Can another agent help? | Choose **By agent**. Each name and harness pair has its own workload. The details show project totals even when you filter the list. |
+| Where is work waiting? | Choose **Board**. The columns reflect the latest reports. Choose **All work** to include completed assignments. |
+| Could two agents be editing the same area? | Open **Dependencies** for prerequisites and related work. Running Build or Design tasks can overlap on a feature, mapped component or path. Compare the tasks before assuming a conflict. |
+| Did the result pass? | Open **Evidence** for the specific report and current feature checks. Use **Timeline** for the task's earlier reports, or **Events** for the project history. |
+
+Press `/` to search for a task, agent or session. Use the arrow keys in the list and Escape to close details. **Filters → Save view** keeps a useful combination of filters in this project's local workspace. While visible, the page checks for updates every four seconds and keeps your selection. Drag the details divider or use the left and right arrow keys on it to adjust its width.
+
+### Track or manage work
+
+Choose **Track activity** for the project, an entire release or one feature. Selecting a phase links the work to that stage of the selected release. Older assignments without a known phase remain **Unassigned**. Agent reports never change the release's delivery or validation status.
+
+When choosing an agent, Everspec can suggest someone who previously reported completing work in the selected phase. It excludes agents with flagged work, favors fewer open assignments and uses feature experience to break ties. Selecting a suggestion fills in the agent and harness. Confirm availability separately. Related Intelligence recommendations open from the assignment.
 
 | Source | How work appears | Available controls |
 | --- | --- | --- |
@@ -132,22 +150,23 @@ An assignment stores the agent and harness names, a session reference, instructi
 
 **Completed** describes the reported task. Product outcome, validation and independent verification remain separate. A failed check makes a local run **Failed**. A finished run with outstanding manual checks and no failures shows **Needs review**. An unexpected process exit can leave the last reported state visible. Confirm with the harness before acting on an old event.
 
+Choose **Select** for several assignments, then **Review action**. Check the eligible tasks and skipped count before confirming. Each adapter request is recorded separately and may still need acknowledgment. If a request fails partway through, check which requests were recorded before retrying. **Archive** hides finished assignments from ordinary lists and attention counts. Choose **Archived** to restore them. The event history remains available.
+
 ### Follow a failed check into a session
 
-In the [support desk example](#follow-a-feature-from-plan-to-evidence), validation reports that the escalation flag is missing. The screenshots use simulated reports sent through the local adapter. **Explore demo** uses a separate draft editor with its own assignments.
+In **Explore demo**, the draft editor loses a newer edit when two tabs save. The demo uses temporary assignments.
 
-1. Open **Agents** and choose **Failed** to find the validation run. Select **All activities** to see the work that followed.
-2. Open **Restore overdue alerts**. Check the assigned outcome and instructions. Select the feature name to return to **Overdue alerts** in the **Escalation** release.
-3. The reviewer needs a decision on which time zone to use. In the running activity, choose **Request pause** and confirm. The state stays **Running** while the adapter processes the request.
-4. Open **Event viewer** and filter by **Overdue alerts**. The operator request and the adapter’s **Paused** report are separate events. Select the session to inspect related events, or expand **Correlation IDs** for the activity and event references.
+1. Open **Agents → Needs attention** and choose **Replay concurrent saves**. Read the failure report and open **Evidence**.
+2. Turn off **Needs attention**. Open **Protect newer edits** and check **Instructions** to see how the storage builder plans to fix the failure.
+3. Open **Events** to compare the failure and the repair. Select a report, then open **Timeline**. Choose the session to see related events or expand **Correlation IDs** for the activity and event references.
 
-![Event viewer showing the operator’s pause request and the adapter’s confirmation for the same assignment](ai-native/agent-events.png)
+![The concurrent save failure and the new repair assignment in Events](ai-native/agent-events.png)
 
 ### Protect and restore history
 
-Open **History** to inspect the verified event count and latest digest. Store a copy of the digest outside the project for independent comparison. **Enable immutable mode** permanently marks old and new event files read-only in that project. Test it in a disposable project first. This local control cannot prevent someone with filesystem privileges from replacing the journal and its head together. It provides no authenticated operator identity or compliance retention guarantee.
+Open **Tools → History** to inspect the verified event count and latest digest. Store a copy of the digest outside the project for independent comparison. **Enable immutable mode** permanently marks old and new event files read-only in that project. Test it in a disposable project first. This local control cannot prevent someone with filesystem privileges from replacing the journal and its head together. It provides no authenticated operator identity or compliance retention guarantee.
 
-For a manually tracked activity, open its latest record in **Activities** and select **Roll back to this event** on the timeline. Check the previous agent, instructions, outcome and state. Enter a reason and confirm. The restoration appends an event and preserves the earlier versions, including in immutable mode. It cannot rewind an external harness, undo a deployment, change validation evidence or restore code. Use the repository's own recovery process for code changes.
+For a manually tracked activity, open its latest record and select **Roll back to this event** in **Timeline**. Check the previous agent, instructions, outcome and state. Enter a reason and confirm. The restoration appends an event and preserves the earlier versions, including in immutable mode. It cannot rewind an external harness, undo a deployment, change validation evidence or restore code. Use the repository's own recovery process for code changes.
 
 The launcher stores summaries as plain text under `.everspec/agent-events/` with a separate `.everspec/agent-head.json` in the project. Back up both together. Keep credentials, private prompts and customer data out of summaries. A supplied session reference is hashed with the harness name. Use an opaque alias. A blank reference generates a new correlation ID. The launcher excludes the journal from map exports. Existing [skill attribution](skill-attribution.md), build outcomes and verification receipts retain their own history. Earlier turns cannot be reconstructed from them.
 
@@ -173,7 +192,7 @@ $task = @{
 $run = $task | ConvertTo-Json -Compress | node tools/agent.mjs $project | ConvertFrom-Json
 ```
 
-Use the optional `slice` ID from **Correlation IDs** to bind the activity to a feature and use its saved outcome. To start an existing queued assignment instead, send `claim` with its `id`, current event number as `seq`, exact `agent` and `harness`, and the preview's `fingerprint` when present. Claiming transfers updates to the adapter.
+Use the optional `slice` ID from **Correlation IDs** to bind the activity to a feature and use its saved outcome. For release-wide work, supply a `release` ID instead. Set `phase` to Plan, Design, Build, Validate, Release or Observe when known. To start an existing queued assignment instead, send `claim` with its `id`, current event number as `seq`, exact `agent` and `harness`, and the preview's `fingerprint` when present. Claiming transfers updates to the adapter.
 
 ```powershell
 $status = @{ action = 'status'; id = $run.id } | ConvertTo-Json -Compress |
@@ -195,7 +214,7 @@ Open **Intelligence** in the project header or follow a recommendation on a feat
 
 [Review a draft and use it in your product](intelligence.md) with a single file, Git patch or draft PR request. The linked repository stays read-only in Everspec.
 
-Choose **Ask Intelligence Agent** in either workspace for a [review with your harness](intelligence-agent.md). Confirm the evidence and track the assignment in **Agents**. A connected adapter can claim the request and return a finding. Manual handoffs work with any tool that can return JSON.
+Choose **Tools → Ask Intelligence Agent** in **Agents**, or **Ask Intelligence Agent** in **Intelligence**, for a [review with your harness](intelligence-agent.md). Confirm the evidence and track the assignment in **Agents**. A connected adapter can claim the request and return a finding. Manual handoffs work with any tool that can return JSON.
 
 ## Inspect a commit
 

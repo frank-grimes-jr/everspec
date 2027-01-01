@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Agent Command Center
+
+- Open **Needs attention** to see what needs a decision, why it matters and where to look next. Browse current work by release, by agent or on a status board. Inspect evidence, dependencies and history on demand.
+- Follow a release phase or feature to its assignments. Save filters, review possible overlaps, and compare local assignment history and workload before choosing an agent.
+- Review a batch of adapter requests before sending it. Archive finished work without removing its history.
+
 ### Product map, Architecture and release progress
 
 - Browse releases vertically, filter features, save views and inspect dependencies across releases. **List** keeps your filters and **Tree** opens the original layout.

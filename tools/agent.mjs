@@ -20,12 +20,13 @@ try {
   const message = JSON.parse(raw);
   const { action, id } = message;
   if (!['assign','claim','status','report'].includes(action)) throw new InputError('Expected assign, claim, status or report.');
-  if (action === 'assign' && message.slice) {
+  if (action === 'assign' && (message.slice || message.release)) {
     const graph = JSON.parse(fs.readFileSync(path.join(root,'everspec/graph.json'),'utf8'));
     const { product } = readProduct(root,graph);
     const slice = product.slices.find(s => s.id === message.slice);
-    if (!slice) throw new InputError('Unknown feature scope.');
-    message.outcome = product.features.find(f => f.id === slice.feature).outcome;
+    if (message.slice && !slice) throw new InputError('Unknown feature scope.');
+    if (message.release && !product.releases.some(r=>r.id===message.release)) throw new InputError('Unknown release.');
+    if (slice) message.outcome = product.features.find(f => f.id === slice.feature).outcome;
   }
   if (action==='claim') {
     const current = journal();

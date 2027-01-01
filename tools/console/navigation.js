@@ -68,6 +68,10 @@ const projectNav = (() => {
   count.id = 'ec-count';
   count.hidden = true;
   nav.querySelector('#pm-intelligence').append(count);
+  const flags = el('span');
+  flags.id = 'af-count';
+  flags.hidden = true;
+  nav.querySelector('#pm-agents').append(flags);
   function select(id) {
     nav.querySelector('[aria-current]')?.removeAttribute('aria-current');
     nav.querySelector('#pm-'+id).setAttribute('aria-current','page');

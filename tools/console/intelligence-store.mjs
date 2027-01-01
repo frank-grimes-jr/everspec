@@ -149,6 +149,7 @@ function validationHistory(db,config,now) {
 // Record only identifiers, digests and measures. No free-form labels, instructions, drafts or findings.
 function capture(db,{activities,head,cards,snapshot},config,now,cleared) {
   const scopes = new Map(snapshot.product.slices.map(s=>[s.id,s]));
+  const releases = new Set(snapshot.product.releases.map(r=>r.id));
   const start = Math.max(cleared,now-Math.min(config.days,config.retention)*day);
   const activity = db.prepare(`INSERT INTO activities VALUES(?,?,?,?,?,?,?,?,?,?,?)
     ON CONFLICT(id) DO UPDATE SET seq=excluded.seq,at=excluded.at,session=excluded.session,
@@ -158,13 +159,13 @@ function capture(db,{activities,head,cards,snapshot},config,now,cleared) {
   for (const a of activities) {
     const s = scopes.get(a.slice);
     if (a.at < start || a.at > now || a.source === 'runner' || (a.slice && !s) ||
-        (config.release && config.release !== s?.release)) continue;
+        (a.release && !releases.has(a.release)) || (config.release && config.release !== (s?.release ?? a.release))) continue;
     if (a.review) {
       if (a.finding) finding.run(a.id,a.seq,a.at,a.slice,a.finding.kind,fingerprint(a.finding));
       continue;
     }
     activity.run(a.id,a.seq,a.at,a.started,fingerprint([a.harness,a.session]),fingerprint([a.harness,a.agent]),
-      a.source,a.state,s?.id ?? null,s?.feature ?? null,s?.release ?? null);
+      a.source,a.state,s?.id ?? null,s?.feature ?? null,s?.release ?? a.release ?? null);
   }
   const previous = db.prepare('SELECT evidence FROM observations WHERE id=? ORDER BY seq DESC LIMIT 1');
   const recommend = db.prepare('INSERT INTO recommendations VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id,signature) DO NOTHING');
