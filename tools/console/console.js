@@ -9,7 +9,8 @@ function el(tag, text, cls) {
   if (cls) node.className = cls;
   return node;
 }
-document.head.append(el('style', css));
+const viewerStyle = el('style', css);
+document.head.append(viewerStyle);
 const headers = { 'Content-Type':'application/json', 'x-everspec-token':server.token };
 async function api(action, data = {}, signal) {
   const response = await fetch('/api/console', { method:'POST', headers, body:JSON.stringify({ action, ...data }), signal });
@@ -99,7 +100,9 @@ async function open(git) {
     else { view(); cards(); }
   }
 }
-map.on('beforeReload', event => { if (active || editing || dialog.open) event.defer = true; });
+let planChanged = false;
+find('ec-setup').addEventListener('input',()=>{ planChanged = true; });
+map.on('beforeReload', event => { if (active || planChanged || dialog.open) event.defer = true; });
 const validateButton = map.addHeaderButton({ id:'btn-validate', label:'Validate', title:'Validate application behavior',
   svg:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>', onClick:() => open(false) });
 const gitButton = map.addHeaderButton({ id:'btn-github', label:'GitHub', title:'GitHub commits and diffs',
@@ -216,6 +219,7 @@ const names = { queued:'Queued', running:'Running', passed:'Passed', failed:'Fai
 const rows = new Map();
 find('ec-watch').onclick = () => { dialog.close(); showProduct(); };
 function view() {
+  planChanged = false;
   editing = false;
   find('ec-setup').hidden = true;
   find('ec-results').hidden = false;

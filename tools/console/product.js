@@ -73,18 +73,11 @@ function rollup(slices) {
   return `<div class="pm-progress">${states.map((state,i) => `<i class="${tone(state)}" title="${esc(feature(slices[i]).name)} · ${levels[state]}"></i>`).join('')}</div>
     <small>${count} of ${states.length} complete${issues ? ` · ${issues} ${issues === 1 ? 'needs' : 'need'} attention` : ''}</small>`;
 }
-function overview() {
+function productTree() {
   const { releases, slices } = product;
-  const used = new Set(slices.flatMap(s => links(s).map(r => r.id)));
-  const remaining = requirements.filter(r => !used.has(r.id)).length;
-  const count = product.features.length;
-  return `<div class="pm-row pm-tools"><div><h1>Product map</h1><p>${count ? count + (count === 1 ? ' feature' : ' features') + ' across ' + releases.length + (releases.length === 1 ? ' release' : ' releases') : 'Start with one feature your users can try.'}
-      ${remaining ? editAction('suggest',remaining + (remaining === 1 ? ' unassigned criterion' : ' unassigned criteria'),'','pm-link') : ''}</p></div>
-    <div class="pm-row">${editAction('release','+ Add release')}${editAction('add','+ Add feature','','pm-primary')}</div></div>
-    <div class="oi-context" data-insight="" hidden></div>
-    <div class="pm-tree">
+  return `<div class="pm-tree">
     <div class="pm-root">
-      <div class="pm-row">${eyebrow(server.demo ? 'Demo product' : 'Product')}${editAction('vision','Edit vision','','pm-link')}</div>
+      ${eyebrow(server.demo ? 'Demo product' : 'Product')}
       <h2>${esc(graph.project.name)}</h2><p>${esc(product.vision || 'Describe the change you want to make for your users.')}</p>
       ${slices.length && releases.length > 1 ? rollup(slices) : ''}
     </div>
@@ -99,8 +92,7 @@ function overview() {
         ${editAction('add',scoped.length ? '+ Add feature' : '+ Add first feature',r.id,'pm-add')}</div></section>`;
       }).join('')}
     </div></div></div>
-    <div class="pm-key">${[['planned','Planned'],['building','In progress'],['complete','Complete'],['review','Needs review'],['failed','Failed or blocked']].map(([s,label]) => `<span class="pm-badge ${tone(s)}">${label}</span>`).join('')}</div>
-    <p class="pm-foot">Complete means built, validated and outcome met.${checkedAt ? ' Last local validation ' + esc(new Date(checkedAt).toLocaleString()) + '.' : ''}</p>`;
+    <div class="pm-key">${[['planned','Planned'],['building','In progress'],['complete','Complete'],['review','Needs review'],['failed','Failed or blocked']].map(([s,label]) => `<span class="pm-badge ${tone(s)}">${label}</span>`).join('')}</div>`;
 }
 function listReleases() {
   return `<div class="pm-row pm-tools"><div><h1>Releases</h1><p>Choose a release to see its features and progress.</p></div>

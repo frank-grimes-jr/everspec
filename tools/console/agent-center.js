@@ -14,6 +14,7 @@ const agentCenter = (() => {
   const defaults={mode:'release',range:'current',state:'',scope:'',release:'',phase:'',query:'',harness:'',attention:false};
   let view={...defaults}, tab=tabs[0], selectedId='', seq=0, current, visible=[], matches=[];
   let selecting=false, narrowOpen=false, panel='', size=420, limit=60, message='', initialTop;
+  let initialDetail;
   const folded=new Map(), checks=new Map();
   const choice=(rows,value)=>options(Object.entries(rows).map(([id,name])=>({id,name})),value);
   const phaseOptions=value=>options([...phases,'Unassigned'].map(id=>({id,name:id})),value);
@@ -308,7 +309,8 @@ const agentCenter = (() => {
     if (oldInspector.dataset.selected===previous) {
       oldInspector.scrollTop=scroll;
       for (const d of oldInspector.querySelectorAll('details')) d.open=opened.includes(d.querySelector('summary')?.textContent);
-    } else oldInspector.scrollTop=0;
+    } else oldInspector.scrollTop=initialDetail || 0;
+    initialDetail=undefined;
     if (find('af-grip')) bindGrip();
     renderBulk();
     find('af-message').textContent=message;
@@ -530,5 +532,15 @@ const agentCenter = (() => {
     if (view.mode==='events') seq=0;
     selectedId=id;tab=tabs[0];draw();
   }
-  return {open,mount,draw,match,updated,phases,search};
+  function snapshot() {
+    return {view,tab,selectedId,seq,narrowOpen,panel,size,limit,groups:[...folded],
+      detail:find('af-inspector')?.scrollTop};
+  }
+  function resume(saved,top) {
+    ({view,tab,selectedId,seq,narrowOpen,panel,size,limit}=saved);
+    for (const [key,value] of saved.groups) folded.set(key,value);
+    initialTop=top;
+    initialDetail=saved.detail;
+  }
+  return {open,mount,draw,match,updated,phases,search,snapshot,resume};
 })();

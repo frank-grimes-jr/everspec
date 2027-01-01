@@ -10,11 +10,13 @@ import { observer } from './observer.mjs';
 import { withIntelligence } from './intelligence-store.mjs';
 import { fleet } from './fleet.mjs';
 import { qualityDesk } from './quality.mjs';
+import { viewerSources } from './live.mjs';
 
 const demo = process.argv.includes('--demo');
 const folder = path.resolve('..', '.everspec');
 const file = path.join(folder, 'console.json');
-const read = name => fs.readFileSync(new URL(name, import.meta.url), 'utf8');
+const sources = viewerSources();
+let replacing = false, requests = 0;
 let busy = false, sample = {};
 const journal = fleet(demo ? null : folder);
 const intelligence = observer(demo ? null : folder,journal);
@@ -107,6 +109,8 @@ async function handle(req, res, graph) {
   res.setHeader('Content-Type', 'application/json');
   const send = (status, data) => res.writeHead(status).end(JSON.stringify(data));
   if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json') return send(405, {});
+  if (replacing) return send(409,{error:'Refreshing this viewer. Try again shortly.'});
+  requests++;
   try {
     let raw = '';
     req.setEncoding('utf8');
@@ -116,6 +120,32 @@ async function handle(req, res, graph) {
     }
     let body;
     try { body = JSON.parse(raw); } catch { return send(400, {}); }
+    if (body?.action==='updates' || body?.action==='refreshViewer') {
+      const apply = body.action==='refreshViewer';
+      if (apply && (busy || requests>1)) return send(409,{error:busy ?
+        'Wait for validation to finish before refreshing.' : 'Another request is finishing. Try again in a moment.'});
+      let next;
+      try { next = sources.check(apply,viewer.refresh); }
+      catch { return send(503,{error:'The update could not be loaded. The current viewer is still available. Retry after the files are ready.'}); }
+      if (!apply) return send(200,{version:next.version,restart:next.restart,busy,
+        css:!next.restart && body.style!==next.version.style ? next.css : undefined});
+      if (next.restart) {
+        if (body.service!==next.version.service) return send(409,{error:'The viewer changed again. Review the update and retry.'});
+        // A client must open a fresh socket on the next request. A pooled
+        // connection to the retiring process cannot follow the port handoff.
+        res.setHeader('Connection','close');
+        replacing = true;
+        if (!await viewer.restart()) {
+          replacing = false;
+          return send(503,{error:'Could not restart this project viewer. The previous version is still running.'});
+        }
+        // The replacement owns the same URL. Flush this request before dropping
+        // the old event streams, which reconnect with the existing session.
+        res.once('close',()=>setImmediate(()=>process.exit(0)));
+        setTimeout(()=>process.exit(0),1500).unref();
+      }
+      return send(200,{refreshed:true});
+    }
     const root = path.dirname(folder);
     if (['quality','previewQuality','queueQuality','readQuality'].includes(body?.action)) {
       if (busy) throw new InputError('Wait for validation to finish, then refresh Quality.');
@@ -236,9 +266,7 @@ async function handle(req, res, graph) {
     if (res.headersSent) return res.end();
     if (error instanceof InputError) return send(400, { error: error.message });
     send(500, { error: 'Could not open project settings or start the runner. Check .everspec/console.json and retry.' });
-  }
+  } finally { requests--; }
 }
 
-const styles = ['console','product','fleet','intelligence','workspace'].map(name=>read(name+'.css')).join('\n');
-attachConsole({ script: '(() => { const css = ' + JSON.stringify(styles) +
-  ';\n' + ['console','navigation','product','agent-index','fleet','agent-center','agent-links','intelligence','quality','roadmap','architecture','lifecycle','workspace'].map(name => read(name + '.js')).join('\n') + '\n})();', handle });
+const viewer = attachConsole({get script() { return sources.script; }, handle});

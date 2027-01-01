@@ -3,6 +3,10 @@
 
 ## Project navigation
 
+The live update checks in `tests/start.test.mjs` modify a disposable launcher checkout. They verify that validation blocks refresh, a broken script leaves the previous interface available, and a failed replacement leaves the original project viewer reachable. A successful replacement changes the viewer process while preserving its address and agent history. With `EVERSPEC_TEST_BROWSER=1`, the browser checks live styling, a dismissed update, canceling with a draft, a manual refresh and a return to the same agent timeline.
+
+The Product map header kept the same position across Map, List and Tree in Chrome at 320, 390, 430, 768, 1024 and 1440 pixels. The checks compared the heading, view selector and release summary. Opening feature details left the selector in place. Browser Back and Forward returned to the selected views.
+
 The Windows launcher walkthrough used Node.js 24.17.0, Chrome and disposable projects. It covered sidebar collapse, drawer dismissal and focus return, matching a feature and release, opening Quality Engineer, and using separate project and map searches. The product header measured 60 pixels on desktop and 56 pixels at 390 and 320 pixels wide. Additional Playwright checks covered light and dark appearances, long project names, reopening with the sidebar collapsed, and switching between Components, Infrastructure and product pages.
 
 Run `tests/start.test.mjs` with `EVERSPEC_TEST_BROWSER=1` to exercise the navigation and existing project workflows. The standalone map check verifies that launcher navigation is absent. The recovery drill in `tests/documentation.test.mjs` detected the damaged fixture guide and passed after the guide was restored without changing implementation or approvals.

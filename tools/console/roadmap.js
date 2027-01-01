@@ -3,9 +3,9 @@ const roadmap = (() => {
   const defaults = { query:'', status:'', attention:false, sort:'priority', reverse:false };
   const statuses = { High:'High priority',failed:'Failed validation',blocked:'Blocked',unknown:'Unmeasured',
     dependencies:'Incomplete dependencies',review:'Needs review' };
-  let filters = {...defaults}, inspected = '', tracing = false, tree = false;
+  let filters = {...defaults}, inspected = '', tracing = false;
   const temporary = new Map();
-  const list = () => selected==='list';
+  const list = () => selected==='list' || selected===mapListPage;
   const current = () => !productView.hidden && find('rm-inspector') && product.slices.find(s=>s.id===inspected);
   const state = () => ({...filters,release:filter,mode:list()?'list':'map'});
   function restore(view) {
@@ -18,7 +18,7 @@ const roadmap = (() => {
     temporary.clear();
     filters = {...defaults};
     filter = id;
-    tree = tracing = false;
+    tracing = false;
     inspected = '';
     showProduct('list');
     productView.scrollTop = 0;
@@ -56,6 +56,25 @@ const roadmap = (() => {
       ${detail(s)}</aside>`;
   }
   function html() {
+    const {releases,slices} = product;
+    const used = new Set(slices.flatMap(s=>links(s).map(r=>r.id)));
+    const remaining = requirements.filter(r=>!used.has(r.id)).length;
+    const tree = selected===mapTreePage;
+    const mode = tree ? 'Tree' : list() ? 'List' : 'Map';
+    return `<div id="rm-root">
+      <div class="pm-row rm-title"><h1>${selected==='list'?'Features':'Product map'}</h1>
+        <div class="ws-modes" role="group" aria-label="Product map view">${['Map','List','Tree'].map(m=>
+          `<button data-rm="${m}" aria-pressed="${mode===m}">${m}</button>`).join('')}</div></div>
+      <div class="pm-row rm-meta"><details class="pm-root"><summary>${releases.length} ${releases.length===1?'release':'releases'} · ${slices.length} ${slices.length===1?'feature':'features'} · Product vision</summary>
+      <p>${esc(product.vision || 'Describe the change you want to make for your users.')}</p>${editAction('vision','Edit vision','','pm-link')}</details>
+      <div class="pm-row">${editAction('release','+ Add release')}${editAction('add','+ Add feature',tree?'':filter,'pm-primary')}</div></div>
+      ${remaining?editAction('suggest',remaining+(remaining===1?' unassigned criterion':' unassigned criteria'),'','pm-link'):''}
+      <div class="oi-context" data-insight="" hidden></div>
+      ${tree ? productTree() : filteredViews()}
+      <p class="pm-foot">Complete means built, validated and outcome met.${checkedAt?' Last local validation '+esc(new Date(checkedAt).toLocaleString())+'.':''}</p>
+    </div>`;
+  }
+  function filteredViews() {
     const {releases,slices} = product;
     const chosen = slices.find(s=>s.id===inspected);
     const issues = new Set(pendingIdeas().map(c=>c.slice));
@@ -120,19 +139,8 @@ const roadmap = (() => {
     const {sort,reverse} = filters;
     const compare = (a,b)=>({priority:()=>byPriority(a,b),name:()=>feature(a).name.localeCompare(feature(b).name),
       state:()=>levels[states.get(a)].localeCompare(levels[states.get(b)]),release:()=>release(a).name.localeCompare(release(b).name)})[sort]() * (reverse?-1:1);
-    const used = new Set(slices.flatMap(s=>links(s).map(r=>r.id)));
-    const remaining = requirements.filter(r=>!used.has(r.id)).length;
     const groups = list() ? visible.sort(compare).map(row).join('') : releases.map(group).join('');
-    const mode = tree && !list() ? 'tree' : list()?'list':'map';
-    const modes = `<div class="ws-modes">${['Map','List','Tree'].map(m=>`<button data-rm="${m}" aria-pressed="${mode===m.toLowerCase()}">${m}</button>`).join('')}</div>`;
-    if (mode==='tree') return `<div id="rm-root">${modes}${overview()}</div>`;
-    return `<div id="rm-root" class="${chosen?'rm-split':''}"><div class="rm-main">
-      <div class="pm-row"><h1>${list()?'Features':'Product map'}</h1>${modes}</div>
-      <div class="pm-row rm-meta"><details class="pm-root"><summary>${releases.length} ${releases.length===1?'release':'releases'} · ${slices.length} ${slices.length===1?'feature':'features'} · Product vision</summary>
-      <p>${esc(product.vision || 'Describe the change you want to make for your users.')}</p>${editAction('vision','Edit vision','','pm-link')}</details>
-      <div class="pm-row">${editAction('release','+ Add release') }${editAction('add','+ Add feature',filter,'pm-primary')}</div></div>
-      ${remaining?editAction('suggest',remaining+(remaining===1?' unassigned criterion':' unassigned criteria'),'','pm-link'):''}
-      <div class="oi-context" data-insight="" hidden></div>
+    return `<div class="${chosen?'rm-split':''}"><div class="rm-main">
       <div class="ws-filters">
         <input id="rm-query" type="search" maxlength="100" placeholder="Filter releases or features  /" aria-label="Filter releases or features" value="${esc(filters.query)}">
         <select id="pm-filter" aria-label="Filter by release"><option value="">All releases</option>${options(releases,filter)}</select>
@@ -148,7 +156,6 @@ const roadmap = (() => {
         `<button class="pm-link" data-rm="fold">${releases.some(r=>(!filter || r.id===filter) && isOpen(r))?'Collapse all':'Expand all'}</button>`}</div>
       ${list() && focused?`<article class="pm-entry">${eyebrow(focused.type)}<h2>${esc(focused.name)}</h2><p>${esc(focused.goal)}</p>${rollup(all.get(filter))}</article>`:''}
       <div class="${list()?'rm-list':'rm-map'}">${groups || '<p>No matching features. Try clearing the filters.</p>'}</div>
-      <p class="pm-foot">Complete means built, validated and outcome met.${checkedAt?' Last local validation '+esc(new Date(checkedAt).toLocaleString())+'.':''}</p>
       </div>${chosen ? inspector(chosen) : ''}</div>`;
   }
   function bind() {
@@ -173,7 +180,7 @@ const roadmap = (() => {
           if (!value) return;
           const view = workspace.prefs.views[Number(value)];
           restore(view); inspected = ''; tracing = false;
-          showProduct(view.mode==='list'?'list':''); break;
+          showProduct(view.mode==='list'?(selected==='list'?'list':mapListPage):''); break;
         case 'pm-filter': filter = value; update(); break;
         case 'rm-status': filters.status = value; update(); break;
         case 'rm-sort': filters.sort = value; update(); break;
@@ -191,8 +198,10 @@ const roadmap = (() => {
       }
       switch (b.dataset.rm) {
         case 'Map': case 'List': case 'Tree':
-          tree = b.dataset.rm==='Tree';
-          showProduct(b.dataset.rm==='List'?'list':''); break;
+          if (b.getAttribute('aria-pressed')==='true') return;
+          showProduct({Map:'', List:mapListPage, Tree:mapTreePage}[b.dataset.rm]);
+          productView.scrollTop = 0;
+          break;
         case 'attention': filters.attention = !filters.attention; update(); break;
         case 'trace': temporary.clear(); tracing = !tracing; renderProduct(); break;
         case 'reverse': filters.reverse = !filters.reverse; renderProduct(); break;
@@ -228,5 +237,14 @@ const roadmap = (() => {
         editor.close(); renderProduct();
       });
   }
-  return {html,bind,focus,close,current,state,restore};
+  function snapshot() {
+    return {...state(),inspected,tracing,expanded:[...temporary]};
+  }
+  function resume(saved) {
+    restore(saved);
+    inspected=product.slices.some(s=>s.id===saved.inspected)?saved.inspected:'';
+    tracing=!!inspected && saved.tracing;
+    for (const [id,open] of saved.expanded) temporary.set(id,open);
+  }
+  return {html,bind,focus,close,current,state,restore,snapshot,resume};
 })();

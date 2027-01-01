@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Live updates
+
+- Apply local console styling changes in place. Choose **Refresh now**, **Later** or **⋯ → Refresh Everspec** to load a new interface. Viewer updates keep the project address and restore navigation. Active validation blocks a refresh and unsaved drafts prompt for confirmation.
+
 ### Agent Command Center
 
 - Open **Needs attention** to see what needs a decision, why it matters and where to look next. Browse current work by release, by agent or on a status board. Inspect evidence, dependencies and history on demand.
@@ -10,6 +14,7 @@
 
 ### Product map, Architecture and release progress
 
+- Keep the Product map header and view selector in place when switching between Map, List and Tree in **Overview**. Browser Back and Forward follow these view changes.
 - Browse releases vertically, filter features, save views and inspect dependencies across releases. **List** keeps your filters and **Tree** opens the original layout.
 - Open **Architecture** for component layers, a feature impact matrix and infrastructure declarations. The detailed technical viewer remains available under **Graph**.
 - Follow the selected release from **Plan** to **Observe** across the launcher. Open a phase for its evidence. A recorded shipment stays separate from passing checks.

@@ -2805,6 +2805,11 @@ window.Everspec = Object.freeze({
   closePanel() { custom.panel = null; renderPanel(); },
   modal: showModal, toast, copy: (text, o) => copy(text, o), openWindow: (url, o) => openWindow(url, o), showAddress: (url) => showAddress(url),
   icons: P,
+  reloadStatus() {
+    const update = { defer:false, manual:true };
+    emit('beforeReload',update);
+    return update;
+  },
   technical, setTechnical,
   store,
   on(event, fn) { (ext.listeners[event] ||= []).push(fn); },

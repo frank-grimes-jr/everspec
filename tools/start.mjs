@@ -118,19 +118,44 @@ async function startViewer(id) {
   const sample = id === 'demo';
   const root = sample ? demo : path.join(projects, id);
   if (sample) await run('build.mjs', demo, '--workflow', '--arch', path.join(demo, 'architecture.json'), '--agent', 'none');
-  return new Promise((resolve, reject) => {
-    const consoleEntry = path.join(repo, 'tools/console/viewer.mjs');
-    const viewer = fs.existsSync(consoleEntry) ? consoleEntry : path.join(skill, 'assets/serve.mjs');
-    const child = spawn(process.execPath, [viewer, '--engine', 'none', '--no-open',
-      '--port', '0', '--idle-exit', '15', '--home-port', String(port), ...(sample ? ['--demo'] : [])],
-      { cwd: path.join(root, 'everspec'), windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
-    child.once('message', url => resolve(url));
-    child.once('error', reject);
-    child.once('exit', () => {
-      running.delete(id);
-      reject(Error('Viewer stopped before opening'));
+  let current;
+  function launch(url,session) {
+    return new Promise((resolve, reject) => {
+      const consoleEntry = path.join(repo, 'tools/console/viewer.mjs');
+      const viewer = fs.existsSync(consoleEntry) ? consoleEntry : path.join(skill, 'assets/serve.mjs');
+      if (url && viewer!==consoleEntry) return reject(Error('Viewer missing'));
+      const child = spawn(process.execPath, [viewer, '--engine', 'none', '--no-open',
+        '--managed-viewer', '--port', url ? new URL(url).port : '0',
+        ...(url ? ['--replace-viewer'] : []), '--idle-exit', '15', '--home-port', String(port), ...(sample ? ['--demo'] : [])],
+        { cwd: path.join(root, 'everspec'), windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+      const timeout = setTimeout(()=>child.kill(),15000);
+      if (url) child.once('spawn',()=>child.send(session,()=>{}));
+      child.once('error', reject);
+      child.once('exit', () => {
+        clearTimeout(timeout);
+        if (child===current) running.delete(id);
+        reject(Error('Viewer stopped before opening'));
+      });
+      child.once('message', address => {
+        if (typeof address!=='string' || (url && address!==url)) return child.kill();
+        clearTimeout(timeout);
+        current = child;
+        // Only the serving child can request its own replacement. The path and
+        // port are fixed by the launcher and never come from a browser request.
+        child.on('message', async message => {
+          if (message?.type!=='replace-viewer' || child!==current) return;
+          try {
+            await launch(address,message.token);
+            if (child.connected) child.send('replaced',()=>{});
+          } catch {
+            if (child.connected) child.send('retry',()=>{});
+          }
+        });
+        resolve(address);
+      });
     });
-  });
+  }
+  return launch();
 }
 async function handle(body) {
   if (body?.action === 'list') return { projects: list() };

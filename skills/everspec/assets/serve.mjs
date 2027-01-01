@@ -113,7 +113,11 @@ const model = opt('model', process.env.EVERSPEC_MODEL || '');
 const editorSetting = editorTemplate(opt('editor', process.env.EVERSPEC_EDITOR || ''));
 if (editorSetting.error) { console.error(`✗ ${has('editor') ? '--editor' : 'EVERSPEC_EDITOR'} ${editorSetting.error}`); process.exit(1); }
 const editor = editorSetting.template;
-const token = crypto.randomBytes(16).toString('hex');
+// Only a replacement viewer of the same launcher project inherits a session.
+// The token stays on the private process channel, off the command line and URL.
+const replacing = homePort && has('replace-viewer');
+const token = replacing ? await new Promise(resolve => process.once('message', resolve)) : crypto.randomBytes(16).toString('hex');
+if (typeof token !== 'string' || !/^[a-f0-9]{32}$/.test(token)) throw Error('Invalid viewer session');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 // ---------- find the CLI that answers: Claude Code or Codex ----------
@@ -221,6 +225,21 @@ export function attachConsole(extension) {
   if (!homePort || projectConsole) throw Error('Expected a launcher session');
   projectConsole = extension;
   load();
+  return {
+    refresh: load,
+    async restart() {
+      if (!has('managed-viewer') || !process.connected || running.size) return false;
+      // Keep existing connections (including the refresh response) until the
+      // launcher has a working replacement on this exact loopback port.
+      server.close();
+      const ready = await new Promise(resolve => {
+        process.once('message', result => resolve(result === 'replaced'));
+        process.send({ type:'replace-viewer', token });
+      });
+      if (!ready) await new Promise(resolve => server.listen(port, '127.0.0.1', resolve));
+      return ready;
+    }
+  };
 }
 function load() {
   let html = fs.readFileSync(path.join(here, 'index.html'), 'utf8');
@@ -686,12 +705,12 @@ const server = http.createServer((req, res) => {
 // another map (or anything else) on the port: take the next free one
 let port = wantPort;
 server.on('error', (e) => {
-  if (e.code === 'EADDRINUSE' && port < wantPort + 20) { port++; server.listen(port, '127.0.0.1'); return; }
+  if (e.code === 'EADDRINUSE' && !replacing && port < wantPort + 20) { port++; server.listen(port, '127.0.0.1'); return; }
   console.error(`✗ Couldn't start the map server: ${e.message}`);
   process.exit(1);
 });
 server.listen(port, '127.0.0.1');
-server.on('listening', () => {
+server.once('listening', () => {
   port = server.address().port;
   const u = `http://127.0.0.1:${port}`;
   try {

@@ -39,7 +39,14 @@
   #sd-track button {font-size:11px;padding:3px 0}
   #sd-track button span {width:26px;height:26px}
 }
+#product-map:has(#rm-root) {scrollbar-gutter:stable}
 #product-map .ws-modes {display:flex;flex-wrap:wrap;background:rgba(var(--ink),.055);border-radius:13px;padding:3px;gap:2px}
+.rm-title .ws-modes {margin-inline-start:auto}
+#rm-root .pm-tree {margin-top:16px}
+@container (max-width:400px) {
+  .rm-title .ws-modes {width:100%}
+  .rm-title .ws-modes button {flex:1}
+}
 #product-map :is(.ws-modes,.ws-filters,.rm-views,.rm-head,.rm-meta) :is(button,select) {font-size:13px;padding:8px 12px;min-width:0;max-width:100%}
 #product-map .ws-modes button {border-color:transparent;background:none}
 #product-map .ws-modes button[aria-pressed=true] {background:var(--on);color:var(--on-text)}

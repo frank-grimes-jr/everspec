@@ -519,6 +519,7 @@
   }
   if (map) {
     map.on('beforeReload', update => {
+      if (active || importing) update.busy = true;
       if (dialog && (dialog.open || active || importing || result || !get('handoff').hidden || get('spec').value !== mapSpec()))
         update.defer = true;
     });

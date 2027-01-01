@@ -8,6 +8,16 @@ The sidebar stays available in **Architecture**. Choose **Overview**, **Releases
 
 Use the sidebar button to collapse the labels for more map space. On narrower screens the button opens a drawer. Select the project name to return to **Projects**. Save any draft Build output before leaving the tab.
 
+### Refresh an open project
+
+Open the three-dot menu and choose **Refresh Everspec** to load the latest local interface and saved project data in the same tab. The viewer restores your screen, tracked release, filters and scroll position where the selected items still exist.
+
+While the tab is visible, Everspec checks the local checkout every four seconds. Styling changes appear in place. For interface or project viewer updates, select **Refresh now** or **Later**. Later dismisses that version in this tab. Use the menu to apply it when ready. The launcher never pulls new code from GitHub.
+
+Finish validation first. Cancel a refresh if you have unsaved work to keep. A refresh never saves a draft on your behalf. Service changes restart just the affected project viewer at the same address. Restarting the temporary demo resets its in-memory activity and settings.
+
+Start the launcher once with this version to enable live updates. Changes to the launcher itself, including its startup settings and Projects page, still require a launcher restart. Generated map changes use the existing map rebuild process.
+
 Click **Search project** or press **Ctrl+K** (**⌘K** on Mac). Type part of a feature, release, page or action name. Use the arrow keys and **Enter** to open a result or **Esc** to cancel. A release opens its filtered feature list. Try **Add feature** in a saved project or **Search map** to jump to Architecture. In Architecture, **/** and the magnifier beside **Components** and **Infrastructure** search the map itself.
 
 ## Explore a growing product map
@@ -15,7 +25,8 @@ Click **Search project** or press **Ctrl+K** (**⌘K** on Mac). Type part of a f
 **Overview** opens a vertical map. The first unfinished release expands by default. Click a release to show or hide its features, or use **Collapse all** to compare progress. The fraction and bar cover the entire release even when a filter hides some features. The issue count includes blocked work, failed checks, missed outcomes, items needing review and open Intelligence recommendations.
 
 - Press **/** to filter by feature or release name. Combine a release, a condition such as **Incomplete dependencies**, and **Needs attention**. **Clear filters** restores the full map.
-- Switch to **List** to sort the same results by priority, name, release or state. **Save view** names the current filters, ordering and layout. Choose it from **Saved views** or remove it through **Manage**. **Tree** shows the original unfiltered branching layout.
+- In **Overview**, use **Map**, **List** or **Tree** in the Product map header. **List** sorts the same results by priority, name, release or state. **Tree** shows all branches. Switch back to **Map** or **List** to return to your filters.
+- **Save view** names the current filters, ordering and layout. Choose it from **Saved views** or remove it through **Manage**.
 - Select a feature to inspect it alongside the map. Drag the divider or focus it and use the arrow keys to resize the inspector on larger screens. Choose **Dependencies** to see upstream and downstream work, **Full page** for more space or **Esc** to close. When a dependency ships in several releases, the map prefers the same release and otherwise shows all linked releases.
 
 The local project stores up to 30 named views, your usual release expansion choices and the tracked release in `.everspec/console.json`. Changes to expansion while searching or tracing are temporary. The demo keeps preferences in memory.

@@ -21,6 +21,13 @@ header {left:var(--ec-side);height:auto;display:grid;grid-template-columns:minma
 #btn-more .bl,header .ec-mobile {display:none}
 #ec-menu {position:fixed;inset:calc(var(--ec-bar) + 2px) 12px auto auto;margin:0;padding:6px;width:210px;max-height:70dvh;border:1px solid var(--hair-2);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:var(--shadow-deep)}
 #ec-menu .btn {width:100%;height:42px;justify-content:flex-start;padding:0 14px;border-radius:8px}
+#ec-update {position:fixed;z-index:100;bottom:18px;right:18px;width:min(340px,calc(100vw - 36px));box-sizing:border-box;padding:16px;background:var(--surface);color:var(--text);border:1px solid var(--hair-2);border-radius:16px;box-shadow:var(--shadow-deep);font-size:14px;line-height:1.45}
+#ec-update p {color:var(--text-2);font-size:13px;margin:3px 0 12px}
+#ec-update>div:last-child {display:flex;gap:6px;flex-wrap:wrap}
+#ec-update .btn {height:38px;padding:0 13px;border-radius:10px}
+#ec-update #ec-apply {color:var(--on-text);background:var(--on)}
+#ec-update #ec-apply:disabled {opacity:.6;cursor:default}
+@media (max-width:480px) { #ec-update .btn {height:44px} }
 #pm-nav {position:fixed;inset:var(--ec-bar) auto 0 0;width:var(--ec-side);padding:20px 10px;overflow:auto;
   background:var(--surface);border-right:1px solid var(--hair-2);z-index:8}
 .ec-group+.ec-group {margin-top:24px}

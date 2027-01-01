@@ -1,9 +1,11 @@
 // Navigation and preferences are local to the launcher. Leave native map hashes intact.
 const architecturePage = Symbol('architecture');
+const mapListPage = Symbol('mapList'), mapTreePage = Symbol('mapTree');
 const workspace = (() => {
   const prefs = { release:'', expanded:[], views:[] };
   const positions = new Map();
-  const pages = { architecture:architecturePage, intelligence:intelligencePage, agents:agentsPage, quality:qualityPage };
+  const pages = { architecture:architecturePage, intelligence:intelligencePage, agents:agentsPage, quality:qualityPage,
+    mapList:mapListPage, mapTree:mapTreePage };
   let initialized = false, changed = [], restoring = false, pending = Promise.resolve();
   function sync(data) {
     if (!initialized) {
@@ -89,7 +91,49 @@ const workspace = (() => {
     if (find('rm-query')) find('rm-query').focus();
     else { architecture(); find('search-btn').click(); }
   },true);
-  return { prefs,sync,save,capture,restore,visit,position:id=>positions.get(id)||0,changed:id=>changed.includes(id) };
+  // The current history entry belongs to this tab. Consume it once after the
+  // reload. Never include form values, API tokens, reports or project content.
+  function checkpoint() {
+    if (!product) return;
+    const screen=productView.hidden ? {page:'graph'} : pageName(selected);
+    const resume={...screen,release:prefs.release,road:roadmap.snapshot(),arch:components.state(),
+      top:productView.scrollTop,inspector:find('rm-inspector')?.scrollTop,
+      width:productView.style.getPropertyValue('--rm-width'),
+      tree:productView.querySelector('.pm-scroll')?.scrollLeft,matrix:find('ax-matrix-wrap')?.scrollLeft,
+      agents:selected===agentsPage?agentCenter.snapshot():undefined,
+      intelligence:{intelTab,intelKind,intelId},qualitySelection,qualityRelease};
+    history.replaceState({...history.state,esResume:resume},'');
+  }
+  async function resume(saved) {
+    const {esResume,...entry}=history.state;
+    history.replaceState(Object.keys(entry).length?entry:null,'');
+    await productReady;
+    if (!product) { showProduct(); return; }
+    restoring=true;
+    try {
+      if (product.releases.some(r=>r.id===saved.release)) prefs.release=saved.release;
+      roadmap.resume(saved.road);
+      components.restore(saved.arch);
+      if (saved.width) productView.style.setProperty('--rm-width',saved.width);
+      if (saved.page==='graph') { lifecycle.render(); return; }
+      const id=saved.page ? pages[saved.page] : saved.id;
+      if (id===agentsPage && saved.agents) agentCenter.resume(saved.agents,saved.top);
+      if (id===qualityPage) await openQuality(saved.qualitySelection,saved.qualityRelease);
+      else {
+        if (id===intelligencePage) {
+          await refreshIntelligence(true);
+          ({intelTab,intelKind,intelId}=saved.intelligence);
+        }
+        showProduct(id);
+      }
+      restore({scroll:saved.top,inspector:saved.inspector,matrix:saved.matrix});
+      const tree=productView.querySelector('.pm-scroll');
+      if (tree) tree.scrollLeft=saved.tree || 0;
+    } finally { restoring=false; }
+  }
+  return { prefs,sync,save,capture,restore,visit,checkpoint,resume,settled:()=>pending,
+    position:id=>positions.get(id)||0,changed:id=>changed.includes(id) };
 })();
 
-if (!server.demo && !location.hash && !document.querySelector('dialog[open]')) showProduct();
+if (history.state?.esResume) workspace.resume(history.state.esResume).catch(()=>showProduct());
+else if (!server.demo && !location.hash && !document.querySelector('dialog[open]')) showProduct();

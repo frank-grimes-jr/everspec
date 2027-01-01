@@ -139,6 +139,8 @@ if (launcher) test('startup keeps new work, reopened projects and the opt-in dem
     body:JSON.stringify(body),
   });
   const local = body => consolePost(url, config(page).token, body);
+  assert.equal((await consolePost(url,'wrong',{action:'updates'})).status,403);
+  assert.equal((await consolePost(url,config(page).token,{action:'refreshViewer'},'https://example.org')).status,403);
   assert.equal((await consolePost(url, token, { action:'settings' })).status, 403);
   assert.equal((await consolePost(url, config(page).token, {}, 'https://example.org')).status, 403);
   assert.equal((await local({ action:'link', repo:'https://example.org/owner/repo' })).status, 400);
@@ -157,7 +159,7 @@ if (launcher) test('startup keeps new work, reopened projects and the opt-in dem
   assert.equal(exported.status,200);
   const shared = await exported.text();
   assert.ok(!shared.includes(first.activities[0].id));
-  assert.doesNotMatch(shared,/af-workspace|agent-head\.json|Agent Command Center|oi-root|intelligence\.(json|db)/);
+  assert.doesNotMatch(shared,/ec-refresh-viewer|refreshViewer|af-workspace|agent-head\.json|Agent Command Center|oi-root|intelligence\.(json|db)/);
   assert.equal((await consolePost(url,'wrong',{action:'observe'})).status,403);
   const observed = await (await local({action:'observe'})).json();
   assert.equal(observed.stats.runs,1);
@@ -182,6 +184,8 @@ if (launcher) test('startup keeps new work, reopened projects and the opt-in dem
   const next = once(slow,'request');
   const validation = local({action:'validate',plan:slowPlan});
   const [,pending] = await next;
+  assert.equal((await (await local({action:'updates'})).json()).busy,true);
+  assert.equal((await local({action:'refreshViewer'})).status,409);
   const command = async request => {
     const {runner:id,activities:[{seq}]} = await monitor();
     const response = await local({action:'runner',id,seq,request});
@@ -225,7 +229,64 @@ if (launcher) test('startup keeps new work, reopened projects and the opt-in dem
   assert.equal((await list()).length, 2);
   assert.equal(fs.readFileSync(path.join(dir, 'spec.md'), 'utf8'), spec);
   if (process.env.EVERSPEC_TEST_BROWSER) await checkConsole(demo.url, url, base, root);
+
+  // Only edit the temporary checkout. A bad interface or service must leave the
+  // last working viewer reachable on the original URL with the same token.
+  const source = name => path.join(root,'tools','console',name);
+  const status = async ()=>(await local({action:'updates'})).json();
+  const restart = async () => local({action:'refreshViewer',service:(await status()).version.service});
+  const instance = ()=>JSON.parse(fs.readFileSync(path.join(dir,'everspec','.cache','server.json'),'utf8')).pid;
+  const before = instance(), head = (await monitor()).head;
+  const ui = fs.readFileSync(source('navigation.js'),'utf8');
+  fs.appendFileSync(source('navigation.js'),'\nconst invalid = ;');
+  assert.equal((await local({action:'updates'})).status,503);
+  assert.ok(!(await (await fetch(url)).text()).includes('const invalid = ;'));
+  fs.writeFileSync(source('navigation.js'),ui);
+  const backend = fs.readFileSync(source('viewer.mjs'),'utf8');
+  fs.appendFileSync(source('viewer.mjs'),'\nprocess.exit(1);\n');
+  assert.ok((await status()).restart);
+  assert.equal((await restart()).status,503);
+  assert.equal(instance(),before);
+  assert.equal((await monitor()).head,head);
+  fs.writeFileSync(source('viewer.mjs'),backend+'\n// service change\n');
+  assert.equal((await restart()).status,200);
+  assert.notEqual(instance(),before);
+  assert.equal((await call({action:'open',id})).url,url);
+  assert.equal((await status()).restart,false);
+  assert.equal((await monitor()).head,head);
+  assert.equal((await call({action:'demo'})).url,demo.url);
 });
+
+async function checkMapViews(page) {
+  const desktop = page.viewportSize();
+  const positions = () => page.locator('#rm-root .rm-title h1, #rm-root .ws-modes, #rm-root .rm-meta')
+    .evaluateAll(nodes => nodes.map(node => {
+      const {x,y,width,height} = node.getBoundingClientRect();
+      return [x,y,width,height];
+    }));
+  for (const size of [desktop,{width:320,height:800}]) {
+    await page.setViewportSize(size);
+    await page.locator('[data-rm=List]').click({trial:true});
+    const initial = await positions();
+    assert.equal(initial.length,3);
+    for (const mode of ['List','Tree','Map']) {
+      const button = page.locator('[data-rm='+mode+']');
+      await button.click();
+      assert.equal(await button.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.innerText('#rm-root h1'),'Product map');
+      assert.equal(await page.getAttribute('#pm-nav [aria-current=page]','id'),'pm-overview');
+      assert.deepEqual(await positions(),initial,mode+' header at '+size.width);
+      assert.ok(await page.locator('#product-map').evaluate(p=>p.scrollWidth<=p.clientWidth));
+      if (mode==='Tree') await page.locator('.pm-tree .pm-card').first().waitFor();
+      else assert.equal(await page.inputValue('#rm-query'),'No such feature');
+    }
+  }
+  await page.setViewportSize(desktop);
+  await page.goBack();
+  await page.locator('[data-rm=Tree][aria-pressed=true]').waitFor();
+  await page.goForward();
+  await page.locator('[data-rm=Map][aria-pressed=true]').waitFor();
+}
 
 async function checkNavigation(page, shot) {
   const nav = page.locator('#pm-nav');
@@ -241,9 +302,13 @@ async function checkNavigation(page, shot) {
   await page.locator('.rm-release').first().waitFor();
   await page.fill('#rm-query','No such feature');
   assert.equal(await page.locator('.rm-item').count(),0);
+  await checkMapViews(page);
   await page.fill('#rm-query','');
+  const switcher = page.locator('#rm-root .ws-modes');
+  const before = await switcher.boundingBox();
   await page.locator('.rm-item').first().click();
   await page.locator('#rm-inspector .pm-detail').waitFor();
+  assert.deepEqual(await switcher.boundingBox(),before);
   await page.keyboard.press('Escape');
   await page.locator('#rm-inspector').waitFor({state:'detached'});
   await page.locator('#ec-count').filter({hasText:/[1-9]/}).waitFor();
@@ -319,6 +384,55 @@ async function checkNavigation(page, shot) {
   assert.equal(await nav.isVisible(),false);
   await page.setViewportSize({width:1366,height:800});
   await nav.waitFor();
+}
+
+async function checkLiveUpdates(page, project, root) {
+  const change = (file,text)=>fs.appendFileSync(path.join(root,'tools','console',file),'\n'+text+'\n');
+  const refresh = async ()=>{
+    await page.click('#btn-more');
+    await page.click('#ec-refresh-viewer');
+  };
+  await page.goto(project);
+  await page.locator('#rm-query').waitFor();
+  await page.click('[data-rm=List]');
+  await page.fill('#rm-query','book');
+  await page.click('#btn-build');
+  await page.fill('#es-build-spec','A private draft');
+  change('workspace.css','body { --live-update-test: applied; }');
+  await page.waitForFunction(()=>getComputedStyle(document.body).getPropertyValue('--live-update-test').trim()==='applied',null,{timeout:12000});
+  assert.equal(await page.inputValue('#es-build-spec'),'A private draft');
+  await page.click('#es-build-close');
+  change('navigation.js','window.testUiVersion = 2;');
+  await page.locator('#ec-update').waitFor({timeout:12000});
+  assert.equal(await page.evaluate(()=>window.testUiVersion),undefined);
+  await page.click('#ec-later');
+  const cancelled = new Promise(resolve=>page.once('dialog',async dialog=>{
+    await dialog.dismiss();
+    resolve(dialog.message());
+  }));
+  await refresh();
+  assert.match(await cancelled,/discard unsaved work/);
+  assert.equal(await page.inputValue('#es-build-spec'),'A private draft');
+  assert.ok(await page.locator('#ec-update').isHidden());
+  page.once('dialog',dialog=>dialog.accept());
+  await Promise.all([page.waitForEvent('load'),refresh()]);
+  await page.locator('[data-rm=List][aria-pressed=true]').waitFor();
+  assert.equal(await page.inputValue('#rm-query'),'book');
+  assert.equal(await page.evaluate(()=>window.testUiVersion),2);
+  assert.equal(await page.evaluate(()=>history.state?.esResume),undefined);
+  await page.click('#pm-agents');
+  await page.locator('#af-range').waitFor();
+  await page.selectOption('#af-range','all');
+  await page.locator('.af-row').first().click();
+  await page.click('[data-section=Timeline]');
+  const selected=await page.innerText('#af-inspector h2');
+  change('navigation.js','window.testUiVersion = 3;');
+  await page.locator('#ec-update').waitFor({timeout:12000});
+  await Promise.all([page.waitForEvent('load'),page.click('#ec-apply')]);
+  await page.locator('[data-section=Timeline][aria-pressed=true]').waitFor();
+  assert.equal(await page.innerText('#af-inspector h2'),selected);
+  assert.equal(await page.inputValue('#af-range'),'all');
+  assert.equal(await page.evaluate(()=>window.testUiVersion),3);
 }
 
 async function checkConsole(demo, project, base, root) {
@@ -499,6 +613,10 @@ async function checkConsole(demo, project, base, root) {
     await page.setViewportSize({ width:1366, height:800 });
     await checkProduct(page, base, shot, root);
     await checkLargeRoadmap(page,demo,shot);
+    const live = await context.newPage();
+    live.on('pageerror', e=>errors.push(e.message));
+    await checkLiveUpdates(live,project,root);
+    await live.close();
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 }

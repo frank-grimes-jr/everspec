@@ -123,6 +123,8 @@ The launcher uses `http://127.0.0.1:4378` or the next available port. Use `npm s
 
 **Projects** reopens work in `.everspec-projects/` in this checkout. Git ignores that folder. Back it up before deleting the checkout. Build dialog edits last only in the current tab.
 
+Use **⋯ → Refresh Everspec** to [refresh an open project](docs/project-console.md#refresh-an-open-project). Style changes apply automatically. The viewer offers to reload other local console updates when you’re ready.
+
 </details>
 
 <details>
