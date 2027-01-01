@@ -3,6 +3,20 @@
 
 The change author owns the first check. Escalate unexpected coverage removals, unsafe inputs or conflicting evidence to the repository maintainer. The viewer is local. Stop it with Ctrl+C before switching checkouts.
 
+## Journal compaction and rollback
+
+Follow the [offline procedure](../project-console.md#reduce-read-times-for-large-histories) on a stopped project. If the switch is interrupted, preserve the entire metadata folder. After confirming that no writer remains, resolve any stale lease and reopen with a compatible reader. If the switch marker exists and the active directory is missing, recovery restores the original event directory. Never promote a staging directory manually. Compare the verified count and digest with the preflight record before allowing writes.
+
+To undo a completed switch, stop all clients again and preserve the current project separately. Compare the active head with the matching head in the reported backup. If newer records exist, stop here. Replacing that history with the older backup would discard them. Continue using a compatible reader while reconciling the newer history. If the heads match, restore the backup's event directory and head together into a separate copy with the original file permissions. Check the count, digest and assignments there before switching back. A backup from a later compaction may already contain blocks. Use the first uncompacted snapshot if you need an older reader.
+
+## Interrupted agent writes
+
+Use a stopped copy of the project for diagnosis. Preserve the whole `.everspec` folder, including `agent-pending.json`, the event directory, the head, SQLite sidecars and any `agent-interrupted-*.json` files. Do not mix files from different backups. On the next journal read Everspec checks the pending intent against the committed head. It retains committed events and moves a matching unpublished tail into a private interrupted file. A failed write has no acknowledgement. Inspect the affected assignment and its latest sequence before retrying. Never import the quarantined file as a successful report.
+
+For a missing or mismatched committed record, follow the trusted backup procedure below. Verify the expected count and head digest with Agents history or the CLI on the restored copy. Exercise a new assignment and reopen the copy. Check the latest validation against the linked inputs and confirm that Intelligence history opens. Preserve the original until recovery is verified.
+
+If Git protection blocks setup, review tracked local state with `git ls-files -- .everspec`. Remove private paths from tracking through the team's normal review process and assess any previous publication. Run `everspec init` to extend the local exclusions and retry. A tracked ignore file can have a reviewable diff.
+
 ## Diagnose
 
 If a quality evaluation disappears from the recommendation, compare the approved plan in **Agents** with the current feature, release type, risk settings and independent evidence. Inspect the latest validation and refresh **Quality Engineer**. Retain older findings for audit. For a changed plan, close the obsolete assignment and use a fresh reviewer session. Restore the agent journal with its matching head as described below.

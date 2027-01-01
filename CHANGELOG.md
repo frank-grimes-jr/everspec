@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Withdraw stale passes during edits and connection failures. Show the warning in the active dialog and recheck evidence on recovery. Keep a single release when retrying a failed save.
+- Reject unfilled Quality Engineer evidence and account for blocked dependencies across releases.
+- Add optional [offline journal compaction](docs/project-console.md#reduce-read-times-for-large-histories) with verified backups. Capture browser failure diagnostics and the test log in CI.
+
+- Guide the first feature draft, separate suggestions from delivery issues and provide a phone-friendly map selector.
+- Keep readiness tied to committed checks and current evidence. Reconcile independent workspace edits and check Git exclusions before recording project activity.
+- Recover interrupted journal publications, shorten the writer lease and page agent overlap details. Run browser journeys and package verification in CI.
+
+- Share lifecycle, impact, handoff and agent calculations across the project viewer and headless commands. Open viewers follow edits and validation progress without replacing drafts.
+- Add scoped plan editing, agent controls, review queues, GitHub history and validation monitoring. Discover inputs with `everspec help <command>` or `everspec --schema`.
+
+### Existing repositories and agent sessions
+
+- Open a repository in place from Projects or the CLI. Review the folder before creating missing Everspec files.
+- Discover the active project, runtime, local viewer build, available features and supported commands from Codex, Claude Code or any headless harness.
+- Use one project service for the viewer and CLI. Product edits, agent receipts, quality handoffs, validation and Intelligence share local records.
+- Keep the standalone map available on Node 18+. The full app uses Node 24+ and the installed renderer.
+
 ### Live updates
 
 - Apply local console styling changes in place. Choose **Refresh now**, **Later** or **⋯ → Refresh Everspec** to load a new interface. Viewer updates keep the project address and restore navigation. Active validation blocks a refresh and unsaved drafts prompt for confirmation.

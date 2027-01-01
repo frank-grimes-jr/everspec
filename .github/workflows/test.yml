@@ -1,6 +1,6 @@
 # Runs the test suite on every push and pull request, on Linux and Windows with every Node version
 # Everspec supports. macOS runs separately (macos.yml), since GitHub's macOS machines are often all
-# busy. No dependencies to install: Node's built-in runner.
+# busy. The browser job installs its own pinned test runner.
 name: Tests
 
 on:
@@ -11,6 +11,32 @@ permissions:
   contents: read
 
 jobs:
+  browser:
+    name: Browser workflows and package integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tools/checksums.mjs --check .
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.62.1
+      - run: node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: Run launcher, repository and validation workflows
+        env:
+          EVERSPEC_TEST_BROWSER: '1'
+          EVERSPEC_TEST_SHOTS: ${{ runner.temp }}/everspec-screens
+        run: |
+          mkdir -p "$EVERSPEC_TEST_SHOTS"
+          set -o pipefail
+          node --test --test-concurrency=1 tests/start.test.mjs tests/repository.test.mjs tests/console.test.mjs tests/readiness.test.mjs 2>&1 | tee "$EVERSPEC_TEST_SHOTS/tests.log"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-evidence
+          path: ${{ runner.temp }}/everspec-screens
+          if-no-files-found: error
   test:
     name: Node ${{ matrix.node }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}

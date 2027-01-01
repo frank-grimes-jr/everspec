@@ -2,16 +2,7 @@
 let fleetSummary, fleetIndex, fleetProduct, explicitFleetReads=0;
 const fleetPrefs = ()=> workspace.prefs.agents ||= {views:[],minutes:30,archived:[]};
 function summarizeFleet(snapshot) {
-  const scopes = product.slices.map(s=>({...s,name:feature(s).name,releaseName:release(s).name,
-    targets:[...components.impact(s).mapped],paths:pathsOf(s)}));
-  for (const s of scopes) {
-    s.upstream=s.dependencies.flatMap(id=>{
-      const all=scopes.filter(t=>t.feature===id);
-      const same=all.find(t=>s.release===t.release);
-      return same?[same]:all;
-    });
-  }
-  return fleetModel(snapshot.activities,scopes,fleetPrefs());
+  return fleetModel(snapshot.activities,delivery.scopes(),fleetPrefs());
 }
 function agentCounts(rows) {
   const active = new Set(rows.filter(r=>r.a.state==='running').map(r=>r.key)).size;
@@ -61,12 +52,27 @@ async function pollFleet(force=false) {
   try {
     const result=await api('fleet',force?{}:{summary,head:prior?.head,runner:prior?.runner});
     if (ticket!==fleetVersion) return;
-    if (!result.unchanged) acceptFleet(result,summary);
+    if (!result.unchanged) {
+      acceptFleet(result,summary);
+      if (!result.runner && (Object.values(releaseQuality).includes('Unavailable') ||
+          prior && result.activities.some(a=>a.quality))) {
+        const next=await api('product');
+        if (ticket===fleetVersion && next.revision===revision) {
+          releaseQuality=next.qualityByRelease || {};
+          lifecycle.render();
+        }
+      }
+      if (prior && !editor.open && !active && !result.runner) {
+        if (selected===qualityPage) openQuality(qualitySelection,qualityRelease);
+        if (selected===intelligencePage) refreshIntelligence();
+      }
+    }
     else if (prior && (fleetProduct!==product || fleetIndex?.rows.some(r=>r.a.state==='running' &&
       !r.stale && fleetPrefs().minutes && Date.now()-r.a.at>=fleetPrefs().minutes*60000))) acceptFleet(prior,summary);
     return true;
   } catch (err) {
     if (ticket!==fleetVersion) return;
+    releaseQuality=Object.fromEntries(product.releases.map(r=>[r.id,'Unavailable']));
     fleetData=fleetSummary=fleetIndex=null;
     paintAgentCounts();
     lifecycle.render();

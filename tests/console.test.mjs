@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { once } from 'node:events';
 import { github, repository } from '../tools/console/github.mjs';
-import { planFor, validate, launchBrowser } from '../tools/console/validate.mjs';
+import { planFor, validate } from '../tools/console/validate.mjs';
+import { withBrowser } from './browser-evidence.mjs';
 
 test('links only GitHub repositories and retrieves bounded read-only commit data', async () => {
   for (const input of ['org/product','https://github.com/org/product.git/','git@github.com:org/product.git'])
@@ -72,8 +73,16 @@ test('streams real HTTP outcomes and marks untested and unavailable checks for r
 test('browser journey fills, submits and checks visible text', { skip: !process.env.EVERSPEC_TEST_BROWSER }, async t => {
   const url = await fixture(t);
   const checks = [{ ...check, kind:'browser', label:'Title', value:'New book', click:'Save', expect:'New book' }];
-  const browser = await launchBrowser();
-  const events = [];
-  await validate(planFor({ url, checks }, reqs), reqs.slice(0,1), e => events.push(e), new AbortController().signal, async () => browser);
-  assert.equal(events.at(-1).state, 'passed', events.at(-1).detail);
+  await withBrowser('validation',async (browser,remember)=>{
+    const events = [];
+    const create=browser.newContext.bind(browser);
+    t.mock.method(browser,'newContext',async options=>{
+      const context=await create(options);
+      const close=context.close.bind(context);
+      t.mock.method(context,'close',async()=>{ await remember(context.pages()[0]); await close(); });
+      return context;
+    });
+    await validate(planFor({ url, checks }, reqs), reqs.slice(0,1), e => events.push(e), new AbortController().signal, async () => browser);
+    assert.equal(events.at(-1).state, 'passed', events.at(-1).detail);
+  });
 });

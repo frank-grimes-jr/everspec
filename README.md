@@ -99,6 +99,19 @@ A fix can protect the next feature, too. When a team registers its shared skills
 
 ## Bring your own project
 
+Choose **Open an existing repository** on the Projects screen. Paste the full folder path to check it. **Open repository** uses an existing project in place. **Set up and open** creates only missing Everspec files. An initial code map groups files by folder until you refine it.
+
+From a trusted checkout you can also use the [project CLI](skills/everspec/references/project-cli.md) with any harness. No plugin is required.
+
+```sh
+node tools/everspec.mjs status /path/to/repository --json
+node tools/everspec.mjs open /path/to/repository
+node tools/everspec.mjs summary /path/to/repository --json
+node tools/everspec.mjs help feature.update --json
+```
+
+Use `--no-open` to get a viewer URL without launching a browser. Use `--headless` for discovery and project commands with no viewer. An agent can read the installed commands and viewer build each session, then use `agent.assign`, `agent.claim` and `agent.report` for real work. A full viewer follows changes from other sessions automatically. Everspec only shows activity the harness reports.
+
 | Start with | What you can do |
 | --- | --- |
 | [A specification](docs/getting-started.md#plan-something-you-havent-built-yet) | Sketch a blueprint before writing code. Use [Build](docs/using-the-map.md#build-from-a-specification) to review a starter or proposed implementation patch. |
@@ -160,7 +173,7 @@ node /path/to/project/everspec/serve.mjs --engine none
 
 The demo reads supported local infrastructure files alongside the workflow without running the application scanner or code checks. It needs no account, agent discovery, signup, telemetry or external requests. Fonts and layout code are bundled. The local server provides live reload and export.
 
-The original code mapping tools are available separately. They support [local code analysis](docs/development.md#try-your-working-copy), [blueprints](docs/getting-started.md#plan-something-you-havent-built-yet) and [automation](docs/unattended.md). Existing generated maps need a rebuild with this checkout to pick up the new viewer and server.
+The standalone mapping tools support [local code analysis](docs/development.md#try-your-working-copy), [blueprints](docs/getting-started.md#plan-something-you-havent-built-yet) and [automation](docs/unattended.md) with Node 18+. Rebuild a portable map to update its bundled page and server. The full app on Node 24+ renders existing graph data using its installed interface.
 
 Agent integrations are optional. Running the generated server with `--engine claude` or `--engine codex` enables only that engine. The selected CLI may send questions and project context to its provider. See [Privacy and security](docs/privacy-and-security.md).
 

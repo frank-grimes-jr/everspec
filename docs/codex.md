@@ -5,7 +5,7 @@ Everspec works in [Codex](https://developers.openai.com/codex) the same way it w
 ## What you need
 
 - Codex: the desktop app or the CLI, signed in with your ChatGPT account.
-- [Node.js](https://nodejs.org) 18 or newer.
+- [Node.js](https://nodejs.org) 24 or newer for the full app and project commands. Standalone maps support Node.js 18 or newer.
 
 ## Install
 
@@ -72,3 +72,9 @@ codex plugin add everspec@everspec
 ```
 
 Codex copies a local plugin into its cache when you add it (unlike Claude Code, which runs a local plugin straight from the folder). After you change the plugin, run `codex plugin add everspec@everspec` again and start a new session.
+
+## Opening Everspec from an agent
+
+Ask Codex to check Everspec status before it starts work. The [CLI guide](../skills/everspec/references/project-cli.md) covers interactive launch, headless discovery, version checks and reporting real agent activity. A plugin provides instructions and discovery. You can also run the same commands from any terminal.
+
+For a local development checkout, point `EVERSPEC_HOME` at its absolute path in the environment used to start Codex. An updated plugin will then discover the checkout's commands and launch its UI, including changes between plugin releases. Alternatively call the checkout's `tools/everspec.mjs` directly. An old cached plugin needs a one-time update to learn discovery. A running session that never invokes Everspec won't automatically receive changes.

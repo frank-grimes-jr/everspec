@@ -5,12 +5,12 @@
       "id": "n:everspec",
       "label": "Local map and Build",
       "review": {
-        "digest": "fbefa7dbd3ebef411a02dc0971f5ebf277fb416d0d8b54ca2cda6ea7286e57b7",
-        "assessment": "Reviewed project-only refresh, session checks and draft protection. Verified standalone serving and exports, all 74 packaged files and the guide recovery drill."
+        "digest": "8d611c273aafe646068413b487c064f7b0cad7482c8326a92932c5e00b4e7025",
+        "assessment": "Checked 128 package files, reviewed the project file guide and the mobile diagnostic workflow, and ran the guide recovery rehearsal and Chromium suite."
       },
       "drill": {
-        "digest": "1965a55da10a0fdff5877cc792a1486a4dc092fe2dbef7ee3326f6cffc3e6705",
-        "environment": "Disposable Windows fixture with Node.js 24.17.0",
+        "digest": "1cec454d8b5b3af7670532436613c003be94c68063b83f74bd73934eddba707d",
+        "environment": "Disposable Windows fixtures with Node.js 24.17.0 on 2027-01-01",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
       },
@@ -36,12 +36,12 @@
       "id": "n:delivery",
       "label": "Tests, examples and delivery",
       "review": {
-        "digest": "3f17eca22a2073a99583018ffc7f88477197a11bee299897cf807934d58ed9a2",
-        "assessment": "Reviewed Product map navigation and live updates. Exercised style replacement, manual and prompted refresh, draft cancellation, validation protection, viewer recovery, retained project history and navigation."
+        "digest": "67c141d52164a8c1bfd936f9f25ea03fdff4437055509bd66c00b500bce4a939",
+        "assessment": "Reviewed release retries and persisted counts after a save outage, stale evidence handling, cross-release dependencies, grading of historical and new reports, browser diagnostics, offline compaction and rollback. Verified the Chromium flows, interruption tests, backup restoration and 1,000- and 10,000-event runs on Windows. Target workload limits remain unverified."
       },
       "drill": {
-        "digest": "1bdb0ad13b071b8008831477eb67fe9be0d56e5be24df6cb30ac231425e23a52",
-        "environment": "Disposable Windows project with Node.js 24.17.0",
+        "digest": "efdd93a54ca1949dc5332f468c33f2697b336009514a776b4661bda7f4a96099",
+        "environment": "Disposable Windows fixtures with Node.js 24.17.0 on 2027-01-01",
         "result": "passed",
         "evidence": "docs/engineering/verification.md"
       },

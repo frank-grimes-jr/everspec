@@ -73,7 +73,11 @@ export function projectReader(root, manifestPath = policy) {
     if (!stat.isFile() || !stat.size || stat.size > 16 * 1024 * 1024 || (bytes += stat.size) > 128 * 1024 * 1024) throw Error();
     return fs.readFileSync(path.join(root, file));
   }
-  return { tree, document, fileDigest, snapshot, manifest: () => JSON.parse(read(manifestPath, inspect(manifestPath), 256 * 1024).replace(/^\uFEFF/, '')) };
+  function fileVersion(file) {
+    const s = inspect(file);
+    return [s.ino,s.size,s.mtimeMs,s.ctimeMs,s.isFile()];
+  }
+  return { tree, document, fileDigest, fileVersion, snapshot, manifest: () => JSON.parse(read(manifestPath, inspect(manifestPath), 256 * 1024).replace(/^\uFEFF/, '')) };
 }
 
 function validate(kind, content) {

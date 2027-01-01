@@ -3,6 +3,7 @@ const architecturePage = Symbol('architecture');
 const mapListPage = Symbol('mapList'), mapTreePage = Symbol('mapTree');
 const workspace = (() => {
   const prefs = { release:'', expanded:[], views:[] };
+  let baseline;
   const positions = new Map();
   const pages = { architecture:architecturePage, intelligence:intelligencePage, agents:agentsPage, quality:qualityPage,
     mapList:mapListPage, mapTree:mapTreePage };
@@ -14,11 +15,19 @@ const workspace = (() => {
     }
     prefs.expanded = prefs.expanded.filter(v=>product.releases.some(r=>r.id===v?.id));
     if (!product.releases.some(r=>r.id===prefs.release)) prefs.release = product.releases[0].id;
+    baseline ??= structuredClone(prefs);
     changed = data.changedShipments || [];
   }
   function save() {
     const snapshot = structuredClone(prefs);
-    const task = pending.then(()=>api('workspace',{workspace:snapshot}));
+    const task = pending.then(async()=>{
+      const {workspace:merged}=await api('workspace',{workspace:snapshot,base:baseline});
+      baseline=snapshot;
+      if (merged && JSON.stringify(prefs)===JSON.stringify(snapshot)) {
+        Object.assign(prefs,merged);
+        baseline=structuredClone(prefs);
+      }
+    });
     pending = task.catch(err=>map.toast(err.message));
     return task;
   }

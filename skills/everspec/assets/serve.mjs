@@ -29,7 +29,8 @@ const homePort = process.send && Number(opt('home-port', 0));
 const here = homePort ? process.cwd() : path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 if (homePort) process.on('disconnect', () => process.exit(0));
-const stateFile = path.join(here, '.cache', 'server.json');
+const external = homePort && has('repository');
+const stateFile = path.join(here, '.cache', external ? 'console-server.json' : 'server.json');
 const readState = () => { try { return readJson(stateFile); } catch { return null; } };
 if (has('stop')) {
   const s = readState();
@@ -58,7 +59,7 @@ const EXPORT_PARTS = ['flows', 'notes', 'recent', 'health'];
 const EXPORT_DEFAULT = ['flows', 'notes'];
 const DATA_START = '<script>window.EVERSPEC = ';
 function exportMap(include, extraFlows = []) {
-  const html = fs.readFileSync(path.join(here, 'index.html'), 'utf8');
+  const html = homePort ? projectConsole.page(G) : fs.readFileSync(path.join(here, 'index.html'), 'utf8');
   const a = html.indexOf(DATA_START), b = html.indexOf(';</script>', a);
   if (a < 0 || b < 0) throw Object.assign(new Error('This map is too old to export. Rebuild the map first.'), { plain: true });
   const g = JSON.parse(html.slice(a + DATA_START.length, b));
@@ -217,7 +218,7 @@ const buildMode = {
   file: path.join(here, '.cache', 'build-schema.json'),
 };
 const launcher = homePort ? { home: 'http://127.0.0.1:' + homePort, demo: has('demo') } : {};
-if (homePort && !launcher.demo) launcher.spec = fs.readFileSync(path.join(root, 'spec.md'), 'utf8');
+if (homePort && !launcher.demo) launcher.spec = external ? '' : fs.readFileSync(path.join(root, 'spec.md'), 'utf8');
 const inject = `<script>window.EVERSPEC_SERVER=${scriptJson({ token, cli: !!cli, engine, want, version, model: model || null, change: canChange, build: canChange, editor, ...launcher })};</script>`;
 let page, G, core, MODES, projectConsole;
 // Only the checkout entry point supplies these capabilities. Generated maps and exports stay standalone.
@@ -242,9 +243,9 @@ export function attachConsole(extension) {
   };
 }
 function load() {
-  let html = fs.readFileSync(path.join(here, 'index.html'), 'utf8');
-  if (projectConsole) html = html.replace('</body>', () => '<script>' + scriptCode(projectConsole.script) + '</script></body>');
   const g = readJson(path.join(here, 'graph.json'));
+  let html = projectConsole ? projectConsole.page(g) : fs.readFileSync(path.join(here, 'index.html'), 'utf8');
+  if (projectConsole) html = html.replace('</body>', () => '<script>' + scriptCode(projectConsole.script) + '</script></body>');
   // Local viewing, reload and export need neither a model nor the agent's query code.
   page = withPolicy(html.replace('</head>', () => inject + '</head>'), 'local');
   G = g;
@@ -272,14 +273,14 @@ function strict(s) {
   if (s?.type === 'array') return { ...s, items: strict(s.items) };
   return s;
 }
-load();
+if (!homePort) load();
 
 // ---------- open tabs: live reload, and idle shutdown ----------
 const tabs = new Set();
 let lastTab = Date.now();
 const broadcast = (event, data = {}) => { for (const t of tabs) t.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
 let reloadTimer = null;
-fs.watchFile(path.join(here, 'index.html'), { interval: 1000 }, (cur, prev) => {
+fs.watchFile(path.join(here, homePort ? 'graph.json' : 'index.html'), { interval: 1000 }, (cur, prev) => {
   if (cur.mtimeMs === prev.mtimeMs) return;
   // build writes several files; wait for it to finish, and keep serving the old map if the new one is half-written
   clearTimeout(reloadTimer);
@@ -597,7 +598,7 @@ const server = http.createServer((req, res) => {
       req.on('close', () => { tabs.delete(res); lastTab = Date.now(); });
       return;
     }
-    if (req.method === 'GET' && url.pathname === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ tabs: tabs.size, pid: process.pid, hash: selfHash, root, editor, want })); }
+    if (req.method === 'GET' && url.pathname === '/api/status') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ tabs: tabs.size, pid: process.pid, hash: selfHash, root, editor, want, console:projectConsole?.status })); }
     if (req.method === 'GET' && url.pathname === '/api/health') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ cli: !!cli, engine, want, version, path: cli?.path || null })); }
     // requested flows are saved next to the map; build.mjs folds them into graph.json
     if (url.pathname === '/api/improvements' || url.pathname === '/api/build-outcome') {
@@ -695,6 +696,10 @@ const server = http.createServer((req, res) => {
     res.writeHead(404); return res.end();
   }
   if (url.pathname === '/' || url.pathname === '/index.html') { res.writeHead(200, { 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-store' }); return res.end(page); }
+  if (homePort) {
+    if (url.pathname === '/graph.json') { res.writeHead(200, { 'Content-Type':'application/json' }); return res.end(JSON.stringify(G)); }
+    res.writeHead(404); return res.end();
+  }
   let file;
   try { file = path.join(here, decodeURIComponent(url.pathname)); } catch { res.writeHead(400); return res.end('bad address'); }
   // inside this folder only: a neighbour like ../everspec-old/ also starts with this folder's path
@@ -705,6 +710,8 @@ const server = http.createServer((req, res) => {
 // another map (or anything else) on the port: take the next free one
 let port = wantPort;
 server.on('error', (e) => {
+  // Windows may reserve a whole port range. Let the OS select an available port.
+  if (e.code === 'EACCES' && !replacing && port && !has('port')) { port=0; server.listen(port,'127.0.0.1'); return; }
   if (e.code === 'EADDRINUSE' && !replacing && port < wantPort + 20) { port++; server.listen(port, '127.0.0.1'); return; }
   console.error(`✗ Couldn't start the map server: ${e.message}`);
   process.exit(1);
@@ -715,7 +722,9 @@ server.once('listening', () => {
   const u = `http://127.0.0.1:${port}`;
   try {
     fs.mkdirSync(path.dirname(stateFile), { recursive: true });
-    fs.writeFileSync(stateFile, JSON.stringify({ pid: process.pid, port, url: u, token, hash: selfHash, startedAt: new Date().toISOString() }, null, 2));
+    const tmp = stateFile + '.' + crypto.randomUUID();
+    fs.writeFileSync(tmp, JSON.stringify({ pid: process.pid, port, url: u, token, hash: selfHash, startedAt: new Date().toISOString() }, null, 2), {flag:'wx',mode:0o600});
+    fs.renameSync(tmp,stateFile);
   } catch {}
   const forget = () => { try { if (readState()?.pid === process.pid) fs.unlinkSync(stateFile); } catch {} };
   process.on('exit', forget);

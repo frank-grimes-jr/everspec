@@ -206,6 +206,7 @@ const agentCenter = (() => {
     if (view.mode==='agent') return grouped(matches,r=>r.key,'agent');
     return grouped(matches,r=>r.releaseId || (r.a.slice?'#unlinked':'#project'),'release');
   }
+  let overlapId,overlapStart=0;
   function inspect(r,outside) {
     const {a,e,phase,scope,issues}=r;
     const latest=e.seq===a.seq;
@@ -226,11 +227,16 @@ const agentCenter = (() => {
       ${button('quality','Quality Engineer',scope.id,'pm-link')}`:''}
       <p>Agent completion alone does not verify the feature.</p>`;
     else if (tab==='Dependencies') {
+      if (overlapId!==a.id || overlapStart>=r.overlapCount) overlapStart=0;
+      overlapId=a.id;
+      const peers=overlapStart?fleetIndex.overlapPage(r,overlapStart):r.overlaps;
       const downstream=product.slices.filter(t=>scope && t.dependencies.includes(scope.feature) &&
         (t.release===scope.release || !product.slices.some(s=>s.feature===scope.feature && s.release===t.release)));
       content=`<h3>Upstream</h3>${scope?.upstream.map(t=>`<div class="pm-row">${peer(t)}${badge(t.delivery)}</div>`).join('') || '<p>No linked prerequisites.</p>'}
         <h3>Required by</h3>${downstream.map(s=>`<div>${button('feature',feature(s).name+' · '+release(s).name,s.id,'pm-link')}</div>`).join('') || '<p>No linked dependents.</p>'}
-        <h3>Possible overlaps now</h3>${r.overlaps.map(t=>`<div><button class="pm-link" data-peer="${t.id}">${esc(t.agent)} · ${esc(targetName(t.shared))} ↗</button></div>`).join('') || '<p>No competing edits identified.</p>'}
+        <h3>Possible overlaps now · ${r.overlapCount||0}</h3>${peers.map(t=>`<div><button class="pm-link" data-peer="${t.id}">${esc(t.agent)} · ${esc(targetName(t.shared))} ↗</button></div>`).join('') || '<p>No competing edits identified.</p>'}
+        ${overlapStart?`<button data-offset="${overlapStart-10}">Previous overlaps</button>`:''}
+        ${overlapStart+peers.length<r.overlapCount?`<button data-offset="${overlapStart+10}">Next overlaps</button>`:''}
         ${scope?button('trace','Trace in Architecture',scope.id,'pm-link'):''}`;
     } else {
       const ideas=pendingIdeas().filter(c=>scope ? c.slice===scope.id : c.evidence?.some(t=>t.id===a.id));
@@ -255,8 +261,7 @@ const agentCenter = (() => {
       ${content}</div>`;
   }
   function suggestions(scope,phase) {
-    const reuse=scope && phase==='Validate' && insights?.config.agents &&
-      pendingIdeas().find(c=>c.kind==='agent' && c.slice===scope && c.reuse)?.reuse;
+    const reuse=suggestedReviewer(insights,scope,phase);
     return fleetIndex?.suggest(scope,phase,reuse) || [];
   }
   function advice(r,agent) {
@@ -383,6 +388,7 @@ const agentCenter = (() => {
       return;
     }
     if (peer) return open({range:'all'},peer);
+    if (b.dataset.offset!==undefined) { overlapStart=Number(b.dataset.offset); draw(); return; }
     if ((op || restore) && current?.a.seq===current?.e.seq) return activityControl(b,current.a);
     switch (b.dataset.do) {
       case 'close': return close();

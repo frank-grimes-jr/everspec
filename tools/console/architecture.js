@@ -1,59 +1,12 @@
 // Components and resources share an impact index. Keep explicit links separate
 // from nearby components so a dependency never becomes acceptance evidence.
 const components = (() => {
-  const resources = graph.infrastructure?.resources || [];
-  const files = new Map(graph.files.map(f=>[f.p,'n:'+f.n]));
-  const layers = {ui:'Entry points',client:'Entry points',cli:'Entry points',api:'Entry points',frontend:'Entry points',
-    feature:'Features',service:'Services',worker:'Services',backend:'Services',queue:'Services',app:'Services',
-    data:'Data',database:'Data',storage:'Data',integration:'Integrations',external:'Integrations',infra:'Infrastructure',
-    test:'Quality',config:'Configuration',lib:'Libraries',library:'Libraries',shared:'Libraries'};
-  const items = graph.nodes.map(n=>{
-    const stage = graph.meta.workflow && graph.nodes.find(p=>p.id===(n.parent || n.id));
-    return {...n,id:'n:'+n.id,group:stage?.label || layers[n.kind] || 'Other components'};
-  });
-  const inventory = resources.map(r=>({...r,label:r.name,group:r.type,kind:r.tool,resource:true,
-    paths:[r.path+(r.line?':'+r.line:'')],summary:r.type+' · '+r.tool+(r.documented?' · Documented':'')}));
-  const index = new Map([...items,...inventory].map(n=>[n.id,n]));
-  // A linked folder may span many components. Index it once instead of scanning
-  // the entire repository for each path on every filter change.
-  const owners = new Map();
-  function register(path,id) {
-    if (!index.has(id)) return;
-    if (!owners.has(path)) owners.set(path,new Set());
-    owners.get(path).add(id);
-  }
-  for (const [path,id] of files) {
-    register(path,id);
-    for (let slash=path.indexOf('/');slash>=0;slash=path.indexOf('/',slash+1)) register(path.slice(0,slash),id);
-  }
-  for (const n of items) for (const path of n.paths || []) register(path.replace(/\/$/,''),n.id);
-  const neighbors = new Map([...index.keys()].map(id=>[id,new Map()]));
-  const owner = id=>id.startsWith('f:') ? files.get(id.slice(2)) : id;
-  for (const link of [...graph.links,...(graph.infrastructure?.links || [])]) {
-    const a = owner(link.a), b = owner(link.b);
-    if (a===b || !index.has(a) || !index.has(b)) continue;
-    const kind = link.k || 'declared dependency';
-    const add = (source,target,direction)=>{
-      const connections = neighbors.get(source);
-      if (!connections.has(target)) connections.set(target,new Set());
-      connections.get(target).add(direction+' '+kind);
-    };
-    add(a,b,'→'); add(b,a,'←');
-  }
+  const {layers,items,inventory,index,neighbors,impact} = delivery;
   let view = 'Layers', releaseId = '', sliceId = '', node = '', tab = 'Overview', query = '', offset = 0;
   let observer;
   const state = ()=>({view,releaseId,sliceId,node,tab,query,offset});
   function restore(entry) { ({view,releaseId,sliceId,node,tab,query,offset} = entry); }
   const projectRows = ()=>product.slices.filter(s=>!releaseId || s.release===releaseId);
-  function impact(s) {
-    const mapped = new Set(targetsOf(s).filter(id=>index.has(id)));
-    for (const path of [...(s.paths || []),...links(s).flatMap(r=>r.implementation?.files || [])]) {
-      for (const id of owners.get(path.replace(/\/$/,'')) || []) mapped.add(id);
-    }
-    const adjacent = new Set();
-    for (const id of mapped) for (const key of neighbors.get(id).keys()) if (!mapped.has(key)) adjacent.add(key);
-    return {mapped,adjacent};
-  }
   function open(next) {
     if (next==='Graph') {
       const infra = view==='Infrastructure';

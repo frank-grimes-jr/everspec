@@ -19,28 +19,6 @@ const lifecycle = (() => {
   const labels = {complete:'Complete',active:'In progress',pending:'Pending',review:'Review',blocked:'Blocked',failed:'Failed'};
   const marks = {complete:'✓',active:'◷',pending:'–',review:'!',blocked:'⊘',failed:'×'};
   let phase, releaseId, rows, signature;
-  function aggregate(states) {
-    for (const state of ['failed','blocked','review']) if (states.includes(state)) return state;
-    if (states.length && states.every(x=>x==='complete')) return 'complete';
-    return states.some(x=>x!=='pending')?'active':'pending';
-  }
-  function evidence(s) {
-    const criteria = links(s);
-    const coverage = s.stories.length && s.stories.every(story=>story.checks.length);
-    const traced = criteria.filter(r=>r.targets.length || r.implementation?.files?.length).length;
-    const passed = criteria.filter(r=>testState(r)==='passed').length;
-    const tests = testsFor(s);
-    return {
-      Plan:[coverage?'complete':'active',s.stories.length+' stories · '+criteria.length+' criteria'+(coverage?'':' · Needs criteria')],
-      Design:[s.paths?.length || (coverage && traced===criteria.length)?'complete':traced?'active':'pending',
-        s.paths?.length?s.paths.length+' linked paths':traced+'/'+criteria.length+' criteria mapped'],
-      Build:[{built:'complete',blocked:'blocked',building:'active',planned:'pending'}[s.delivery],levels[s.delivery]],
-      Validate:[{passed:'complete',running:'active',partial:'active'}[tests] || tests,
-        passed+'/'+criteria.length+' passed · '+levels[tests]],
-      Observe:[{met:'complete',missed:'failed',review:'review',unknown:s.evidence?'active':'pending'}[s.result],
-        levels[s.result]+(s.evidence?' · '+s.evidence:s.metric?' · '+s.metric:' · No measure')]
-    };
-  }
   function render() {
     if (!product) {
       bar.textContent = loadError || 'Opening release lifecycle…';
@@ -48,17 +26,9 @@ const lifecycle = (() => {
     }
     releaseId = workspace.prefs.release;
     const r = product.releases.find(r=>r.id===releaseId);
-    rows = product.slices.filter(s=>s.release===releaseId).map(s=>({s,...evidence(s)}));
-    const states = {};
-    for (const key of Object.keys(phases)) {
-      if (key!=='Release') states[key] = aggregate(rows.map(row=>row[key][0]));
-    }
-    const ready = states.Build==='complete' && states.Validate==='complete';
-    const changed = workspace.changed(releaseId);
-    states.Release = r.shipment ? changed || !ready?'review':'complete' : ready?'review':'pending';
-    const shipment = r.shipment ? (changed?'Scope changed · ':!ready?'Recheck current evidence · ':'Recorded · ')+r.shipment.evidence :
-      ready?'Ready for human review. No shipment recorded.':'No shipment recorded.';
-    for (const row of rows) row.Release = [states.Release,levels[row.s.delivery]+' · '+levels[testsFor(row.s)]];
+    const state = delivery.lifecycle(releaseId,workspace.changed(releaseId),releaseQuality[releaseId]);
+    rows = state.rows;
+    const {states,shipment} = state;
     const focus = document.activeElement?.dataset.phase;
     const html = `<select aria-label="Tracked release" title="Tracked release · ${esc(r.name)}">${options(product.releases,releaseId)}</select>
       ${Object.entries(phases).map(([key,[path]])=>{

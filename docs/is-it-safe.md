@@ -1,5 +1,9 @@
 # Is it safe to install?
 
+**Local project access.** The plugin can discover a bundled full app or a trusted checkout selected by `EVERSPEC_HOME`. Discovery reads local metadata and probes only recorded loopback sessions with redirects disabled. The launcher and CLI are included in the release checksums. The full viewer renders graph data with installed scripts. A portable server runs the generated files next to the map, so rebuild with a trusted installation before running an unfamiliar copy.
+
+The new `npm run everspec` command exposes the [project CLI](../skills/everspec/references/project-cli.md). Setup writes missing Everspec data in the selected repository after confirmation or an explicit `init`. The CLI shares the launcher's project operations, including local validation and SQLite history. No agent or provider starts during discovery. The command is outside the plugin's pre-approved script list.
+
 Plugins for Claude Code and Codex can run code on your computer, so it's worth asking. Some malicious plugins look harmless when you install them, then download and run something else later (a "stage two"). Everspec is built so it can't do that, a test checks it on every change, and you can confirm all of it yourself.
 
 ## What Everspec never does

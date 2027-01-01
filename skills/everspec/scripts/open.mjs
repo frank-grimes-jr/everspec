@@ -8,16 +8,39 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { parseArgs, mapDir, unattendedMode, readJsonFile } from './lib/common.mjs';
+import { parseArgs, mapDir, unattendedMode, readJsonFile, printJson } from './lib/common.mjs';
 import { editorTemplate } from '../assets/page-safety.mjs';
 import { AGENTS, cliLabel } from './lib/agent.mjs';
+import { installation, inspectProject, findRoot, headless, discover } from './lib/discovery.mjs';
 
 const args = parseArgs(process.argv.slice(2));
-const root = path.resolve(args._[0] || '.');
+const root = findRoot(args._[0]);
+const editor = args.editor === undefined ? null : editorTemplate(args.editor === true ? '' : String(args.editor));
+if (editor?.error) { console.error(`✗ --editor ${editor.error}`); process.exit(1); }
+unattendedMode({unattended:args.unattended || args.headless});
 // unattended: nobody is there to look, so start nothing and open nothing
-if (unattendedMode(args)) {
-  console.log('Unattended mode: not starting the map\'s server or opening a browser. The map is everspec/index.html.');
+if (headless()) {
+  if (args.json) {
+    const status = await discover(root,await installation());
+    await printJson({mode:'headless',opened:false,root,...status},0);
+  }
+  console.log('Unattended mode: not starting the map\'s server or opening a browser.');
   process.exit(0);
+}
+// Explicit map-only options retain the standalone server and its optional Ask engine.
+const app = await installation();
+if (!args.standalone && app.available && !args.port && !args.editor && !args.model && !args.codex &&
+    !args.claude && (args.engine || process.env.EVERSPEC_ENGINE || 'none')==='none') {
+  const project = inspectProject(root);
+  if (project.state==='ready' || project.canInitialize) {
+    const child = spawn(process.execPath,[app.cli,'open',root,...(args.json?['--json']:[]),
+      ...(args['no-open']?['--no-open']:[])],{windowsHide:true,stdio:'inherit'});
+    process.exit(await new Promise(resolve=>{
+      child.once('error',()=>resolve(1));
+      child.once('close',code=>resolve(code ?? 1));
+    }));
+  }
+  if (!args.json && !project.portable) console.error(project.next);
 }
 const dir = mapDir(root);
 const serveFile = path.join(dir, 'serve.mjs');
@@ -31,10 +54,6 @@ if (!fs.existsSync(path.join(dir, 'index.html')) || !fs.existsSync(serveFile)) {
   console.error('✗ No built map here yet. Run build.mjs first.');
   process.exit(1);
 }
-
-// --editor: checked here too, so a mistake is named now rather than in the server's log
-const editor = args.editor === undefined ? null : editorTemplate(args.editor === true ? '' : String(args.editor));
-if (editor?.error) { console.error(`✗ --editor ${editor.error}`); process.exit(1); }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const readState = () => {
@@ -64,6 +83,10 @@ const hash = crypto.createHash('sha1').update(fs.readFileSync(serveFile)).digest
 let s = readState();
 let status = s?.pid && alive(s.pid) ? await api(s, '/api/status') : null;
 if (status && (status.pid !== s.pid || status.root !== root)) status = null;
+if (status?.console) {
+  console.error('A full Everspec viewer owns this session. Use the full app or the offline index.html.');
+  process.exit(1);
+}
 let restarted = false;
 const hadTabs = status?.tabs > 0;
 
@@ -103,6 +126,7 @@ if (status.tabs > 0) shown = `already open in ${status.tabs === 1 ? 'a browser t
 else if (args['no-open']) shown = 'not opened in a browser (--no-open): open the URL yourself';
 else shown = await openBrowser(s.url) ? 'opened in the browser' : 'could not open a browser: open the URL yourself';
 
+if (args.json) await printJson({url:s.url,opened:shown==='opened in the browser',reused:!!hadTabs},0);
 console.log(`EVERSPEC  ${s.url}  (${shown})`);
 if (want !== 'none') {
   const health = await api(s, '/api/health');

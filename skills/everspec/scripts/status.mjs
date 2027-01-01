@@ -5,15 +5,23 @@
 // blueprint | map, plus the text as "text".
 import fs from 'node:fs';
 import path from 'node:path';
+import { installation, discover, findRoot } from './lib/discovery.mjs';
 import { git, mapDir, parseArgs, unattendedMode, printJson, readJsonFile } from './lib/common.mjs';
 
 const args = parseArgs(process.argv.slice(2));
-unattendedMode(args);
+unattendedMode({unattended:args.unattended || args.headless});
 const SCHEMA = 'everspec/status-result@1';
 const data = { schema: SCHEMA, ok: true, state: 'none' };
 const lines = [];
 try {
-  const root = path.resolve(args._[0] || '.');
+  const root = findRoot(args._[0]);
+  const app = await installation();
+  data.discovery = await discover(root,app);
+  const { project, viewer } = data.discovery;
+  lines.push(`Everspec ${app.version || ''} · ${app.available ? 'Full app '+app.build : app.reason} · ${project.state} · ${root}`);
+  if (app.available) lines.push('Available: '+app.features.join(', ')+'. Commands: '+app.commands.join(', ')+'.');
+  if (viewer) lines.push(`${viewer.mode} viewer ${viewer.url}${viewer.updateAvailable ? ' (refresh available)' : ''}`);
+  if (project.state==='conflict') throw Error(project.next);
   const dir = mapDir(root);
   const graphFile = path.join(dir, 'graph.json');
   const hasArch = fs.existsSync(path.join(dir, 'architecture.json'));

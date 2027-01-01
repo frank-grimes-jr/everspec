@@ -20,16 +20,24 @@ Start the launcher once with this version to enable live updates. Changes to the
 
 Click **Search project** or press **Ctrl+K** (**⌘K** on Mac). Type part of a feature, release, page or action name. Use the arrow keys and **Enter** to open a result or **Esc** to cancel. A release opens its filtered feature list. Try **Add feature** in a saved project or **Search map** to jump to Architecture. In Architecture, **/** and the magnifier beside **Components** and **Infrastructure** search the map itself.
 
+### Follow changes from other sessions
+
+The full viewer and the [project CLI](../skills/everspec/references/project-cli.md) use the same project folder. A visible tab checks for saved plan, repository and validation changes every 1.5 seconds. Agent activity refreshes every four seconds. Intelligence checks its evidence every 15 seconds and after relevant changes. A background tab catches up when visible again.
+
+An open editor keeps the revision it started with. If another session changes the plan, copy any edits you want to keep, cancel the draft and review the updated plan before retrying. The service rejects stale saves. Use **Agents** to see progress and control validation even when it started in another session. Pauses take effect between checks. A harness must claim or register its work and report its real status. Finishing a task leaves product progress, validation evidence and shipment decisions independent.
+
 ## Explore a growing product map
 
-**Overview** opens a vertical map. The first unfinished release expands by default. Click a release to show or hide its features, or use **Collapse all** to compare progress. The fraction and bar cover the entire release even when a filter hides some features. The issue count includes blocked work, failed checks, missed outcomes, items needing review and open Intelligence recommendations.
+**Overview** starts a new single-release project with **Draft first feature**. If you imported checks, use **Choose checks and draft feature**. Review the wording and selected checks before saving. Cancelling leaves the original vision and checks intact.
+
+Once you have features, the first unfinished release expands by default. Click a release to show or hide its features, or use **Collapse all** to compare progress. The fraction and bar cover the entire release even when a filter hides some features. **Needs attention** counts blocked, failed and review states, including missed outcomes. Choose **Review issues** in Releases for that exact list. **Suggestion** labels and agent alerts are separate.
 
 - Press **/** to filter by feature or release name. Combine a release, a condition such as **Incomplete dependencies**, and **Needs attention**. **Clear filters** restores the full map.
 - In **Overview**, use **Map**, **List** or **Tree** in the Product map header. **List** sorts the same results by priority, name, release or state. **Tree** shows all branches. Switch back to **Map** or **List** to return to your filters.
 - **Save view** names the current filters, ordering and layout. Choose it from **Saved views** or remove it through **Manage**.
 - Select a feature to inspect it alongside the map. Drag the divider or focus it and use the arrow keys to resize the inspector on larger screens. Choose **Dependencies** to see upstream and downstream work, **Full page** for more space or **Esc** to close. When a dependency ships in several releases, the map prefers the same release and otherwise shows all linked releases.
 
-The local project stores up to 30 named views, your usual release expansion choices and the tracked release in `.everspec/console.json`. Changes to expansion while searching or tracing are temporary. The demo keeps preferences in memory.
+The local project stores up to 30 named views, your usual release expansion choices and the tracked release in `.everspec/console.json`. Independent edits from two open tabs merge. If both change the same setting, reload and review the conflict before retrying. Changes to expansion while searching or tracing are temporary. The demo keeps preferences in memory.
 
 ## Track a release
 
@@ -40,13 +48,15 @@ Choose a release in the strip under the project bar. It stays selected as you na
 | Plan | Each feature has a story and every story has linked acceptance criteria. |
 | Design | A feature has linked repository paths or its criteria map to components or implementation files. Blueprint links describe plans. |
 | Build | Implementation progress comes from **Update progress**. A built feature can still fail validation. |
-| Validate | All linked checks must pass. A stale check or interrupted run needs review. **Open validation** runs through the project validation console. |
-| Release | Built and validated work is ready for human review. Choose **Record shipment** to enter the date, version and evidence for an actual deployment. A changed scope or missing validation returns a recorded shipment to review. |
+| Validate | Live passes remain provisional until the run completes and the saved evidence matches the linked files. If files change during a draft or the viewer loses contact, a warning appears, validation returns to pending and release review is blocked. Finish or cancel the draft, or wait for the connection to recover. The viewer checks the saved evidence again. |
+| Release | Human review requires built and validated work with no outstanding objections. Check blocked dependencies, changed shipment scope, review objections, quality evidence and missed or disputed outcomes. Choose **Record shipment** to enter the date, version and evidence of an actual deployment. |
 | Observe | Record a success measure, observation and outcome on each feature. A missed outcome remains visible even if every check passed. |
 
 Shipment evidence is stored with the release in `.everspec/requirements.json`. **Edit shipment** lets you correct or clear it. Recording evidence does not approve a release, run a deployment or contact a provider.
 
 ## Trace a feature through Architecture
+
+On a phone, use the card selector to choose a stage or component by name. The map centers the selection and opens its details. Press Escape to return to the selector.
 
 Open **Trace in Architecture** from a feature or choose a release and feature under **Architecture**. **Layers** groups components by kind and workflow steps by stage. Filled markers show mapped components from criteria or paths. Outlined circles show neighbors one link away. The latter suggest where to investigate without changing acceptance evidence.
 
@@ -113,7 +123,7 @@ Suppose 96 of 100 requests received an owner within ten minutes. In **Update pro
 
 ## Read progress
 
-Each feature shows three independent signals. The team sets implementation progress. **Validate** runs the project checks, and the map groups results by linked criterion. Choose **View product map** during a run to see the boxes change. A failed check takes precedence over a passing one. Untested stories and incomplete runs cannot count as fully validated.
+Each feature shows three independent signals. The team sets implementation progress. **Validate** runs the project checks, and the map groups results by linked criterion. Choose **View product map** during a run to see the boxes change. A failed check takes precedence over a passing one. Untested stories and incomplete runs cannot count as fully validated. A check can pass against the local app before its criterion has a mapped component. That result needs review on the tracker until you map the criterion and validate again.
 
 | Feature color | Meaning | Next step |
 | --- | --- | --- |
@@ -182,6 +192,19 @@ For a manually tracked activity, open its latest record and select **Roll back t
 The launcher stores summaries as plain text under `.everspec/agent-events/` with a separate `.everspec/agent-head.json` in the project. Back up both together. Keep credentials, private prompts and customer data out of summaries. A supplied session reference is hashed with the harness name. Use an opaque alias. A blank reference generates a new correlation ID. The launcher excludes the journal from map exports. Existing [skill attribution](skill-attribution.md), build outcomes and verification receipts retain their own history. Earlier turns cannot be reconstructed from them.
 
 If integrity checks fail, stop writers and compare the files to a trusted backup. Restore the journal and head together. A crash during a write can leave a mismatched head or a stale `.everspec/agent-events.lock`. Remove only a confirmed stale lock after all viewers and adapters have stopped.
+
+### Reduce read times for large histories
+
+If opening thousands of event files slows down your project, you can group older events into blocks. This is optional. Upgrade every launcher and adapter first. Older readers cannot open a compacted journal. Stop all writers and viewers, back up the project and leave enough free space for another copy of the journal. Record the count and digest from **History** before stopping.
+
+From the Everspec installation, replace `PROJECT` with the project path. Preview the file counts first. Only the second command changes the storage format.
+
+```sh
+node tools/console/compact-journal.mjs PROJECT
+node tools/console/compact-journal.mjs PROJECT --apply
+```
+
+Everspec verifies the original events and the new blocks before switching. It retains the original files and matching head in the backup folder named in the result. Keep that folder private. Reopen **History** and compare the count and digest before resuming work. New writes remain individual files. Full verification still reads every event. See [recovery and rollback](engineering/runbook.md#journal-compaction-and-rollback).
 
 ### Connect a harness
 

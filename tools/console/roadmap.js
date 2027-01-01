@@ -14,9 +14,9 @@ const roadmap = (() => {
     filters = {query,status,attention,sort,reverse};
     filter = product?.releases.some(r=>r.id===view.release) ? view.release : '';
   }
-  function focus(id) {
+  function focus(id,attention=false) {
     temporary.clear();
-    filters = {...defaults};
+    filters = {...defaults,attention};
     filter = id;
     tracing = false;
     inspected = '';
@@ -61,17 +61,25 @@ const roadmap = (() => {
     const remaining = requirements.filter(r=>!used.has(r.id)).length;
     const tree = selected===mapTreePage;
     const mode = tree ? 'Tree' : list() ? 'List' : 'Map';
+    const first=!slices.length && !server.demo && !tree && releases.length===1;
     return `<div id="rm-root">
       <div class="pm-row rm-title"><h1>${selected==='list'?'Features':'Product map'}</h1>
         <div class="ws-modes" role="group" aria-label="Product map view">${['Map','List','Tree'].map(m=>
           `<button data-rm="${m}" aria-pressed="${mode===m}">${m}</button>`).join('')}</div></div>
       <div class="pm-row rm-meta"><details class="pm-root"><summary>${releases.length} ${releases.length===1?'release':'releases'} · ${slices.length} ${slices.length===1?'feature':'features'} · Product vision</summary>
       <p>${esc(product.vision || 'Describe the change you want to make for your users.')}</p>${editAction('vision','Edit vision','','pm-link')}</details>
-      <div class="pm-row">${editAction('release','+ Add release')}${editAction('add','+ Add feature',tree?'':filter,'pm-primary')}</div></div>
-      ${remaining?editAction('suggest',remaining+(remaining===1?' unassigned criterion':' unassigned criteria'),'','pm-link'):''}
+      <div class="pm-row">${editAction('release','+ Add release')}${first?'':editAction('add','+ Add feature',tree?'':filter,'pm-primary')}</div></div>
+      ${first?`<section class="rm-start pm-branch"><div class="pm-release">
+        <small>${esc(releases[0].name)} · ${esc(releases[0].type)} · No features yet</small>
+        <h2>Plan your first feature</h2>
+        ${product.vision?'<p>'+esc(product.vision)+'</p>':''}
+        <p>${remaining?('Choose from '+remaining+(remaining===1?' imported check':' imported checks')+' to describe one feature.'):
+        'Describe one thing someone should be able to do and how you will check it.'} Review the draft before saving.</p>
+        ${editAction(remaining?'suggest':'add',remaining?'Choose checks and draft feature':'Draft first feature',releases[0].id,'pm-primary')}
+      </div></section>`:remaining?editAction('suggest',remaining+(remaining===1?' unassigned criterion':' unassigned criteria'),'','pm-link'):''}
       <div class="oi-context" data-insight="" hidden></div>
-      ${tree ? productTree() : filteredViews()}
-      <p class="pm-foot">Complete means built, validated and outcome met.${checkedAt?' Last local validation '+esc(new Date(checkedAt).toLocaleString())+'.':''}</p>
+      ${first?'':tree ? productTree() : filteredViews()}
+      ${first?'':`<p class="pm-foot">Complete means built, validated and outcome met.${checkedAt?' Last local validation '+esc(new Date(checkedAt).toLocaleString())+'.':''}</p>`}
     </div>`;
   }
   function filteredViews() {
@@ -79,7 +87,7 @@ const roadmap = (() => {
     const chosen = slices.find(s=>s.id===inspected);
     const issues = new Set(pendingIdeas().map(c=>c.slice));
     const states = new Map(slices.map(s=>[s,stateFor(s)]));
-    const risk = s=>['blocked','failed','review'].includes(states.get(s)) || issues.has(s.id);
+    const risk = s=>needsAttention(states.get(s));
     const query = filters.query.trim().toLowerCase();
     const matches = s=>!query || [feature(s).name,release(s).name].some(t=>t.toLowerCase().includes(query));
     const eligible = s=>!filter || s.release===filter;
@@ -114,7 +122,7 @@ const roadmap = (() => {
       const name = feature(s).name;
       return `<button data-inspect="${s.id}" aria-pressed="${chosen===s}" class="pm-card rm-item ${tone(states.get(s))} ${tracing && chosen && chosen!==s && !side?'rm-dim':''}">
         <span><b>${esc(name)}</b> ${agentLabel('scope',s.id)} ${s.priority==='High'?'<small>↑ High</small>':''}
-        ${issues.has(s.id)?'<small class="rm-idea">Review</small>':''}${side?`<small class="rm-side">${side}</small>`:''}</span>
+        ${issues.has(s.id)?'<small class="rm-idea">Suggestion</small>':''}${side?`<small class="rm-side">${side}</small>`:''}</span>
         ${list()?`<small>${esc(release(s).name)}</small>`:''}
         <span class="rm-evidence">${badge(s.delivery)}${badge(testsFor(s))}${badge(s.result)}</span>
         ${badge(states.get(s))}<span aria-hidden="true">›</span></button>`;
@@ -129,7 +137,7 @@ const roadmap = (() => {
         <button class="rm-toggle" data-expand="${r.id}" aria-expanded="${open}">
           <span aria-hidden="true">${open?'⌄':'›'}</span><small>R${String(index+1).padStart(2,'0')}</small>
           <b>${esc(r.name)} ${agentLabel('release',r.id)}</b><small class="rm-type">${esc(r.type)}</small>
-          <small>${count}/${rows.length} complete</small><progress value="${count}" max="${rows.length||1}"></progress>
+          <small>${rows.length?count+'/'+rows.length+' complete':'No features yet'}</small><progress value="${count}" max="${rows.length||1}"></progress>
           ${risks?`<span class="rm-risk" title="Needs attention">! ${risks}</span>`:''}</button>
         </div><div class="rm-children" ${open?'':'hidden'}>
         ${r.goal?`<p>${esc(r.goal)}</p>`:''}${shown.map(row).join('')}

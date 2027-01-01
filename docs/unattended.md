@@ -1,5 +1,7 @@
 # Running Everspec without an agent session
 
+For a project already using Everspec, start with `node /path/to/everspec/tools/everspec.mjs status --json --headless` from the repository. The [CLI guide](../skills/everspec/references/project-cli.md) explains how to discover the installed build and available commands, read product scope and report agent activity. Discovery is read-only. Headless project commands can write when explicitly requested. The mapping workflow below has its own output rules.
+
 Everspec is made to run inside Claude Code or Codex, with you there. It can also run on its own: in CI, in a script, or from your own tooling, with any model that can read files and return JSON. This guide covers the three things that make that work:
 
 - **Unattended mode**, which keeps Everspec to its own folder and makes failures fail;

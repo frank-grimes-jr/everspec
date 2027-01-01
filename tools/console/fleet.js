@@ -185,9 +185,8 @@ function trackHandoff(s) {
   refresh();
   track.onclick = () => {
     const qa = find('es-build-role').value === 'qa';
-    assignActivity(s.id,{ phase:qa?'Validate':'Build', title:((qa ? 'QA · ' : 'Build · ') + feature(s).name).slice(0,100),
+    assignActivity(s.id,{ ...handoffSummary(qa?'qa':'build',feature(s).name,s.scope),
       agent:find('es-build-agent').value.trim(), harness:find('es-build-harness').selectedOptions[0].text,
-      instruction:((qa ? 'Review ' : 'Implement ') + s.scope).slice(0,500),
       text:find('es-build-request').value, button:track });
   };
   dialog.addEventListener('close',() => {

@@ -54,11 +54,13 @@ test('nothing to install: no dependencies and no install scripts', () => {
   const pkg = json('package.json');
   for (const k of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'bundledDependencies']) assert.equal(pkg[k], undefined, `package.json ${k}. ${UPDATE}`);
   assert.deepEqual(pkg.scripts, {
+    everspec: 'node tools/everspec.mjs',
     build: 'node skills/everspec/scripts/build.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none',
     verify: 'node skills/everspec/scripts/verify.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none --plan tools/verification/ai-dlc.json',
     start: 'node tools/start.mjs',
     test: 'node --test',
-  }, `package.json scripts: only the local launcher, example and tests. ${UPDATE}`);
+  }, `package.json scripts: only the local launcher, CLI, example and tests. ${UPDATE}`);
+  assert.deepEqual(pkg.bin,{everspec:'tools/everspec.mjs'});
   assert.ok(!allFiles(REPO).some((f) => /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$/.test(f)), 'no lockfile, because nothing is installed');
 });
 
@@ -139,7 +141,7 @@ test('no code is downloaded, decoded or built from text at run time', () => {
   assert.deepEqual(find(/\bimport\s*\(/).map((x) => `${x.file}:${x.line}`), [], `dynamic import. ${UPDATE}`);
   assert.deepEqual(find(/from\s+['"](?:node:)?(vm|worker_threads|inspector|wasi)['"]|new Worker\(|WebAssembly\./).map((x) => `${x.file}: ${x.text}`), [], `other ways to run code. ${UPDATE}`);
   // decoding base64: only Health reading the middle of a token it found, to tell what kind of token it is
-  assert.deepEqual(find(/\batob\(|['"]base64['"]\s*\)/).filter((x) => x.file !== 'scripts/build.mjs').map((x) => x.file), ['scripts/lib/health.mjs'], `base64 decoding. ${UPDATE}`);
+  assert.deepEqual(find(/\batob\(|(?<!\.toString\()['"]base64['"]\s*\)/).map((x) => x.file), ['scripts/lib/health.mjs'], `base64 decoding. ${UPDATE}`);
   // no long opaque strings that could hide a payload (the build inlines the logo and fonts from files)
   assert.deepEqual(find(/[A-Za-z0-9+/=]{160,}/).map((x) => `${x.file}:${x.line}`), [], 'long encoded strings');
 });

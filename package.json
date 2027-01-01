@@ -4,7 +4,9 @@
   "description": "Open-source command center for AI-native product development.",
   "license": "MIT",
   "engines": { "node": ">=24" },
+  "bin": { "everspec": "tools/everspec.mjs" },
   "scripts": {
+    "everspec": "node tools/everspec.mjs",
     "build": "node skills/everspec/scripts/build.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none",
     "verify": "node skills/everspec/scripts/verify.mjs examples/ai-dlc --workflow --arch examples/ai-dlc/architecture.json --agent none --plan tools/verification/ai-dlc.json",
     "start": "node tools/start.mjs",

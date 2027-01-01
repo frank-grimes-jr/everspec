@@ -1,5 +1,15 @@
 # What's in your project
 
+## Existing repositories
+
+**Open an existing repository** checks a full local path. Setup works in the selected folder. It never copies the repository to launcher storage or reads an unrelated `spec.md` into the Build screen. Stop viewers before backing up the two folders together.
+
+- `everspec/` holds the architecture, local scan, graph and portable map. Setup preserves an existing graph. A repository with no map gets a folder-based starting point. Unrelated files in the output directory and unfinished mapping work block setup.
+- `.everspec/` holds requirements and local project state. Explicit setup adds exclusions for runtime state including console settings, activity, locks, temporary writes and SQLite sidecars. Setup preserves existing ignore lines and appends missing coverage. In a Git checkout, already tracked private state blocks collection until you review the index. Review the requirements manifest before sharing it.
+- A full repository session records its local address in `everspec/.cache/console-server.json`. The portable server uses `server.json`. Keep both private. Discovery verifies the loopback session without printing tokens.
+- The CLI and `npm start` use the same project library in the checkout. If you used the earlier CLI library in `~/.everspec-projects/`, pass its absolute path with `--projects-dir` to list or open that library. Existing folders stay in place.
+- Product edits and validation share `.everspec/product.lock`. Short writes also coordinate through `scope.lock` and `settings.lock`. Everspec can recover a lock when the recorded process has exited. Never remove a lock while a writer is active.
+
 ## Launcher projects
 
 The launcher displays the storage location at the bottom of **Projects**. By default, each project has a separate folder under `.everspec-projects/` in your Everspec checkout. Projects can share a display name. Check the folder suffix before restoring a backup.
@@ -9,7 +19,10 @@ The launcher displays the storage location at the bottom of **Projects**. By def
 | `spec.md` | Original project text, including an imported spec |
 | `.everspec/requirements.json` | Acceptance criteria and the optional product plan, including releases, stories, feature links, progress and observations |
 | `.everspec/console.json` | Optional repository name, test plan and latest completed local validation summary |
-| `.everspec/agent-events/` and `.everspec/agent-head.json` | Agent activity records and their latest count and digest. Back them up together and preserve read-only attributes. |
+| `.everspec/agent-validation.json` | Latest runner status and check progress. A temporary `agent-control.lock` carries a pause, resume or cancel request for that specific run. Keep these files private. |
+| `.everspec/agent-events/` and `.everspec/agent-head.json` | Individual JSON records, optional JSONL blocks of 256 older records and the latest count and digest. Back them up together and preserve read-only attributes. |
+| `.everspec/agent-backup-*/`, `.everspec/agent-staged-*/` and `.everspec/agent-compaction.json` | Private originals, staged records and a temporary marker for [offline compaction](project-console.md#reduce-read-times-for-large-histories). Preserve them if a switch is interrupted. |
+| `.everspec/agent-pending.json` and `.everspec/agent-interrupted-*.json` | Publication intent and quarantined records from an interrupted write. Preserve them with the journal for [recovery](engineering/runbook.md). |
 | `.everspec/intelligence.db` | Private SQLite database with Observer settings, review decisions, historical local results, activity and recommendation summaries, and impact counts. |
 | `.everspec/intelligence.json` | Previous Observer file if this project predates SQLite. The first migration reads it once and preserves it for recovery. |
 | `everspec/` | Blueprint inputs, generated map and viewer files |

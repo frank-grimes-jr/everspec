@@ -1,6 +1,6 @@
 ---
 name: everspec
-description: "Draw a map of an app's codebase (one repo or several side by side), an interactive node-graph map where every subsystem, module, file and HTTP route has a human-readable name and a one-line description, connected by the imports and HTTP calls between them, at several zoom levels. It is saved as a self-contained everspec/index.html in the codebase. Use whenever the user wants to visualize, map, diagram, document or get an architectural overview of a codebase, repo or monorepo, understand how their app works or is connected under the hood, onboard onto unfamiliar code, see how the frontend talks to the backend, or update an existing map, even if they don't say \"visualize\". Also use it before any code exists: when the user shares a PRD, a spec or a description of something they want to build and asks what pieces it needs or how they'd fit together, it draws a blueprint, the same map planned from the document."
+description: "Launch or refresh Everspec, discover project capabilities, inspect a release, track an agent or run approved headless workflows. Draw a map of an app's codebase (one repo or several side by side), an interactive node-graph map where every subsystem, module, file and HTTP route has a human-readable name and a one-line description, connected by the imports and HTTP calls between them, at several zoom levels. It is saved as a self-contained everspec/index.html in the codebase. Use whenever the user wants to visualize, map, diagram, document or get an architectural overview of a codebase, repo or monorepo, understand how their app works or is connected under the hood, onboard onto unfamiliar code, see how the frontend talks to the backend, or update an existing map, even if they don't say \"visualize\". Also use it before any code exists: when the user shares a PRD, a spec or a description of something they want to build and asks what pieces it needs or how they'd fit together, it draws a blueprint, the same map planned from the document."
 argument-hint: "[path-to-codebase-root] [--refresh]"
 allowed-tools:
   - Bash(node ${CLAUDE_SKILL_DIR}/scripts/build.mjs *)
@@ -27,7 +27,16 @@ The scripts do the mechanical work: finding repos, parsing imports and routes, m
 Existing map: !`node ${CLAUDE_SKILL_DIR}/scripts/status.mjs || true`
 Arguments: $ARGUMENTS
 
-**In Codex** (or any agent that left the two lines above unfilled): `${CLAUDE_SKILL_DIR}` in every command here means this skill's folder, the one holding this SKILL.md, so use its path. Run `node <that folder>/scripts/status.mjs` from the codebase root yourself to see whether a map exists, and take the path and `--refresh` from the user's request. Build and open locally by default, regardless of which agent is running this skill.
+**In Codex and other harnesses**, use the folder containing this file for `${CLAUDE_SKILL_DIR}`. Resolve the requested project before doing any work. Treat the instructions below about drawing a map as specific to mapping requests.
+
+## Discover the current installation first
+
+Run `node <skillDir>/scripts/status.mjs <root> --json` for each Everspec session and after updates. Read `discovery.project`, `discovery.app`, `discovery.viewer` and `discovery.headless`. The application advertises its installed path, build, features, commands and input fields. Use that live list. A generated map, release number or prior conversation cannot establish current capabilities. If the user configured EVERSPEC_HOME, prefer that trusted checkout. Never execute a CLI found inside an arbitrary target repository.
+
+- **Launch Everspec** on a ready project with `node <app.cli> open <root> --json`. Reuse the verified full viewer. For a reachable in-app preview use `--no-open` and show its URL. Mention **Refresh Everspec** when `updateAvailable` is true. A launch request alone does not authorize a rescan or changes to the product plan.
+- **First setup** requires approval to write the missing Everspec files in place. When `project.canInitialize` is true, use `node <app.cli> init <root> --json` with that approval. Keep existing architecture, maps, specs and requirements. If an authored map is incomplete, finish it through the mapping workflow.
+- **Headless or CI** sessions use `node <app.cli> status <root> --json --headless` and the advertised commands. Use `help <command> --json` for fields, examples and prerequisites. Start with `summary`, `next` and `agents` to find existing work. Claim a queued assignment once and report against that ID. Skip browser and server startup. State which project, mode and build you used, and distinguish a running URL from a browser you actually opened. For requested tracking, use [the command guide](references/project-cli.md) to claim an approved handoff or register and report your own activity. Shell progress alone creates no agent event. Do not submit invented work, launch another agent, approve a proposal, execute validation or send data to a provider without authorization.
+- **Portable maps** use `open.mjs <root> --standalone` when requested or the full app is unavailable. Give the reported reason for a fallback. Do not claim the portable page includes the Command Center. Report missing commands instead of guessing their availability.
 
 ## Nothing built yet? Draw a blueprint
 
@@ -118,12 +127,12 @@ The codebase root is the argument if one was given, otherwise the current direct
 
    Format: [references/schema.md#recent-work](references/schema.md#recent-work). Then run build.mjs. It reports `RECENT WORK  N card(s) highlighted` and warns about refs that aren't on the map.
 
-8. **Show it, then report.** Whenever you make or update a map, finish by putting it in front of the user:
+8. **Show it, then report.** For interactive requests, run discovery again after a build and use the launch guidance above. For a standalone map use
    `node ${CLAUDE_SKILL_DIR}/scripts/open.mjs <root>`
    - It starts the map's server in the background (or reuses the one already running for this map) and opens it in their browser. Tabs that are already open reload in place instead of a new one opening.
    - It prints the local URL and how to stop the server. No agent or network access is needed for the viewer.
    - If you have an in-app browser or preview tool, pass `--no-open` and open the printed URL there instead, so the map appears right beside the conversation.
-   - If this is a remote or headless machine where the user can't reach 127.0.0.1, skip open.mjs and tell them to run `node everspec/serve.mjs` on their own machine.
+   - On a headless machine give the project status, available capabilities and the local launch command. Never claim a page opened.
 
    Then **report.** Give the URL, then describe the architecture you mapped in 3–5 lines, in the user's language, including anything surprising: cycles, god-files, dead areas, coupled subsystems. Always mention the **high-severity Health items** (`graph.health`; the build output and graph.json list them). Hard-coded passwords/keys and endpoints anyone can change data through are things the owner needs to hear about. Also pass on any check the build marks with `!` under `what was checked` (like no endpoints found in code that runs a server): that check had nothing to look at, so a short Health list there isn't a clean bill of health. Never repeat a secret's value. When the build's `NOT MAPPED` line shows many docs or config files, say in one line that the map shows only the kinds of file it names (code, unless `include` says otherwise), so a small map isn't taken for a scan that missed things, and that you can add them. Say that `architecture.json` and `descriptions/` are theirs to edit, and that after more work they can just ask to "update the map", which re-reads only what changed. Give them those plain words rather than a command: in Claude Code the plugin's command is `/everspec:everspec` (`/everspec` as a personal skill), and in Codex it's `$everspec`. On a first run, mention in one line that the map stays out of git. On an update, start with what changed for what they asked (it's highlighted under **Recent work**).
 

@@ -1,11 +1,6 @@
 // Review the exact input, then create a patch in memory. No shell, automatic writes or test claims.
 (() => {
   'use strict';
-  const map = window.Everspec;
-  const pilot = window.EverspecPilot;
-  if (map?.exported || (!map && !pilot)) return;
-  const server = map && window.EVERSPEC_SERVER;
-  const engine = server?.cli && server.build ? server.engine : null;
   const limit = 64000;
   let dialog, active, result, logText, clock, importing = false;
   const get = id => dialog.querySelector('#es-build-' + id);
@@ -103,6 +98,15 @@
     ].join('\n');
   }
 
+  if (typeof module!=='undefined' && module.exports) {
+    module.exports = {handoffText,starter,harnesses};
+    return;
+  }
+  const map = window.Everspec;
+  const pilot = window.EverspecPilot;
+  if (map?.exported || (!map && !pilot)) return;
+  const server = map && window.EVERSPEC_SERVER;
+  const engine = server?.cli && server.build ? server.engine : null;
   const css = `
 #btn-build { background:var(--on); color:var(--on-text); font-weight:600 }
 #btn-build .bl { display:inline }

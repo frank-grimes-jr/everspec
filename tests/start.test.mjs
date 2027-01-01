@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { launchBrowser } from '../tools/console/validate.mjs';
+import { withBrowser } from './browser-evidence.mjs';
 import { REPO, makeProject, readGraph } from './helpers.mjs';
 
 // Run the delivered form script against the live launcher, with a minimal DOM for the controls.
@@ -395,8 +395,10 @@ async function checkLiveUpdates(page, project, root) {
   await page.goto(project);
   await page.locator('#rm-query').waitFor();
   await page.click('[data-rm=List]');
-  await page.fill('#rm-query','book');
+  await page.fill('#rm-query','treasure');
   await page.click('#btn-build');
+  await page.selectOption('#pm-editor [name=release]',{label:'Player economy'});
+  await page.click('#pm-editor .pm-primary');
   await page.fill('#es-build-spec','A private draft');
   change('workspace.css','body { --live-update-test: applied; }');
   await page.waitForFunction(()=>getComputedStyle(document.body).getPropertyValue('--live-update-test').trim()==='applied',null,{timeout:12000});
@@ -417,7 +419,7 @@ async function checkLiveUpdates(page, project, root) {
   page.once('dialog',dialog=>dialog.accept());
   await Promise.all([page.waitForEvent('load'),refresh()]);
   await page.locator('[data-rm=List][aria-pressed=true]').waitFor();
-  assert.equal(await page.inputValue('#rm-query'),'book');
+  assert.equal(await page.inputValue('#rm-query'),'treasure');
   assert.equal(await page.evaluate(()=>window.testUiVersion),2);
   assert.equal(await page.evaluate(()=>history.state?.esResume),undefined);
   await page.click('#pm-agents');
@@ -436,8 +438,7 @@ async function checkLiveUpdates(page, project, root) {
 }
 
 async function checkConsole(demo, project, base, root) {
-  const browser = await launchBrowser();
-  try {
+  await withBrowser('startup',async browser=>{
     const context = await browser.newContext({ viewport:{ width:1366, height:800 } });
     context.setDefaultTimeout(6000);
     const page = await context.newPage();
@@ -448,6 +449,17 @@ async function checkConsole(demo, project, base, root) {
         path:path.join(process.env.EVERSPEC_TEST_SHOTS, name + '.png'), animations:'disabled',
       });
     };
+    await page.goto(demo);
+    await page.click('#pm-overview');
+    await page.locator('.rm-idea').first().waitFor();
+    // The API walkthrough above has already validated this demo, including manual review.
+    assert.equal(await page.innerText('[data-rm=attention] b'),'2');
+    await page.click('#pm-releases');
+    assert.match(await page.innerText('.pm-release-summary'),/2 need attention/);
+    await page.click('[data-act=attention]');
+    assert.equal(await page.locator('.rm-item').count(),2);
+    assert.match(await page.innerText('.rm-list'),/Resolve conflicting edits/);
+    assert.match(await page.innerText('.rm-list'),/Manual recovery/);
     await page.goto(demo);
     await page.locator('#btn-validate').click();
     await page.locator('#ec-run').click();
@@ -611,14 +623,14 @@ async function checkConsole(demo, project, base, root) {
     await shot('phone');
     assert.equal(await page.locator('#es-console').evaluate(d => d.scrollWidth <= d.clientWidth), true);
     await page.setViewportSize({ width:1366, height:800 });
-    await checkProduct(page, base, shot, root);
+    const populated = await checkProduct(page, base, shot, root);
     await checkLargeRoadmap(page,demo,shot);
     const live = await context.newPage();
     live.on('pageerror', e=>errors.push(e.message));
-    await checkLiveUpdates(live,project,root);
+    await checkLiveUpdates(live,populated,root);
     await live.close();
     assert.deepEqual(errors, []);
-  } finally { await browser.close(); }
+  });
 }
 
 async function checkLargeRoadmap(page,demo,shot) {
@@ -825,6 +837,7 @@ async function checkProduct(page, base, shot, root) {
   await field('name').waitFor();
   await click('#pm-editor [data-act=cancel]');
   await click('[data-act=add]');
+  assert.ok(await field('scope').inputValue(),'first draft keeps the vision');
   await field('name').fill('Treasure hunting');
   await field('outcome').fill('Give players a reason to spend platinum.');
   await field('audience').fill('Returning players');
@@ -1049,4 +1062,5 @@ async function checkProduct(page, base, shot, root) {
     assert.ok(await page.locator('#product-map').evaluate(el => el.scrollWidth <= el.clientWidth));
     assert.ok(await page.locator('header').evaluate(el => el.scrollWidth <= el.clientWidth));
   }
+  return url;
 }

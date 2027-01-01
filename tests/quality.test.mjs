@@ -6,7 +6,7 @@ import {once} from 'node:events';
 import path from 'node:path';
 import fs from 'node:fs';
 import {makeProject,cleanup} from './helpers.mjs';
-import {qualityDesk,qualitySettings} from '../tools/console/quality.mjs';
+import {qualityDesk,qualitySettings,recordedScore} from '../tools/console/quality.mjs';
 import {fleet} from '../tools/console/fleet.mjs';
 import {readProduct,saveProduct,releaseTypes} from '../tools/console/product.mjs';
 import {planFor,validate} from '../tools/console/validate.mjs';
@@ -97,6 +97,55 @@ test('conventional scenario grading is independent of validation, suppresses sta
   s.scope='Route to a different team';
   assert.equal(row().report.previous,done.id);
   assert.throws(()=>call('readQuality',{id:done.id,seq:record().activities[0].seq}),/changed/);
+});
+
+test('template evidence cannot submit a pass, including exact answers, and legacy results remain readable',t=>{
+  const {s,row,item,queue,record}=fixture(t);
+  s.quality={...row().plan.settings,scenario:'How many?',expected:'1',exact:true};
+  item.execution={status:'Passed'};
+  const {reply,evaluation}=queue();
+  const reference=evaluation.results.find(r=>r.id==='reference');
+  reference.observations=['1'];
+  const before=record();
+  const quality=before.activities[0].quality;
+  for (const target of [reference,evaluation.results[0]]) {
+    const original=target.evidence;
+    for (const placeholder of ['Describe the observation or gap','  DESCRIBE the  observation or gap.  ']) {
+      target.evidence=placeholder;
+      assert.throws(()=>record(reply),/Replace the template/);
+      assert.deepEqual(record(),before);
+      assert.equal(recordedScore(quality,evaluation),'review');
+      reference.observations=['0'];
+      assert.equal(recordedScore(quality,evaluation),'failed');
+      reference.observations=['1'];
+    }
+    target.evidence=original;
+  }
+  record(reply);
+  assert.equal(row().report.result,'passed');
+});
+
+test('Quality tracks blocked dependencies across releases and prefers a local implementation',t=>{
+  const {s,row,snapshot,queue,record,item}=fixture(t);
+  const p=snapshot.product;
+  p.releases.push({...p.releases[0],id:'older'});
+  p.features.push({...p.features[0],id:'worker',name:'Queue worker'});
+  const other={...s,id:'remote',feature:'worker',release:'older',dependencies:[]};
+  p.slices.push(other);
+  s.dependencies=['worker'];
+  item.execution={status:'Passed'};
+  const {reply,claim}=queue();
+  record(reply);
+  assert.equal(row().report.result,'passed');
+  other.delivery='blocked';
+  assert.equal(row().report.status,'Blocked');
+  assert.equal(row().report.previous,claim.id);
+  assert.equal(row().report.result,null);
+  p.slices.push({...other,id:'local',release:s.release,delivery:'built'});
+  const local=row();
+  assert.equal(local.report.status,'Needs evidence');
+  other.delivery='building';
+  assert.equal(row().stamp,local.stamp);
 });
 
 test('AI trial mismatches block even with passing verification, missing evidence abstains and unsupported reports fail closed',t=>{

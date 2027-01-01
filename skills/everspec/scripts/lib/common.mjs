@@ -466,7 +466,7 @@ export function readJsonLoose(file) {
 }
 
 // flags that never take a value, so `--json <root>` still reads <root> as the codebase root
-const SWITCHES = new Set(['json', 'unattended', 'workflow', 'no-open', 'docs-check', 'all-files', 'watch']);
+const SWITCHES = new Set(['json', 'unattended', 'headless', 'standalone', 'workflow', 'no-open', 'docs-check', 'all-files', 'watch']);
 
 export function parseArgs(argv, defaults = {}) {
   const out = { _: [], ...defaults };

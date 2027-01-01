@@ -97,7 +97,7 @@ async function open(git) {
     prepared = true;
     if (stale) error('The saved checks no longer match this project. Review the plan before running.');
     if (!server.demo && !plan) edit();
-    else { view(); cards(); }
+    else { view(); showChecks(); }
   }
 }
 let planChanged = false;
@@ -285,7 +285,13 @@ function edit() {
     fields.append(row);
   }
 }
-editButton.onclick = () => { error(''); editing ? view() : edit(); };
+editButton.onclick = () => {
+  error('');
+  if (!editing) return edit();
+  if (plan) view();
+  else { planChanged=false; prepared=false; dialog.close(); }
+  syncChanges();
+};
 function readPlan() {
   const checks = [];
   [...fields.children].forEach((row, i) => {
@@ -319,23 +325,47 @@ function cards(running = false) {
   }
   find('ec-summary').textContent = running ? 'Starting validation…' : 'Run the checks to see results for each requirement.';
 }
-function update(event) {
+function showChecks() {
+  if (!freshness.hidden) {
+    cards();
+    return;
+  }
+  const running=!!lastLive?.active;
+  cards(running);
+  if (running) {
+    for (const event of lastLive.events) update(event,true);
+    summary(false);
+    runButton.textContent='Running in another session';
+  } else if (checkedAt) {
+    for (const [id,state] of validation) update({id,state,detail:reqById(id)?.digest ?
+      'Recorded check result' : 'Map this criterion to a component and validate it again.'});
+    summary(true);
+  }
+  editButton.disabled=runButton.disabled=running;
+}
+function update(event,streaming=false) {
   const row = rows.get(event.id);
   if (!row) return;
   row.card.dataset.state = row.bar.dataset.state = event.state;
   row.state.textContent = names[event.state];
-  row.detail.textContent = event.detail;
+  row.detail.textContent = event.detail || '';
   if (['queued','running','passed','failed','review'].includes(event.state)) {
-    validation.set(event.id,event.state);
+    validation.set(event.id,streaming ? provisional(event.state) : event.state);
     refreshProgress();
   }
   if (event.ms != null) row.duration.textContent = event.ms < 1000 ? event.ms + ' ms' : (event.ms / 1000).toFixed(1) + ' s';
 }
 function summary(done) {
+  if (done && !freshness.hidden) {
+    cards();
+    validateButton.dataset.state='review';
+    validateButton.title='Waiting for current evidence';
+    return;
+  }
   const counts = { passed:0, failed:0, review:0 };
   for (const { card } of rows.values()) if (Object.hasOwn(counts, card.dataset.state)) counts[card.dataset.state]++;
   const text = counts.passed + ' passed · ' + counts.failed + ' failed · ' + counts.review + (counts.review === 1 ? ' needs review' : ' need review');
-  find('ec-summary').textContent = (done ? 'Last run at ' + new Date().toLocaleTimeString() : 'Running') + ' · ' + text;
+  find('ec-summary').textContent = (done ? 'Last run at ' + new Date(checkedAt || Date.now()).toLocaleTimeString() : 'Running') + ' · ' + text;
   validateButton.dataset.state = !done ? 'running' : counts.failed ? 'failed' : counts.review ? 'review' : 'passed';
   validateButton.title = text;
 }
@@ -366,7 +396,7 @@ runButton.onclick = async () => {
       for (const line of lines) {
         const event = JSON.parse(line);
         if (event.complete) completed = true;
-        else { update(event); summary(false); }
+        else { update(event,true); summary(false); }
       }
     }
   } catch (err) {
@@ -374,7 +404,19 @@ runButton.onclick = async () => {
   } finally {
     if (started) {
       checkedAt = completed ? Date.now() : null;
-      if (!completed) for (const [id,state] of validation) if (state === 'passed') validation.set(id,'review');
+      if (completed) {
+        try {
+          const current=await api('product');
+          if (!inDraft()) {
+            syncProduct(current);
+            for (const [id,row] of rows) {
+              if (row.card.dataset.state==='passed' && validation.get(id)!=='passed')
+                update({id,state:'review',detail:'Check the current evidence and rerun this criterion before relying on this pass.'});
+            }
+          }
+          else warnEvidence('Finish or cancel your draft to refresh validation evidence.');
+        } catch { warnEvidence('Validation finished. Refresh to confirm the recorded results.'); }
+      } else validation.clear();
       refreshProgress();
       for (const [id, row] of rows) if (['queued','running'].includes(row.card.dataset.state))
         update({ id, state:'review', detail:'Interrupted before a result was recorded.' });

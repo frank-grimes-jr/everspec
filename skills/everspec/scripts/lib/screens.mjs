@@ -340,13 +340,19 @@ function enclosingBrace(s, i) {
 }
 /** Blank out nested {...} and [...] so only an object's own keys remain (children arrays disappear). */
 function maskNested(s) {
-  let out = '', depth = 0;
+  // Large route tables can hide megabytes of nested children. Emit each run
+  // of padding once, preserving the original code-point counts and line breaks.
+  let out = '', depth = 0, spaces = 0;
   for (const c of s) {
-    if (c === '{' || c === '[') { depth++; out += depth === 1 ? c : ' '; continue; }
-    if (c === '}' || c === ']') { out += depth === 1 ? c : ' '; depth = Math.max(0, depth - 1); continue; }
-    out += depth ? (c === '\n' ? '\n' : ' ') : c;
+    const closing = c === '}' || c === ']';
+    const hidden = closing ? depth !== 1 : depth > 0 && c !== '\n';
+    if (closing) depth = Math.max(0, depth - 1);
+    else if (c === '{' || c === '[') depth++;
+    if (hidden) { spaces++; continue; }
+    if (spaces) { out += ' '.repeat(spaces); spaces = 0; }
+    out += c;
   }
-  return out;
+  return out + ' '.repeat(spaces);
 }
 
 // ======================= build side =======================

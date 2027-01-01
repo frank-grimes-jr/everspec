@@ -153,6 +153,10 @@ body.infrastructure #empty { right: var(--pw); text-align: center; padding: 24px
 #context { position: absolute; left: 24px; top: calc(var(--hh, 64px) + 8px); max-width: min(520px, calc(100% - var(--pw) - 64px)); pointer-events: none; transition: opacity .3s var(--ease); }
 /* the flow bar takes the heading's place while a flow plays */
 body.in-flow #context { opacity: 0; }
+body.in-flow #card-picker {display:none}
+#card-picker {display:block;pointer-events:auto;margin:8px 0;width:100%;max-width:360px;
+  font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--hair-2);
+  min-height:44px;padding:6px 10px;border-radius:10px}
 #context .k { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-3); }
 #context .k .ico { width: 20px; height: 20px; border-radius: 7px; }
 #context::before { content: ""; position: absolute; inset: -28px -60px -28px -40px; background: radial-gradient(closest-side, rgba(var(--bg-rgb), .9), rgba(var(--bg-rgb), 0)); z-index: -1; }
@@ -1686,6 +1690,11 @@ function select(sel) {
   if (sel && isPhone() && document.body.classList.contains('no-panel')) { setPanel(true); if (typeof sel === 'string') bringIntoView(sel); }
 }
 function applySelection() {
+  const picker=$('#card-picker');
+  if (picker) {
+    picker.value=typeof state.selected==='string'?state.selected:'';
+    if (picker.selectedIndex<0) picker.selectedIndex=0;
+  }
   const sel = state.selected;
   svg.classList.remove('dim');
   for (const g of state.chipEls?.values() || []) g.classList.remove('sel', 'hl');
@@ -1713,7 +1722,31 @@ function renderContext() {
   const kind = onInfrastructure() ? plural(resources.size, 'resource') + ' · ' + plural(dependencies.length, 'dependency', 'dependencies') : state.container === 'root' ? 'Overview' : i.type === 'node' ? WORKFLOW ? workflowKind(i.n) : i.kind.charAt(0).toUpperCase() + i.kind.slice(1) : i.type === 'dir' ? 'Folder' : i.type === 'file' ? 'File' : i.type;
   const badge = onInfrastructure() ? '<span class="ico" style="--c:var(--n-infra)">' + icon('infra') + '</span>' : state.container === 'root' ? '' : `<span class="ico" style="--c:${colorOf(i)}">${icon(iconKey(i))}</span>`;
   $('#context').innerHTML = `<div class="k">${badge}${h(kind)}</div><h1>${h(i.name)}</h1>${i.desc ? `<p class="cd" id="ctx-desc">${h(i.desc)}</p>` : ''}${state.view?.hidden ? `<p class="cx" style="color:var(--text-3);font-size:12.5px;margin-top:8px">${state.view.hidden} more exports aren't imported by name anywhere; they're listed in the details panel.</p>` : ''}${i.desc ? '<button type="button" class="ctx-more" aria-controls="ctx-desc" hidden></button>' : ''}`;
+  renderCardPicker();
   foldContext();
+}
+// The fitted graph remains an overview. Phone users can select by name
+// without pinching or tapping a tiny box. Reuse the existing details sheet.
+function renderCardPicker() {
+  const ctx=$('#context');
+  ctx.querySelector('#card-picker')?.remove();
+  if (!isPhone() || !state.view?.visible.length || state.container==='q:answer') return;
+  const picker=document.createElement('select');
+  picker.id='card-picker';
+  const label=WORKFLOW && state.container==='root'?'Choose a stage':'Choose a map card';
+  picker.setAttribute('aria-label',label);
+  picker.add(new Option(label,''));
+  for (const id of state.view.visible) picker.add(new Option(nameOf(id),id));
+  picker.value=typeof state.selected==='string'?state.selected:'';
+  if (picker.selectedIndex<0) picker.selectedIndex=0;
+  picker.onchange=()=>{
+    if (!picker.value) return select(null);
+    picker.focus({preventScroll:true});
+    select(picker.value);
+    if (isPhone()) sheetReturn=picker;
+    centerOn(picker.value);
+  };
+  ctx.append(picker);
 }
 /** On a phone the description folds to one line; the More / Less toggle shows only when there's more to read, and the choice is remembered on this device. */
 function foldContext() {
@@ -2652,6 +2685,7 @@ $('#panel-resize').addEventListener('dblclick', () => { setPanelWidth(360); stor
 // phones: the details open as a sheet and start closed; the choice isn't saved, so it can't close the side panel on a desktop that shares this storage
 const phoneQuery = matchMedia('(max-width: 700px)');
 const isPhone = () => phoneQuery.matches;
+phoneQuery.addEventListener('change',renderCardPicker);
 const closeSheet = () => { if (isPhone() && !document.body.classList.contains('no-panel')) setPanel(false); }; // going into or out of a box clears the sheet away so the map shows
 svg.addEventListener('click', closeSheet); // tapping empty space puts the sheet away too
 // on a phone the warning about connecting an AI tool shows only while someone is using the ask bar: a tap or focus on it shows it, leaving hides it.
@@ -2707,6 +2741,7 @@ phoneQuery.addEventListener('change', placeZoom); placeZoom();
 $('#btn-panel').onclick = () => setPanel(document.body.classList.contains('no-panel'));
 Object.assign(state.kinds, store.get('kinds', {}));
 window.addEventListener('keydown', (ev) => {
+  if (ev.target.id==='card-picker' && ev.key!=='Escape') return;
   if (pal.classList.contains('open') || ev.target.tagName === 'INPUT' || (ev.key === 'Enter' && ev.target.tagName === 'BUTTON')) return;
   if (ev.key === '/' || (ev.key === 'k' && (ev.metaKey || ev.ctrlKey))) { ev.preventDefault(); openPalette(); }
   else if (ev.key === 'Backspace') { ev.preventDefault(); up(); }

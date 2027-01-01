@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import build from '../skills/everspec/assets/ui/45-build.js';
 import vm from 'node:vm';
 import { SKILL, makeProject, cleanup } from './helpers.mjs';
 
 const ui = fs.readFileSync(path.join(SKILL, 'assets/ui/45-build.js'), 'utf8');
-const starter = vm.runInNewContext(ui.slice(ui.indexOf('function diff('), ui.indexOf('const css =')) + '\nstarter');
+const {starter,handoffText:handoff}=build;
 
 test('offline build produces a reviewable patch with the accepted spec and pending tests', (t) => {
   const root = makeProject({}, { repos: ['.'] });
@@ -38,7 +39,6 @@ test('a shared export has no Build action', () => {
   vm.runInNewContext(ui, { window: { Everspec: { exported: { at: 'today' }, addHeaderButton() { assert.fail(); } } } });
 });
 
-const handoff = vm.runInNewContext(ui.slice(ui.indexOf('const harnesses ='), ui.indexOf('const css =')) + '\nhandoffText');
 const inputs = {
   role: 'build', harness: 'codex', agent: 'team-reviewer', spec: '- DR-3 Only the writer may save.\n- DR-4 Keep a manual fallback.',
   skills: '', plugins: '', patch: 'diff --git a/secret b/secret\n+QA-only context',

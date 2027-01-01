@@ -8,6 +8,7 @@ import { InputError } from './github.mjs';
 import { qualitySettings } from './quality.mjs';
 import { agentPhases } from './fleet.mjs';
 import { privateText } from './private-text.mjs';
+import { isDeepStrictEqual } from 'node:util';
 
 const manifest = '.everspec/requirements.json';
 const digest = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
@@ -76,6 +77,41 @@ export function workspaceFor(input) {
     };
   }
   return prefs;
+}
+
+// Merge only fields changed by this tab, against the latest value under the
+// settings lease. Legacy snapshots cannot implicitly delete named views.
+export function mergeWorkspace(current,base,input) {
+  const next=workspaceFor(input);
+  if (!current) return next;
+  const prior=base && workspaceFor(base);
+  function merge(saved,old,proposed) {
+    const result={...saved};
+    for (const [key,value] of Object.entries(proposed)) {
+      if (key==='agents') {
+        result.agents=saved.agents ? merge(saved.agents,old?.agents,value) : value;
+      } else if (key==='views' || key==='expanded') {
+        const id=item=>key==='views'?item.name:item.id;
+        const table=new Map((saved[key] || []).map(item=>[id(item),item]));
+        const original=new Map((old?.[key] || []).map(item=>[id(item),item]));
+        const edits=new Map(value.map(item=>[id(item),item]));
+        for (const name of new Set([...original.keys(),...edits.keys()])) {
+          const before=original.get(name), after=edits.get(name), latest=table.get(name);
+          if (isDeepStrictEqual(before,after) || isDeepStrictEqual(latest,after)) continue;
+          check(isDeepStrictEqual(before,latest),'This view changed in another window. Reload and retry.');
+          if (after) table.set(name,after);
+          else table.delete(name);
+        }
+        result[key]=[...table.values()];
+      } else if (!old || !isDeepStrictEqual(old[key],value)) {
+        check(!old || saved[key]===undefined || isDeepStrictEqual(saved[key],old[key]) ||
+          isDeepStrictEqual(saved[key],value),'This preference changed in another window. Reload and retry.');
+        result[key]=value;
+      }
+    }
+    return result;
+  }
+  return workspaceFor(merge(current,prior,next));
 }
 
 // A shipment is a human observation about a specific scope. Updating outcomes
@@ -151,7 +187,7 @@ export function readProduct(root, graph) {
   const changedShipments = product.releases.filter(r=>r.shipment && r.shipment.scope!==scopeDigest(product,r,items)).map(r=>r.id);
   return { product, revision:digest(data), items, releaseTypes, changedShipments };
 }
-export function saveProduct(root, graph, body) {
+export function saveProduct(root, graph, body, beforeWrite) {
   const data = projectReader(root, manifest).manifest();
   check(digest(data) === body.revision, 'This project changed in another window. Refresh before saving your changes.');
   const targets = new Set([...graph.nodes.map(n => 'n:' + n.id), ...(graph.infrastructure?.resources || []).map(r => r.id)]);
@@ -175,6 +211,7 @@ export function saveProduct(root, graph, body) {
   }
   const projectPrior = new Map((data.product?.releases || []).map(r=>[r.id,r.shipment]));
   data.product = productFor(body.product, data.requirements);
+  beforeWrite?.(data.product);
   for (const r of data.product.releases) {
     const recorded = projectPrior.get(r.id);
     if (recorded) r.shipment = shipment(recorded);

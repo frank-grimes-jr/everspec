@@ -39,9 +39,15 @@ The initial impact follows feature priority. Local rules suggest a behavior mode
 
 The planner runs on demand, separately from the Observer. Use **Refresh** to see new adapter results or project checks. Each release has its own settings and recommendation. Historical evidence is retained when the plan changes. A different scope, reference, criterion digest, relevant dependency or verification result can require a new evaluation.
 
+The planner and release tracker use the same dependency rule. A matching feature in the selected release takes precedence. Otherwise the planner considers every matching feature in other releases. A blocked upstream feature can block the recommendation. Changes to those features or their checks can require a new review.
+
 Handoffs show launcher-generated criteria in plan order as **Criterion 1**, **Criterion 2** and so on. The preview retains their titles and check results. Open **Coverage** for the exact local IDs.
 
 ## Grading and release decisions
+
+Replace “Describe the observation or gap” on every row, including an exact answer or a missing trial. Identify what you observed or why you could not perform the check. The journal rejects a new response that still contains this template. When reading an older response, the grader treats a passing trial supported only by the template as missing and preserves failures. The recorded response stays intact. A specific statement still needs independent review for accuracy.
+
+For a save that can be retried, interrupt a submission in a disposable fixture. Confirm the stored records are unchanged and the draft is still editable. Change one field, retry, then read the saved records through a separate client. Check the count, the final value and all unrelated records. A single success message can hide duplicate writes. If you cannot inspect the stored state, return `null` for that trial.
 
 | Trial value | Meaning |
 | --- | --- |

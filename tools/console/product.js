@@ -10,48 +10,14 @@ document.body.append(productView,editor);
 const agentsPage = Symbol('agents'), intelligencePage = Symbol('intelligence'), qualityPage = Symbol('quality');
 const validation = new Map();
 let product, releaseTypes, revision, selected, checkedAt, frame, loadError, filter = '';
-const feature = s => product.features.find(f => f.id === s.feature);
-const release = s => product.releases.find(r => r.id === s.release);
-const reqById = id => requirements.find(r => r.id === id);
-const links = s => [...new Set(s.stories.flatMap(story => story.checks))].map(reqById).filter(Boolean);
-const targetsOf = s => [...new Set(links(s).flatMap(r => r.targets))];
-const pathsOf = s => [...new Set([...(s.paths || []),...links(s).flatMap(r => r.implementation?.files || []),
-  ...targetsOf(s).flatMap(id => graph.nodes.find(n => 'n:' + n.id === id)?.paths || [])])];
-function affectedSlices(file) {
-  return (product?.slices || []).filter(s => pathsOf(s).some(p => file === p || file.startsWith(p.replace(/\/$/,'') + '/')));
-}
-const levels = { planned:'Planned', building:'In progress', built:'Built', blocked:'Blocked', failed:'Failed',
-  passed:'Passed', running:'Running', review:'Review', unknown:'Unmeasured', met:'Met', missed:'Missed',
-  pending:'Untested', partial:'Partial', complete:'Complete' };
+const delivery = deliveryModel(graph,()=>product,requirements,validation,()=>freshness.hidden);
+const {feature,release,reqById,links,targetsOf,pathsOf,affectedSlices,testState,testsFor,stateFor,
+  dependencyNames,targetName,featureSpec} = delivery;
 const tone = state => ({ passed:'green',built:'green',met:'green',complete:'green',failed:'red',blocked:'red',
   missed:'red',review:'amber',running:'blue',building:'blue',partial:'blue' }[state] || 'gray');
 const badge = state => `<span class="pm-badge ${tone(state)}">${levels[state]}</span>`;
-function testState(r) {
-  const status = r.execution?.status;
-  if (status === 'Failed' || r.status === 'Failed') return 'failed';
-  if (r.stale || r.execution?.stale || ['Stale','Blocked'].includes(status)) return 'review';
-  const live = validation.get(r.id);
-  if (live === 'queued') return 'running';
-  return live || (status === 'Passed' ? 'passed' : 'pending');
-}
-function testsFor(s) {
-  const states = links(s).map(testState);
-  if (s.stories.some(story => !story.checks.length)) states.push('pending');
-  for (const state of ['failed','running','review']) if (states.includes(state)) return state;
-  if (!states.includes('passed')) return 'pending';
-  return states.includes('pending') ? 'partial' : 'passed';
-}
-function stateFor(s) {
-  const tests = testsFor(s);
-  if (s.delivery === 'blocked') return 'blocked';
-  if (tests === 'failed' || s.result === 'missed') return 'failed';
-  if (tests === 'running' || tests === 'review' || s.result === 'review') return tests === 'running' ? tests : 'review';
-  if (s.delivery === 'built' && tests === 'passed' && s.result === 'met') return 'complete';
-  return s.delivery === 'planned' && tests === 'pending' && s.result === 'unknown' ? 'planned' : 'building';
-}
 const tracks = s => `<div class="pm-tracks">${[['Build',s.delivery],['Validation',testsFor(s)],['Outcome',s.result]]
   .map(([key,state]) => `<div class="${tone(state)}"><small>${key}</small>${badge(state)}</div>`).join('')}</div>`;
-const byPriority = (a,b) => ['High','Normal','Low'].indexOf(a.priority) - ['High','Normal','Low'].indexOf(b.priority);
 const button = (action,label,id='',cls='') => `<button type="button" class="${cls}" data-act="${action}" data-id="${esc(id)}">${esc(label)}</button>`;
 const editAction = (...args) => server.demo ? '' : button(...args);
 const eyebrow = text => `<small class="pm-kicker">${esc(text)}</small>`;
@@ -63,13 +29,10 @@ function featureCard(s) {
     ${s.dependencies.length ? `<small>Depends on ${esc(dependencyNames(s))}</small>` : ''}
     ${tracks(s)}</button>`;
 }
-function dependencyNames(s) {
-  return product.features.filter(f => s.dependencies.includes(f.id)).map(f => f.name).join(', ');
-}
 function rollup(slices) {
   const states = slices.map(stateFor);
   const count = states.filter(x => x === 'complete').length;
-  const issues = states.filter(x => ['blocked','failed','review'].includes(x)).length;
+  const issues = states.filter(needsAttention).length;
   return `<div class="pm-progress">${states.map((state,i) => `<i class="${tone(state)}" title="${esc(feature(slices[i]).name)} · ${levels[state]}"></i>`).join('')}</div>
     <small>${count} of ${states.length} complete${issues ? ` · ${issues} ${issues === 1 ? 'needs' : 'need'} attention` : ''}</small>`;
 }
@@ -106,11 +69,10 @@ function listReleases() {
         <div class="oi-context" data-release-insight="${esc(r.id)}" hidden></div>
         <div class="pm-release-summary">${items.length ? rollup(items) : '<small>No features yet</small>'}</div>
         <button data-act="release-agents" class="pm-link" data-id="${r.id}">Agent activity ${agentLabel('release',r.id)}</button>
-        <div class="pm-row">${button('focus','View features',r.id,'pm-link')}${editAction('add','+ Add feature',r.id)}</div>
+        <div class="pm-row">${button('focus','View features',r.id,'pm-link')}${items.some(s=>needsAttention(stateFor(s)))?button('attention','Review issues',r.id,'pm-link'):''}${editAction('add','+ Add feature',r.id)}</div>
       </article>`;
     }).join('')}</div>`;
 }
-const targetName = id => graph.nodes.find(n => 'n:' + n.id === id)?.label || graph.infrastructure?.resources?.find(r => r.id === id)?.name || id;
 function detail(s) {
   const f = feature(s);
   const siblings = product.slices.filter(t => t.feature === f.id && t !== s);
@@ -198,7 +160,57 @@ find('pm-features').onclick = () => showProduct('list');
 find('pm-architecture').onclick = () => showProduct(architecturePage);
 productView.onkeydown = e => e.stopPropagation();
 productView.hidden = true;
+let projectStamp, lastLive, syncing, releaseQuality={};
+const freshness = el('div');
+freshness.id='ec-freshness';
+freshness.setAttribute('role','status');
+freshness.hidden=true;
+document.body.append(freshness);
+// A modal makes the rest of the page inert. Keep the same live region in
+// the active dialog while it is open, even when a draft changes steps.
+function placeWarning() {
+  const host=document.activeElement?.closest('dialog[open]') ||
+    [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
+  if (freshness.parentNode!==host) host.prepend(freshness);
+}
+const warningObserver=new MutationObserver(placeWarning);
+function warnEvidence(message='') {
+  const stale=!freshness.hidden;
+  if (freshness.textContent===message) return;
+  freshness.textContent=message;
+  freshness.hidden=!message;
+  if (!message) {
+    warningObserver.disconnect();
+    document.body.append(freshness);
+    return;
+  }
+  placeWarning();
+  if (stale) return;
+  warningObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+  checkedAt=null;
+  validation.clear();
+  prepared=false;
+  validateButton.dataset.state='review';
+  validateButton.title='Waiting for current evidence';
+  if (!editing && !active) cards();
+  const badge=editor.querySelector('[data-validation]');
+  if (badge) badge.textContent='Waiting for current evidence';
+  if (selected===qualityPage) {
+    qualityVersion++;
+    find('qe-root')?.replaceChildren(el('p','Waiting for current quality evidence.'));
+  }
+  refreshProgress();
+}
 function syncProduct(data) {
+  releaseQuality=data.qualityByRelease || {};
+  if (data.stamp) {
+    warnEvidence();
+    projectStamp=data.stamp;
+    lastLive=data.live;
+    validation.clear();
+    checkedAt=null;
+  }
+  if (product?.slices.some(s=>s.id===selected) && !data.product.slices.some(s=>s.id===selected)) selected='list';
   ({ product, revision, releaseTypes } = data);
   workspace.sync(data);
   projectNav.refresh();
@@ -210,11 +222,13 @@ function syncProduct(data) {
   window.dispatchEvent(new Event('everspec-criteria'));
   if (changed) { prepared = false; rows.clear(); }
   if (data.lastRun) {
-    for (const row of data.lastRun.items || []) {
-      if (row.digest && row.digest === reqById(row.id)?.digest && ['passed','failed','review'].includes(row.state))
-        validation.set(row.id,row.state);
-    }
+    for (const [id,state] of recordedValidation(requirements,data.lastRun)) validation.set(id,state);
     if (validation.size) checkedAt = data.lastRun.at;
+  }
+  if (data.live?.active) for (const event of data.live.events) validation.set(event.id,provisional(event.state));
+  if (!active && !checkedAt && !data.live?.active) {
+    delete validateButton.dataset.state;
+    validateButton.title='Validate application behavior';
   }
   if (fleetSummary) acceptFleet(fleetSummary,true);
   renderProduct();
@@ -224,6 +238,60 @@ const productReady = api('product').then(syncProduct).catch(err => {
   renderProduct();
 });
 map.on('beforeReload', event => { if (editor.open) event.defer = true; });
+
+// Defer the whole snapshot while editing, including its revision. A save from
+// an old form must fail the original revision check instead of rebasing silently.
+function inDraft() {
+  return editor.open || find('everspec-build')?.open || planChanged || gitBusy || (dialog.open && (!find('ec-git').hidden || editing));
+}
+async function syncChanges() {
+  if (!projectStamp || syncing || active || document.hidden) return;
+  syncing=true;
+  const before=revision;
+  try {
+    const change=await api('changes',{stamp:projectStamp,runner:lastLive?.active && lastLive.id});
+    if (active) return;
+    if (change.unchanged && freshness.hidden) return;
+    if (inDraft()) {
+      warnEvidence('Evidence may be stale. Finish or cancel your draft to refresh.');
+      if (planChanged) editButton.hidden=false;
+      return;
+    }
+    const [data,settings]=await Promise.all([api('product'),api('settings')]);
+    if (active || before!==revision) return;
+    if (inDraft()) return warnEvidence('Evidence may be stale. Finish or cancel your draft to refresh.');
+    const changed=!freshness.hidden || data.stamp!==projectStamp || data.revision!==revision || data.lastRun?.at!==(checkedAt || undefined) ||
+      JSON.stringify(lastLive)!==JSON.stringify(data.live);
+    const linkedChanged=repo!==settings.repo;
+    projectStamp=data.stamp;
+    initialized=true;
+    warnEvidence();
+    ({repo,plan,stale}=settings);
+    if (linkedChanged) {
+      find('ec-list').replaceChildren();
+      find('ec-diff').replaceChildren();
+      linked();
+    }
+    if (changed) {
+      syncProduct(data);
+      prepared=false;
+      if (dialog.open && !find('ec-test').hidden) {
+        prepared=true;
+        if (plan) { view(); showChecks(); }
+        else edit();
+      }
+      if (selected===qualityPage && !data.live?.active) await openQuality(qualitySelection,qualityRelease);
+    }
+    if (changed || linkedChanged) refreshIntelligence();
+  } catch { warnEvidence('Unable to refresh evidence. Results may be stale. Retrying…'); }
+  finally { syncing=false; }
+}
+if (!server.demo) {
+  setInterval(syncChanges,1500);
+  editor.addEventListener('close',syncChanges);
+  dialog.addEventListener('close',syncChanges);
+  document.addEventListener('visibilitychange',syncChanges);
+}
 map.addPanelSection('item', id => {
   const scopes = product?.slices.filter(s => targetsOf(s).includes(id) || pathsOf(s).some(p => 'f:' + p === id));
   if (!scopes?.length) return;
@@ -269,12 +337,13 @@ async function persist(draft,id=selected,additions=[],shipment) {
 function editRelease(id) {
   const draft = structuredClone(product);
   const r = draft.releases.find(r => r.id === id);
+  // One record per editor session, even if the user has to submit twice.
+  const target = r || {id:uid()};
+  if (!r) draft.releases.push(target);
   form(r ? 'Edit release' : 'Add release',field('Release name','name',r?.name) +
     select('Release type','type',releaseTypes,r?.type || 'General') +
     field('Release goal','goal',r?.goal,'What should change when this ships?',false,true),'Save release',get => {
-    const value = { name:get('name'),type:get('type'),goal:get('goal') };
-    if (r) Object.assign(r,value);
-    else draft.releases.push({ id:uid(), ...value });
+    Object.assign(target,{name:get('name'),type:get('type'),goal:get('goal')});
     return persist(draft,selected);
   });
 }
@@ -283,7 +352,7 @@ function progress(s) {
   const target = draft.slices.find(t => t.id === s.id);
   form('Update progress',`<p>${esc(feature(s).name)} · ${esc(release(s).name)}</p>
     ${select('Implementation','delivery',['planned','building','built','blocked'],s.delivery)}
-    <p>Validation ${badge(testsFor(s))} comes from linked checks.</p>
+    <p>Validation <span data-validation>${badge(testsFor(s))}</span> comes from linked checks.</p>
     ${field('Success measure','metric',s.metric,'What would count as success?',false,true)}
     ${select('Outcome','result',['unknown','met','missed','review'],s.result)}
     ${field('Observation or evidence','evidence',s.evidence,'Record the date, measurement and source.',false,true)}`,
@@ -320,7 +389,6 @@ function editStory(s,id) {
     const input = readStory(story?.id || uid(),get,values);
     if (story) Object.assign(target.stories.find(item => item.id === id),input.story);
     else target.stories.push(input.story);
-    if (target.delivery === 'built' && JSON.stringify(s.stories) !== JSON.stringify(target.stories)) target.delivery = 'building';
     return persist(draft,s.id,input.additions);
   });
 }
@@ -343,6 +411,13 @@ function editFeature(releaseId,existing,suggestions=[]) {
   const seed = reqById(suggestions[0])?.title || '';
   if (seed) s.scope = seed;
   let f = original ? draft.features.find(item => item.id === original.id) : { id:uid(), name:seed.slice(0,100) };
+  if (!existing && !draft.slices.length && product.vision) {
+    f.outcome=product.vision;
+    if (!seed) {
+      f.name=product.vision.slice(0,100);
+      s.scope=product.vision;
+    }
+  }
   let previousReview;
   const start = () => {
     const choose = !existing && product.features.length ? `<label>Feature<select name="reuse"><option value="">Create a new feature</option>${options(product.features,f.id)}</select></label>` : '';
@@ -400,14 +475,6 @@ function editFeature(releaseId,existing,suggestions=[]) {
         scope.priority = get('priority');
         scope.dependencies = values.getAll('depends');
         scope.paths = values.get('paths').split('\n').map(p => p.trim()).filter(Boolean);
-        if (existing) {
-          const changed = existing.scope !== scope.scope || existing.release !== scope.release;
-          if (changed && scope.delivery === 'built') scope.delivery = 'building';
-          if (changed || existing.metric !== scope.metric) scope.result = 'unknown';
-          if (original.outcome !== f.outcome || original.audience !== f.audience) {
-            for (const t of next.slices) if (t.feature === f.id) t.result = 'unknown';
-          }
-        }
         let additions = [];
         if (!existing) {
           const input = readStory(story.id,get,values);
@@ -430,16 +497,6 @@ function editFeature(releaseId,existing,suggestions=[]) {
     };
   };
   start();
-}
-function featureSpec(s) {
-  const f = feature(s);
-  const spec = [`# ${f.name}`,`Product: ${graph.project.name} — ${product.vision}`,`Release: ${release(s).name} (${release(s).type})`,release(s).goal && `Release goal: ${release(s).goal}`,
-    `Audience: ${f.audience}`,`Outcome: ${f.outcome}`,`Scope: ${s.scope}`,s.deferred && `Out of scope: ${s.deferred}`,
-    s.metric && `Success measure: ${s.metric}`,s.dependencies.length && `Dependencies: ${dependencyNames(s)}`,
-    ...s.stories.flatMap(story => ['## ' + story.title,...story.checks.map(reqById).map(r => `- ${r.id} ${r.title}`)]),
-    ...targetsOf(s).map(t => 'Component: ' + targetName(t)),...pathsOf(s).map(p => 'Mapped path: ' + p),
-    'Verify each criterion and report gaps. Treat the outcome measure separately from automated checks.'].filter(Boolean).join('\n');
-  return spec;
 }
 function handoff(s,role) {
   map.prepareHandoff(featureSpec(s),role,message => map.toast(message));
@@ -468,7 +525,7 @@ async function reviewBuildScope(event,trackedRelease) {
   if (current) return review(featureSpec(current));
   const populated = product.releases.filter(r => product.slices.some(t => t.release === r.id));
   form('Choose what to build',`<label>Build scope<select name="release">
-    ${options(populated,trackedRelease || filter || workspace.prefs.release)}<option value="">Original project spec</option></select></label>
+    ${options(populated,trackedRelease || filter || workspace.prefs.release)}${server.spec ? '<option value="">Original project spec</option>' : ''}</select></label>
     <p>Choose a release to include its features, stories and criteria. Open a feature to build it individually.</p>`,
   'Review build',get => {
     const id = get('release');
@@ -483,6 +540,7 @@ productView.onclick = event => {
   switch (act) {
     case 'overview': return showProduct();
     case 'focus': return roadmap.focus(id);
+    case 'attention': return roadmap.focus(id,true);
     case 'trace': return components.trace(id);
     case 'feature': return showProduct(id);
     case 'release': return editRelease(id);

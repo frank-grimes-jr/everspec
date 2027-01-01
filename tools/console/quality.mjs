@@ -3,6 +3,7 @@
 import { InputError } from './github.mjs';
 import { fingerprint } from './intelligence.mjs';
 import { privateText } from './private-text.mjs';
+import delivery from './delivery.js';
 
 const profiles = {
   General:'Exercise the main journey and check the final state after an interrupted attempt.',
@@ -38,7 +39,7 @@ function assess(snapshot,slice,activities,latest) {
   const release = product.releases.find(r=>r.id===slice.release);
   const ids = new Set(slice.stories.flatMap(s=>s.checks));
   const criteria = items.filter(r=>ids.has(r.id));
-  const dependencies = product.slices.filter(s=>s.release===slice.release && slice.dependencies.includes(s.feature));
+  const dependencies = delivery.upstreamSlices(slice,product.slices);
   const related = dependencies.map(s=>[s,items.filter(r=>s.stories.some(t=>t.checks.includes(r.id))).map(r=>r.digest)]);
   const text = [feature.name,feature.outcome,slice.scope,...criteria.map(r=>r.title)].join(' ');
   const settings = slice.quality || {
@@ -67,8 +68,8 @@ function assess(snapshot,slice,activities,latest) {
     risk(1,'Multiple components or dependencies');
     add('integration','Exercise the dependency boundary, including unavailability. Check recovery and compatibility.');
     if (dependencies.some(d=>d.delivery==='blocked')) blockers.push('A linked dependency is blocked.');
-    if (dependencies.length<slice.dependencies.length || dependencies.some(d=>d.delivery!=='built'))
-      gaps.push('Confirm dependent features are available in this release.');
+    if (slice.dependencies.some(id=>!dependencies.some(d=>d.feature===id)) || dependencies.some(d=>d.delivery!=='built'))
+      gaps.push('Confirm dependent features are available.');
   }
   if (settings.exposed) {
     risk(2,'Broad user exposure');
@@ -125,11 +126,11 @@ function assess(snapshot,slice,activities,latest) {
   const completed = current.filter(a=>a.evaluation && a.state==='completed');
   const run = completed[0];
   const active = current.find(a=>!['completed','cancelled','failed'].includes(a.state));
-  const result = run ? scoreEvaluation(run.quality,run.evaluation) : null;
+  const result = run ? recordedScore(run.quality,run.evaluation) : null;
   if (result==='failed') blockers.push('A Quality Engineer scenario failed.');
   if (result==='review') {
-    const previous=completed.find(a=>scoreEvaluation(a.quality,a.evaluation)!=='review');
-    if (previous && scoreEvaluation(previous.quality,previous.evaluation)==='failed') blockers.push('An unresolved earlier evaluation failed.');
+    const previous=completed.find(a=>recordedScore(a.quality,a.evaluation)!=='review');
+    if (previous && recordedScore(previous.quality,previous.evaluation)==='failed') blockers.push('An unresolved earlier evaluation failed.');
   }
   if (!run || result==='review') gaps.push('Collect conclusive evidence for every evaluation scenario.');
   if (active) gaps.push('A quality assignment is still open.');
@@ -140,6 +141,7 @@ function assess(snapshot,slice,activities,latest) {
   return {plan,stamp,report};
 }
 
+const evidencePlaceholder='Describe the observation or gap';
 export function qualityRequest(quality) {
   const {plan,reference} = JSON.parse(quality);
   return [
@@ -151,7 +153,7 @@ export function qualityRequest(quality) {
     'Return only JSON in this shape. Replace the placeholders. Keep the reference and case IDs.',
     ...(plan.settings.exact?['For the reference case, return observations instead of scores. Use the actual synthetic answer verbatim, up to 200 characters, or null if unavailable. Do not copy the target as evidence.']:[]),
     JSON.stringify({reference,results:plan.cases.map(c=>({id:c.id,
-      [c.id==='reference' && plan.settings.exact?'observations':'scores']:Array(c.trials).fill(null),evidence:'Describe the observation or gap'}))}),
+      [c.id==='reference' && plan.settings.exact?'observations':'scores']:Array(c.trials).fill(null),evidence:evidencePlaceholder}))}),
     'Approved plan',JSON.stringify(plan)
   ].join('\n');
 }
@@ -160,28 +162,40 @@ export function validateQuality(a) {
   valid(a.agent==='Quality Engineer' && plan.slice===a.slice && reference===fingerprint([stamp,ticket,plan]).slice(0,24) &&
     a.fingerprint===fingerprint(qualityRequest(a.quality)) && !privateText(a.quality));
 }
-function gradedRows(plan,value) {
+function gradedRows(plan,value,submitting=false) {
   return plan.cases.map(c=>{
     const row = value.results.find(r=>r?.id===c.id);
+    const template=typeof row?.evidence==='string' &&
+      row.evidence.trim().replace(/[.!…]+$/,'').replace(/\s+/g,' ').toLowerCase()===evidencePlaceholder.toLowerCase();
+    valid(!submitting || !template,'Replace the template for '+c.id+' with a specific observation or an explanation of missing evidence.');
+    // Old journals must remain readable. Preserve reported failures and
+    // withhold positive credit for a row with no actual observation.
+    const grade=scores=>template ? {...row,scores:scores.map(s=>s===2?null:s)} : {...row,scores};
     if (c.id==='reference' && plan.settings.exact) {
       valid(exact(row,['id','observations','evidence']) && plain(row.evidence,200) &&
         Array.isArray(row.observations) && row.observations.length===c.trials && row.observations.every(s=>s===null || plain(s,200)),
         'Return one short synthetic answer or null per reference trial, with evidence. Do not send scores for exact grading.');
-      return {...row,scores:row.observations.map(s=>s===null?null:s===plan.settings.expected?2:0)};
+      return grade(row.observations.map(s=>s===null?null:s===plan.settings.expected?2:0));
     }
     valid(exact(row,['id','scores','evidence']) && plain(row.evidence,200) &&
       Array.isArray(row.scores) && row.scores.length===c.trials && row.scores.every(s=>[null,0,1,2].includes(s)),
       'Check '+c.id+' scores, trial count and evidence. Use up to 200 plain characters without secrets.');
-    return row;
+    return grade(row.scores);
   });
 }
 export function scoreEvaluation(quality,value) {
+  return evaluate(quality,value,true);
+}
+export function recordedScore(quality,value) {
+  return evaluate(quality,value,false);
+}
+function evaluate(quality,value,submitting) {
   const {plan,reference} = JSON.parse(quality);
   valid(exact(value,['reference','results']) && value.reference===reference &&
     Array.isArray(value.results) && value.results.length===plan.cases.length,
     'Return the original reference and one result for every case.');
   let status = 'passed';
-  for (const row of gradedRows(plan,value)) {
+  for (const row of gradedRows(plan,value,submitting)) {
     if (row.scores.some(s=>s===0 || s===1)) status = 'failed';
     else if (row.scores.includes(null) && status!=='failed') status = 'review';
   }

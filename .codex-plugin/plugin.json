@@ -1,7 +1,7 @@
 {
   "name": "everspec",
   "version": "0.11.0",
-  "description": "Map your codebase or sketch a blueprint from a spec. Explore how components connect, review recent changes and follow requirements through implementation and testing.",
+  "description": "Open existing repositories in Everspec, map code, plan features and track agent activity from the full local app or a headless session.",
   "author": {
     "name": "Everspec contributors"
   },
@@ -21,7 +21,7 @@
   "requires_local_executor": true,
   "interface": {
     "displayName": "Everspec",
-    "shortDescription": "Map your app from spec to tests",
+    "shortDescription": "Open Everspec and track delivery",
     "longDescription": "Use Everspec to turn a spec into a blueprint or explore an existing codebase. Follow requests between components, check for exposed keys, see recent changes and inspect linked requirements, documentation and test results on a local map.",
     "developerName": "Everspec contributors",
     "category": "Developer Tools",
@@ -33,9 +33,9 @@
     "websiteURL": "https://github.com/frank-grimes-jr/everspec",
     "privacyPolicyURL": "https://github.com/frank-grimes-jr/everspec/blob/main/docs/privacy-and-security.md",
     "defaultPrompt": [
-      "Use Everspec to map this codebase",
+      "Open this repository in Everspec",
       "Update the map with what we just changed",
-      "Show me how the frontend talks to the backend"
+      "Check Everspec capabilities and agent progress"
     ],
     "composerIcon": "./.codex-plugin/icon.png",
     "logo": "./.codex-plugin/icon.png",

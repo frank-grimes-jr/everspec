@@ -3,6 +3,10 @@
 
 ## Development sequence
 
+For a change to lifecycle or agent state, run the [browser workflows and recovery checks](verification.md) and compare the viewer with the CLI using the same saved criteria and releases. Inspect stale evidence and workspace conflicts with two clients. Verify the package with `node tools/checksums.mjs --check .`. The browser job runs on Node 24 with Chromium.
+
+Use disposable fixtures with `EVERSPEC_TEST_SHOTS` pointing to a private directory. On a browser test failure, look for the test's error text and a screenshot of each available page. A failure before a page opens may only have text. The CI test step also writes `tests.log` and preserves the failing exit code. Inspect the `browser-evidence` artifact before retrying.
+
 Run `node --test tests/start.test.mjs tests/product.test.mjs tests/console.test.mjs` to verify project isolation, release scopes, stale saves, local HTTP checks and GitHub response handling. After [installing the optional browser adapter](../project-console.md), set `EVERSPEC_TEST_BROWSER=1` for the same command to exercise Chromium. The browser tests use disposable projects and simulated GitHub data. Set `EVERSPEC_TEST_SHOTS` to a temporary directory to review desktop and phone layouts.
 
 The initial tests reproduced three gaps. A changed source tree could escape review, an incomplete runbook had no release consequence, and a shared map needed a privacy boundary. The implementation started with the read-only verifier, then connected map generation, both Build modes and CI. A synthetic draft example exercises the user journey.

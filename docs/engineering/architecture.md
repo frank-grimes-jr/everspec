@@ -1,9 +1,27 @@
 <!-- everspec:local -->
 # How documentation reaches the map
 
+## Current project state
+
+The launcher and CLI use the delivery model in `tools/console/delivery.js`. A live check is provisional. Only completed, matching results can contribute a local pass. An outcome dispute, failed quality assessment, unresolved objection or changed shipment scope supersedes an invitation to review. Shipment remains a record of a past deployment. The viewer polls safe file metadata for implementation and evidence paths, then rechecks content through the requirements reader. While a draft is open the saved revision stays fixed and a warning identifies stale evidence.
+
+The project service merges named views and expansion state by key under the settings lease. A tab sends its previous snapshot so edits to the same preference can conflict without deleting changes in another tab. The overlap model groups active editors by feature scope and counts competing identities. The inspector and CLI read ten peers at a time.
+
+Journal clients verify the committed prefix before taking the publication lease. Under that lease they reconcile any pending intent, verify the suffix and head, check the expected activity sequence, and publish the new head last. Head publication commits a write. An exact matching intent with no published head permits quarantine of the unpublished tail. Unexplained mismatches still block history.
+
+Writes publish one JSON file per event. An offline command can group 256 consecutive events in a JSONL file named for the first sequence. A block changes the physical file count while preserving event order, individual digests, the chain and head. The reader checks the expected files and verifies every record in each block. Compaction verifies a staged directory before swapping it under the writer lease. A marker allows recovery between the two directory renames.
+
+For long journals the viewer verifies up to 16 individual files or one 256-event block before yielding to the event loop. It takes the publication lease after this preparation. It accepts up to four concurrent preparations per project service. A busy response asks the caller to retry. The full verification cost still grows with history length. A process can commit a record and lose its response. Inspect the sequence and current assignment before resubmitting a request.
+
 ## Starting a project
 
+The full application reads repository graphs as data. The browser and CLI share `tools/console/service.mjs`. The harness adapter keeps its own event source and sequence checks. The runtime command list in `tools/console/capabilities.json` drives both CLI routing and discovery. The plugin can inspect the catalog and compare viewer fingerprints without running code from the repository. A saved product revision and a per-project lock protect concurrent edits during validation.
+
 `npm start` runs `tools/start.mjs` on loopback. The launcher serves `tools/home.html` and lists complete projects under `.everspec-projects/`. Creating a project saves the specification, planned requirements and blueprint inputs in a unique directory. The standard planner and builder produce a map for the offline starter's feature and acceptance test files. New and reopened projects open on the product map. Architecture opens the technical blueprint. The optional demo starts its tour separately.
+
+The shared `delivery.js` and `agent-index.js` modules calculate lifecycle evidence, component impact and agent signals in the viewer and CLI reports. The same Build module produces starter patches and handoff text. `mutations.mjs` converts focused edits into one revision-checked product save. Both clients must preserve links to task history.
+
+`coordination.mjs` publishes validation progress for other processes. Only the owner runs checks. Controls carry the assignment ID and last observed sequence. Visible tabs compare project changes, refresh current data and preserve drafts at their original revision. This mechanism is separate from the viewer software update check.
 
 The launcher reads the product plan from `.everspec/requirements.json`. A feature can belong to several releases. Each feature and release pair has its own scope, stories and progress. A story links to criteria by ID. The viewer indexes those links against mapped components and matches repository paths against GitHub diffs. Opening a feature limits Build to that scope. Overview offers a release or the original spec.
 
